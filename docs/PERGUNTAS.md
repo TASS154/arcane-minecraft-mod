@@ -222,3 +222,27 @@ Dano efetivo (HP) por conjuração:
   ficaria na config (`cutArmorBonusPerPoint`, provisório).
 - Perguntas: (1) A, B, C ou outra? (2) Ligar o alvo único junto? (3) O bônus vale contra a armadura natural de mobs
   (zumbi tem 2)? Recomendo sim: é o mesmo atributo `ARMOR` que a armadura vestida soma.
+
+## Rodada 5 (29 nov 2026), etapa 1: números provisórios e decisões pequenas
+
+Números novos (todos em `ArcaneConfig` ou `SpellLimits`, nunca no código):
+- `dispelDisarmSeconds` = 60 s: tempo que um desenho **com Persistência** fica desarmado pelo Dissipar (provisório, QA rodada 5).
+- `powerCostPerAffected` = 1,5: custo da Potência por glifo afetado (aprovado, QA rodada 3, item 6).
+- Condutor: alcance de 24 blocos (já existia) e duração padrão de 200 ticks (10 s), entre 40 e 600 (provisório).
+- Carinho: 4 HP (2 corações) em animais, entre 1 e 12 HP (provisório; o valor vem do glifo).
+
+Decisões pequenas tomadas nesta etapa (Everton estava fora):
+- **Dissipar e desenhos:** atinge desenhos de criaturas (nbt) e dos objetos que a criatura segura ou veste. Blocos só
+  perdem Condutor e selos de bancada; escrituras no mundo não são tocadas (QA rodada 4, item 7). Vale também em si mesmo.
+- **Dissipar e o pó solvente:** o solvente apaga também os desenhos desarmados que são de tinta apagável.
+- **Toque sem alvo:** falha antes da mana, sem a exceção de "efeitos independentes" que o Raio tem. Vale mesmo com
+  Salto/Bolso etc. na magia (leitura literal de "Toque sem alvo não dispara").
+- **Potência sem efeito antes dela:** conta como um glifo afetado (o acréscimo de 1,5 entra uma vez).
+- **Eletrificar com `mode` 1 salvo:** migra para Condutor; `mode` 0 segue Eletrificar. O parâmetro `mode` sai dos dois.
+- **Condutor em bloco:** raio atraído para o centro do bloco; dimensão faz parte da chave (mesmo bloco em outra dimensão não conta).
+- **Lendário com raio menor que 16:** a oferta passa de 300% mas não vira lendário; o ritual segue como nível normal (sem aviso novo).
+- **Carinho:** voltou como glifo próprio (`pet`, tier 1). A entrada de alias `pet → heal` saiu de `GlyphAliases`.
+
+Não resolvido (pergunta para Everton):
+- Mensagem nova quando o lendário não é aceito por raio pequeno (hoje é silencioso).
+- Contagem de glifos da planilha: a rodada 5 fala em 114 efeitos, a tabela tem 111 (ver `docs/PLANILHA_DESCOBERTA.md`).

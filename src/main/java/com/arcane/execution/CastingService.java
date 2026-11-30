@@ -227,6 +227,7 @@ public final class CastingService {
      *   <li>Raio que nao pega criatura nem bloco (o Raio nao age no ar vazio). Se a magia so tem efeitos que nao
      *       dependem de alvo (Salto, Bolso...), o Raio vazio nao impede.</li>
      *   <li>Raio ou Toque com Mais Proximo sem criatura visivel no alcance.</li>
+     *   <li>Toque sem nada ao alcance (rodada 5 de QA): falha, sem mana e sem disparar, mesmo com efeitos independentes.</li>
      * </ul>
      * Projetil, Aura e Onda nunca falham aqui: o orbe pode errar e o volume pode sair vazio.
      */
@@ -252,7 +253,12 @@ public final class CastingService {
         }
         if (form.equals("ray") || form.equals("touch")) {
             boolean trail = form.equals("ray");
-            if (!seek && !trail) return null; // Toque sem alvo: como antes (so o Raio falha no vazio)
+            if (!seek && !trail) {
+                // Toque sem alvo ao alcance: falha antes da mana e nao dispara (QA rodada 5). Sem a excecao dos
+                // efeitos independentes que o Raio tem: o Toque so existe para tocar algo.
+                TargetList touched = com.arcane.execution.handlers.RayFormHandler.probe(context, spec, false);
+                return touched.entities().isEmpty() && touched.blocks().isEmpty() ? "message.arcane.touch.no_target" : null;
+            }
             if (onlyIndependentEffects(context.plan())) return null;
             TargetList hit = com.arcane.execution.handlers.RayFormHandler.probe(context, spec, trail);
             if (hit.entities().isEmpty() && hit.blocks().isEmpty()) {

@@ -111,6 +111,8 @@
     "water_walk": "water",
     "weather": "storm",
     "wet": "water",
-    "wither": "venom"
+    "wither": "venom",
+    "conduct": "storm",
+    "pet": "life"
   }
 }

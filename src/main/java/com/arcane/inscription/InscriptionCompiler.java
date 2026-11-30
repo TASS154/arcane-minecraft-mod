@@ -64,6 +64,8 @@ public final class InscriptionCompiler {
         ModifierApplicator.DeliverySpecCompiled delivery = null;
         double mana = 0;       // tudo que nao e efeito (formas, modificadores...): pago uma vez
         double effectMana = 0; // efeitos: repetem a cada pulso de uma zona
+        // Potencia: cada glifo que ela afeta multiplica o custo dela (QA rodada 3, item 6). Soma o acrescimo aqui.
+        double powerExtra = 0;
         GlyphDefinition formDef = null;
         int pierces = 0; // Perfurar: cada camada a mais na mesma magia custa o dobro da anterior
         int seekIndex = com.arcane.execution.Seek.firstAfterForm(inscription.glyphs());
@@ -117,7 +119,13 @@ public final class InscriptionCompiler {
                                 lastGroup = start < allEffects.size() ? new int[] {start, allEffects.size()} : null;
                             }
                         }
-                        case "previous", "previous_effect" -> applyToPrevious(allEffects, lastGroup, queuedEffectModifiers, instance);
+                        case "previous", "previous_effect" -> {
+                            int affected = applyToPrevious(allEffects, lastGroup, queuedEffectModifiers, instance);
+                            // Sem efeito antes, a Potencia vale para o proximo: conta como um glifo afetado.
+                            if (instance.glyphId().getPath().equals("power")) {
+                                powerExtra += glyphCost * (Math.pow(SpellLimits.powerPerAffected(), Math.max(1, affected)) - 1.0);
+                            }
+                        }
                         case "delivery" -> deliveryModifiers.add(instance);
                         case "all" -> {
                             applyToPrevious(allEffects, lastGroup, queuedEffectModifiers, instance);
@@ -184,7 +192,7 @@ public final class InscriptionCompiler {
         // Preco = (formas e modificadores + efeitos x pulsos da zona) x sobretaxa por glifo x area. A zona e o Dominio cobram
         // o dano entregue ao longo do tempo; a area cobra quanto do mundo a magia alcanca.
         double zone = SpellLimits.zoneMultiplier(delivery.parameters().getOrDefault("zone_seconds", 0.0), delivery.parameters().getOrDefault("zone_interval", 1.0));
-        mana = (mana + effectMana * zone) * SpellLimits.multiplier(inscription.glyphs().size()) * areaCostOf(formDef, delivery);
+        mana = (mana + powerExtra + effectMana * zone) * SpellLimits.multiplier(inscription.glyphs().size()) * areaCostOf(formDef, delivery);
         return new CompiledExecutionPlan(spec, List.copyOf(segments), (int) Math.ceil(mana), inscription.fingerprint());
     }
 
@@ -217,10 +225,11 @@ public final class InscriptionCompiler {
      * Aplica ao efeito imediatamente anterior, ou a todos os efeitos do ultimo grupo fechado; sem efeito
      * nenhum ainda, enfileira para o proximo.
      */
-    private static void applyToPrevious(List<Slot> allEffects, int[] lastGroup, List<GlyphInstance> queue, GlyphInstance modifier) {
+    /** Aplica o modificador aos efeitos anteriores (ou ao proximo, se ainda nao ha nenhum). Devolve quantos foram afetados. */
+    private static int applyToPrevious(List<Slot> allEffects, int[] lastGroup, List<GlyphInstance> queue, GlyphInstance modifier) {
         if (allEffects.isEmpty()) {
             queue.add(modifier);
-            return;
+            return 0;
         }
         int from = lastGroup != null ? lastGroup[0] : allEffects.size() - 1;
         int to = lastGroup != null ? lastGroup[1] : allEffects.size();
@@ -228,5 +237,6 @@ public final class InscriptionCompiler {
             Slot slot = allEffects.get(i);
             slot.set(applyToEffect(slot.get(), modifier));
         }
+        return to - from;
     }
 }

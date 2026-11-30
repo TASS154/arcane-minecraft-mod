@@ -60,3 +60,23 @@ ou por qualquer canto) e Chuva dentro de casa (a nuvem desce até o teto, ou fal
 **Parado esperando:** a forma inteira (glifo `rainfall`, handler, sons, testes). O efeito Chuva já saiu (vira Molhar
 nas magias salvas). A Nuvem de Vapor continua com os outros dois gatilhos; o de "Chuva + Fogo" já aponta para
 `rainfall` e volta a valer quando a forma existir.
+
+## 5. Dissipar e desenhos de criatura/objeto (rodada 5, etapa 1): regra aplicada, confirmar tempo
+
+**Pergunta.** Qual é a duração do desarme de um desenho com Persistência pelo Dissipar?
+
+**Aplicado.** 60 s (`dispelDisarmSeconds`), provisório. Desenhos sem Persistência são destruídos. Escrituras no mundo não são afetadas.
+
+**Opções.** 30 s, 60 s (atual), 5 min, ou "até o dono refazer o desenho".
+
+**Recomendação.** Manter 60 s e medir no Boneco de Treino.
+
+**Parado esperando.** Nada: o valor está em config.
+
+## 6. Lendário com raio menor que 16 (rodada 5, etapa 1)
+
+**Aplicado.** Oferta acima de 300% sem círculo de raio 16 não vira lendário (o ritual segue normal, sem aviso).
+
+**Pergunta.** Deve aparecer uma mensagem ("círculo pequeno: falta raio 16 para o lendário")?
+
+**Recomendação.** Sim, na prévia do altar. Não implementado.

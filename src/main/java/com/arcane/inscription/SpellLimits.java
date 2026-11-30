@@ -15,6 +15,9 @@ public final class SpellLimits {
   private static volatile int maxGlyphs = DEFAULT_MAX_GLYPHS;
   private static volatile double growth = DEFAULT_GROWTH;
   private static volatile int freeGlyphs = DEFAULT_FREE_GLYPHS;
+  /** Potencia: multiplicador do custo por glifo afetado (QA rodada 3, item 6). Padrao = valor aprovado. */
+  public static final double DEFAULT_POWER_PER_AFFECTED = 1.5;
+  private static volatile double powerPerAffected = DEFAULT_POWER_PER_AFFECTED;
 
   private SpellLimits() {}
 
@@ -26,11 +29,18 @@ public final class SpellLimits {
 
   public static void reset() {
     set(DEFAULT_MAX_GLYPHS, DEFAULT_GROWTH, DEFAULT_FREE_GLYPHS);
+    powerPerAffected = DEFAULT_POWER_PER_AFFECTED;
+  }
+
+  public static void setPowerPerAffected(double factor) {
+    powerPerAffected = Math.max(1.0, factor);
   }
 
   public static int maxGlyphs() { return maxGlyphs; }
   public static double growth() { return growth; }
   public static int freeGlyphs() { return freeGlyphs; }
+  /** Custo da Potencia: fator por glifo que ela afeta. */
+  public static double powerPerAffected() { return powerPerAffected; }
 
   /**
    * Custo de um efeito conforme o parametro principal sobe acima do padrao: cresce de forma exponencial, mas com uma

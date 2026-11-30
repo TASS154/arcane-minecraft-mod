@@ -34,6 +34,11 @@ import java.util.List;
  */
 public final class ItemDrawings {
   private static final String TAG = "arcane_drawings";
+  /**
+   * Desenhos desarmados pelo Dissipar: lista de {@code {until: tick, d: desenho}}. Voltam para {@link #TAG} quando o
+   * tick passa. So os com Persistencia entram aqui; os outros somem ao serem dissipados.
+   */
+  private static final String DORMANT = "arcane_drawings_dormant";
   /** Evita que a magia disparada por um desenho dispare outros desenhos em cadeia infinita. */
   private static final ThreadLocal<Integer> DEPTH = ThreadLocal.withInitial(() -> 0);
 
@@ -106,7 +111,71 @@ public final class ItemDrawings {
   }
 
   public static boolean canAdd(ItemStack stack) {
-    return count(stack) < maxCount(stack);
+    return count(stack) + dormantCount(stack) < maxCount(stack);
+  }
+
+  /** Quantos desenhos estao desarmados (Dissipar) e ainda ocupam o objeto. */
+  public static int dormantCount(ItemStack stack) {
+    return stack.isEmpty() || !stack.hasTag() ? 0 : dormantCountIn(stack.getTag());
+  }
+
+  /** Desenhos desarmados num nbt (de um item ou de uma criatura). */
+  public static int dormantCountIn(CompoundTag holder) {
+    if (holder == null || !holder.contains(DORMANT, Tag.TAG_LIST)) return 0;
+    return holder.getList(DORMANT, Tag.TAG_COMPOUND).size();
+  }
+
+  /**
+   * Dissipar num objeto: desarma os desenhos dele. Os com Persistencia ficam inativos por {@code ticks} e depois voltam
+   * sozinhos; os outros somem. Devolve quantos desenhos foram tocados.
+   */
+  public static int disarm(ItemStack stack, long now, int ticks) {
+    if (stack.isEmpty() || !stack.hasTag()) return 0;
+    return disarmIn(stack.getTag(), now, ticks);
+  }
+
+  /** Acorda os desenhos desarmados deste objeto cujo tempo acabou. Chamar antes de contar ou disparar. */
+  public static void wake(ItemStack stack, long now) {
+    if (stack.isEmpty() || !stack.hasTag()) return;
+    wakeIn(stack.getTag(), now);
+  }
+
+  /** Mesma regra de {@link #disarm}, sobre o nbt de uma criatura (ou de qualquer holder). */
+  public static int disarmIn(CompoundTag holder, long now, int ticks) {
+    List<Inscription> active = listIn(holder);
+    if (active.isEmpty()) return 0;
+    ListTag dormant = holder.contains(DORMANT, Tag.TAG_LIST) ? holder.getList(DORMANT, Tag.TAG_COMPOUND) : new ListTag();
+    for (Inscription d : active) {
+      if (!Traces.has(d, "persistence")) continue;
+      CompoundTag entry = new CompoundTag();
+      entry.putLong("until", now + Math.max(0, ticks));
+      Inscription.CODEC.encodeStart(NbtOps.INSTANCE, d).result().ifPresent(t -> entry.put("d", t));
+      dormant.add(entry);
+    }
+    storeIn(holder, List.of());
+    if (dormant.isEmpty()) holder.remove(DORMANT); else holder.put(DORMANT, dormant);
+    return active.size();
+  }
+
+  /** Desenhos desarmados cujo tempo acabou voltam a valer. Chamada antes de ler os desenhos. */
+  public static void wakeIn(CompoundTag holder, long now) {
+    if (holder == null || !holder.contains(DORMANT, Tag.TAG_LIST)) return;
+    ListTag dormant = holder.getList(DORMANT, Tag.TAG_COMPOUND);
+    List<Inscription> active = listIn(holder);
+    ListTag keep = new ListTag();
+    boolean woke = false;
+    for (Tag t : dormant) {
+      CompoundTag entry = (CompoundTag) t;
+      if (entry.getLong("until") <= now) {
+        Inscription.CODEC.parse(NbtOps.INSTANCE, entry.get("d")).result().ifPresent(active::add);
+        woke = true;
+      } else {
+        keep.add(entry);
+      }
+    }
+    if (!woke) return;
+    storeIn(holder, active);
+    if (keep.isEmpty()) holder.remove(DORMANT); else holder.put(DORMANT, keep);
   }
 
   public static void add(ItemStack stack, Inscription drawing) {
@@ -121,11 +190,29 @@ public final class ItemDrawings {
     int before = all.size();
     all.removeIf(i -> InkRegistry.isErasable(i.metadata().ink()));
     store(stack, all);
-    return before - all.size();
+    int dormantErased = stack.hasTag() ? dissolveDormant(stack.getTag()) : 0;
+    return before - all.size() + dormantErased;
+  }
+
+  /** O po solvente apaga tambem os desenhos desarmados (e so os de tinta apagavel). */
+  private static int dissolveDormant(CompoundTag holder) {
+    if (!holder.contains(DORMANT, Tag.TAG_LIST)) return 0;
+    ListTag dormant = holder.getList(DORMANT, Tag.TAG_COMPOUND);
+    ListTag keep = new ListTag();
+    int removed = 0;
+    for (Tag t : dormant) {
+      CompoundTag entry = (CompoundTag) t;
+      boolean erasable = Inscription.CODEC.parse(NbtOps.INSTANCE, entry.get("d")).result()
+          .map(i -> InkRegistry.isErasable(i.metadata().ink())).orElse(false);
+      if (erasable) removed++; else keep.add(entry);
+    }
+    if (keep.isEmpty()) holder.remove(DORMANT); else holder.put(DORMANT, keep);
+    return removed;
   }
 
   /** A tinta de cada desenho tambem se desgasta com os dias; apaga os vencidos. */
   private static List<Inscription> fresh(ItemStack stack, long now) {
+    wake(stack, now);
     List<Inscription> all = list(stack);
     if (all.removeIf(i -> InkRegistry.expired(i.metadata().ink(), i.metadata().created(), now))) store(stack, all);
     return all;

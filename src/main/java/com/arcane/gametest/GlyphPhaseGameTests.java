@@ -679,7 +679,7 @@ public class GlyphPhaseGameTests extends GameTestSupport {
   public static void conductorRedirectsNearbyLightning(GameTestHelper h) {
     floor(h);
     Pig conductor = pig(h, 1, 1);
-    cast(h, conductor, g("self"), g("electrify", "mode", 1.0));
+    cast(h, conductor, g("self"), g("conduct"));
     var bolt = EntityType.LIGHTNING_BOLT.create(h.getLevel());
     bolt.setVisualOnly(true);
     Vec3 far = h.absoluteVec(new Vec3(6.5, 1, 6.5));

@@ -56,9 +56,12 @@ public final class GlyphAliases {
       // Inverter cortado: o efeito anterior fica como foi escrito (sem a troca pelo oposto)
       "invert", new Alias(DROPPED, Map.of()),
       // efeito Chuva cortado (vai nascer a forma Chuva, com outro id): o mais proximo e Molhar, que fica com a duracao
-      "rain", new Alias(new ResourceLocation("arcane", "wet"), Map.of(), Set.of("radius")),
-      // Carinho (curava 4 HP em animais) funde em Cura com os mesmos 4 HP; Cura vale para qualquer criatura
-      "pet", new Alias(new ResourceLocation("arcane", "heal"), Map.of("amount", 4.0)));
+      "rain", new Alias(new ResourceLocation("arcane", "wet"), Map.of(), Set.of("radius")));
+  // Carinho NAO e mais alias de Cura (QA rodada 2, item 24): volta como glifo proprio, so com cura de animais.
+
+  /** Eletrificar com {@code mode} 1 era o Condutor (QA rodada 5: dois glifos). Tratado em {@link #migrate}. */
+  static final ResourceLocation ELECTRIFY = new ResourceLocation("arcane", "electrify");
+  static final ResourceLocation CONDUCT = new ResourceLocation("arcane", "conduct");
 
   private static final Map<ResourceLocation, Alias> ALIASES = new ConcurrentHashMap<>();
   private static final int MAX_CHAIN = 8;
@@ -84,6 +87,11 @@ public final class GlyphAliases {
   public static GlyphInstance migrate(GlyphInstance instance) {
     ResourceLocation current = instance.glyphId();
     Map<String, Double> params = null;
+    // Eletrificar tinha {@code mode}: 1 era o Condutor. O glifo novo nao tem o parametro, entao ele sai.
+    if (current.equals(ELECTRIFY) && instance.parameters().containsKey("mode")) {
+        params = new HashMap<>(instance.parameters());
+        if (params.remove("mode") >= 0.5) current = CONDUCT;
+    }
     for (int i = 0; i < MAX_CHAIN; i++) {
       Alias alias = ALIASES.get(current);
       if (alias == null) break;
@@ -94,7 +102,7 @@ public final class GlyphAliases {
       }
       current = alias.target();
     }
-    if (current.equals(instance.glyphId())) return instance;
+    if (current.equals(instance.glyphId()) && params == null) return instance;
     return new GlyphInstance(current, params == null ? instance.parameters() : Map.copyOf(params));
   }
 

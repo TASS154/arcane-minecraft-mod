@@ -1,14 +1,14 @@
 # Arcane: status atual
 
-Atualizado em 26 nov 2026. Fonte curta do estado do mod. O histórico de cada rodada está em `docs/CHANGELOG_DEV.md`; a
+Atualizado em 29 nov 2026. Fonte curta do estado do mod. O histórico de cada rodada está em `docs/CHANGELOG_DEV.md`; a
 lista de glifos, em `docs/GLIFOS.md` (gerada). O que precisa de olho, ouvido ou mão humana está em
 `docs/PENDENTE_HUMANO.md`.
 
 ## Números
 
-- **205 glifos** (fonte: `tools/glyph_table.py`): 11 formas, 15 filtros, 30 condições, 111 efeitos, 37 modificadores e
+- **207 glifos** (fonte: `tools/glyph_table.py`; 29 nov: +Condutor e +Carinho de volta): 11 formas, 15 filtros, 30 condições, 111 efeitos, 37 modificadores e
   1 ativador (26 nov: saíram Planar, Atraso, Ferido, Inverter, o efeito Chuva e Carinho, com aliases). Tiers 1 a 4, mais 7 glifos originais de tier 5 (só ao derrotar uma Hidra).
-- Testes: JUnit (`src/test/java`) e 306 GameTests obrigatórios (`src/main/java/com/arcane/gametest`).
+- Testes: JUnit (`src/test/java`) e 317 GameTests obrigatórios (`src/main/java/com/arcane/gametest`).
   Comando: `.\gradlew.bat test runGameTestServer --offline` com JDK 17.
 - Até 10 glifos por magia; custo cresce com fator 1,3 a partir do 4º glifo.
 
@@ -80,6 +80,14 @@ A higiene; B auditoria de glifos e aliases; C visual dos elementos; D robustez d
 F balanço por simulação; G proposta de tags de estado. Andamento por fase no fim deste arquivo.
 
 ## Andamento das fases
+
+- **Rodada 5 do QA, etapa 1 (29 nov): feita.** `docs/PLANILHA_DESCOBERTA.md` (111 efeitos nas três colunas). Dispel desarma
+  desenhos com Persistência por 60 s (config `dispelDisarmSeconds`) e destrói os demais; atinge desenhos de criaturas e de
+  objetos que elas carregam; tira o Condutor; não toca em escrituras. Eletrificar e Condutor são glifos separados (`mode`
+  salvo migra). Condutor atrai o raio para criatura, jogador ou bloco. Potência: ×1,5 por glifo afetado (config
+  `powerCostPerAffected`). Carinho volta como glifo próprio (só animais, 4 HP). Toque sem alvo falha sem mana. Lendário
+  exige círculo de raio 16. Suíte: JUnit verde e 317 GameTests obrigatórios verdes. NÃO visto em jogo.
+  Decisões em `docs/PERGUNTAS.md` (rodada 5) e `docs/DECISIONS.md` itens 5 e 6.
 
 Prompt 3 de 26 nov (formas, Mais Próximo, poda de glifos, contrato de presença):
 

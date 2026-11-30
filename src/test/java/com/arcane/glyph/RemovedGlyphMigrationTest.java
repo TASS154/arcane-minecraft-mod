@@ -64,7 +64,7 @@ class RemovedGlyphMigrationTest {
 
   @Test
   void removedIdsAreNotRegisteredAnymore() {
-    for (String gone : List.of("glide", "delay", "wounded", "invert", "rain", "pet")) {
+    for (String gone : List.of("glide", "delay", "wounded", "invert", "rain")) {
       assertTrue(GlyphRegistry.get(id(gone)).isEmpty(), gone + " devia ter saido do registro");
       assertTrue(GlyphAliases.isAlias(id(gone)), gone + " precisa de alias");
     }
@@ -105,11 +105,30 @@ class RemovedGlyphMigrationTest {
     assertTrue(InscriptionValidator.validate(i).valid());
   }
 
+  /** Carinho voltou como glifo proprio (QA rodada 2, item 24): a magia salva com ele continua com ele. */
   @Test
-  void petBecomesHealWithTheSameFourHealth() {
+  void petIsAPetGlyphAgain() {
     Inscription i = load(disk("touch", "pet"));
-    assertEquals(List.of("touch", "heal"), ids(i));
-    assertEquals(4.0, i.glyphs().get(1).param("amount", 0));
+    assertEquals(List.of("touch", "pet"), ids(i));
+    assertTrue(GlyphRegistry.get(id("pet")).isPresent());
+    assertFalse(GlyphAliases.isAlias(id("pet")));
+  }
+
+  /** Eletrificar com mode 1 era o Condutor: vira o glifo Condutor, sem o parametro. Mode 0 segue Eletrificar. */
+  @Test
+  void electrifyWithModeOneBecomesConductor() {
+    Inscription i = load(disk("self", new Object[]{"electrify", "mode", 1.0, "duration", 200.0}));
+    assertEquals(List.of("self", "conduct"), ids(i));
+    assertEquals(200.0, i.glyphs().get(1).param("duration", 0));
+    assertFalse(i.glyphs().get(1).parameters().containsKey("mode"), "o parametro mode sai");
+    assertTrue(InscriptionValidator.validate(i).valid());
+  }
+
+  @Test
+  void electrifyWithModeZeroStaysElectrify() {
+    Inscription i = load(disk("self", new Object[]{"electrify", "mode", 0.0}));
+    assertEquals(List.of("self", "electrify"), ids(i));
+    assertFalse(i.glyphs().get(1).parameters().containsKey("mode"));
   }
 
   @Test

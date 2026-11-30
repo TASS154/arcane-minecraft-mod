@@ -49,8 +49,12 @@ public final class ItemDrawingEvents {
     long now = player.level().getGameTime();
     if (ARMOR_READY.getOrDefault(player.getUUID(), 0L) > now) return;
     int fired = 0;
-    for (ItemStack piece : player.getArmorSlots()) if (ItemDrawings.count(piece) > 0) fired += ItemDrawings.fire(player, piece);
+    for (ItemStack piece : player.getArmorSlots()) {
+      ItemDrawings.wake(piece, now);
+      if (ItemDrawings.count(piece) > 0) fired += ItemDrawings.fire(player, piece);
+    }
     ItemStack used = player.getUseItem();
+    ItemDrawings.wake(used, now);
     if (player.isBlocking() && ItemDrawings.kindOf(used) == ItemDrawings.Kind.ARMOR && ItemDrawings.count(used) > 0) fired += ItemDrawings.fire(player, used);
     if (fired > 0) ARMOR_READY.put(player.getUUID(), now + 20);
   }
@@ -61,6 +65,7 @@ public final class ItemDrawingEvents {
     if (!(event.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker) || attacker instanceof ServerPlayer
         || !(attacker.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
     var data = attacker.getPersistentData();
+    ItemDrawings.wakeIn(data, level.getGameTime());
     var drawings = ItemDrawings.listIn(data);
     if (drawings.isEmpty()) return;
     ItemDrawings.fireOn(attacker, level, drawings, data);
@@ -72,7 +77,8 @@ public final class ItemDrawingEvents {
     var player = event.getEntity();
     if (event.getHand() != InteractionHand.MAIN_HAND || !event.getItemStack().is(com.arcane.registry.ModItems.SOLVENT_POWDER.get())) return;
     ItemStack target = player.getOffhandItem();
-    if (target.isEmpty() || ItemDrawings.count(target) == 0) return;
+    ItemDrawings.wake(target, event.getLevel().getGameTime());
+    if (target.isEmpty() || ItemDrawings.count(target) + ItemDrawings.dormantCount(target) == 0) return;
     event.setCanceled(true);
     if (event.getLevel().isClientSide) return;
     int removed = ItemDrawings.dissolve(target);

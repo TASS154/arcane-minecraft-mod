@@ -805,3 +805,16 @@ Acabamento:
 - modelo da Hidra mais detalhado (hoje caixas) e animacoes de ataque;
 - filtro cinza do Parar o Tempo desliga se quem esta dentro sai do raio (ok), mas so foi visto com a camera do roteiro;
 - poucos testes antigos falham ao acaso conforme o estado do mundo de teste (Pilar de muito alto, Parar o Tempo): investigar e deixar deterministas.
+
+## 29 nov 2026: rodada 5 do QA, etapa 1 (Dispel, Condutor, Potência, Carinho, Toque, Lendário)
+
+- Planilha de descoberta: `docs/PLANILHA_DESCOBERTA.md`, todos os efeitos da tabela (111) em só vendo, afetando os outros e afetando você mesmo.
+- Dispel: desenhos com Persistência ficam desarmados por `dispelDisarmSeconds` (60 s) e voltam sozinhos; sem Persistência somem. Vale para desenhos de criaturas e de objetos que elas seguram ou vestem. Tira o Condutor (criatura, jogador ou bloco). Escrituras no mundo não são tocadas. O pó solvente também apaga desenhos desarmados de tinta apagável.
+- Eletrificar e Condutor viram glifos separados (`electrify`, `conduct`). Migração: `electrify` com `mode` 1 salvo vira `conduct`. Condutor atrai o raio para criatura, jogador ou bloco (`Phase4Service`, registro com chave por UUID ou por bloco+dimensão).
+- Potência: custo × `powerCostPerAffected` (1,5) por glifo afetado (`InscriptionCompiler`, `SpellLimits.powerPerAffected`).
+- Carinho (`pet`) volta como glifo próprio: cura 4 HP só em animais. Saiu do `GlyphAliases`.
+- Toque sem alvo: falha antes da mana, sem o caso de efeitos independentes (`CastingService.formFailure`). Foco sem alvo já era assim; coberto por teste.
+- Lendário exige círculo de raio mínimo 16 (`RitualService.LEGENDARY_MIN_RADIUS`).
+- Testes: `DispelConductGameTests`, `CastRulesGameTests`, `PowerCostTest` (JUnit); ajustes em `RemovedGlyphMigrationTest` (Carinho e migração de `mode`), `CoreSpellGameTests` (toque a 6 blocos), `ShapesAndWorldGameTests` (lendário com raio 16 e teto ritualMaxPercent), `EngineGameTests` (matriz aceita o falso de toque sem alvo).
+- Suíte: JUnit verde; 317 GameTests obrigatórios verdes.
+

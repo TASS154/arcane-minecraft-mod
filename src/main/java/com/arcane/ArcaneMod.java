@@ -65,6 +65,7 @@ public class ArcaneMod {
         if (event.getConfig().getSpec() == ArcaneConfig.SPEC) {
             com.arcane.inscription.SpellLimits.set(ArcaneConfig.MAX_GLYPHS.get(), ArcaneConfig.COST_GROWTH.get(),
                     ArcaneConfig.COST_FREE_GLYPHS.get());
+            com.arcane.inscription.SpellLimits.setPowerPerAffected(ArcaneConfig.POWER_COST_PER_AFFECTED.get());
             com.arcane.ritual.RitualSettings.set(ArcaneConfig.RITUAL_POWER_MINOR.get(), ArcaneConfig.RITUAL_POWER_MEDIUM.get(),
                     ArcaneConfig.RITUAL_POWER_MAJOR.get(), ArcaneConfig.RITUAL_MIN_COMPLETENESS.get());
             com.arcane.ritual.RitualSettings.setMaxPercent(ArcaneConfig.RITUAL_MAX_PERCENT.get());

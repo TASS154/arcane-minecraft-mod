@@ -12,12 +12,6 @@
       "default": 200.0,
       "min": 40.0,
       "max": 600.0
-    },
-    "mode": {
-      "type": "int",
-      "default": 0.0,
-      "min": 0.0,
-      "max": 1.0
     }
   },
   "cost": {

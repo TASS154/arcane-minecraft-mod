@@ -2,7 +2,7 @@
 
 Gerado por `tools/gen_glyph_docs.py` a partir de `tools/glyph_table.py`. **Não edite à mão.**
 
-São **205 glifos** em 6 categorias. Parâmetros aparecem como `padrão (mín–máx)`; o servidor sempre limita os valores a esse intervalo.
+São **207 glifos** em 6 categorias. Parâmetros aparecem como `padrão (mín–máx)`; o servidor sempre limita os valores a esse intervalo.
 
 ## Como compor
 
@@ -40,7 +40,7 @@ Como o feitiço chega ao alvo. **Todo feitiço começa por uma Forma** (a única
 | Glifo | Id | Mana | Nível | Especialidade | Parâmetros | O que faz |
 |-------|----|------|-------|---------------|------------|-----------|
 | **Eu** | `arcane:self` | 1 | 1 | Terra | — | Forma: o feitiço acontece em você. |
-| **Toque** | `arcane:touch` | 2 | 1 | Terra | `range` 3 (1–6) | Forma: contato. Afeta o que você toca bem perto (3 blocos). O contato deixa os efeitos 25% mais fortes, e ao tocar uma criatura a mão chega também ao bloco logo atrás dela. |
+| **Toque** | `arcane:touch` | 2 | 1 | Terra | `range` 3 (1–6) | Forma: contato. Afeta o que você toca bem perto (3 blocos). O contato deixa os efeitos 25% mais fortes, e ao tocar uma criatura a mão chega também ao bloco logo atrás dela. Sem alvo ao alcance, a magia falha e não gasta mana. |
 | **Projétil** | `arcane:projectile` | 3 | 1 | Terra | `speed` 1.5 (0.5–3) | Forma: dispara uma carga que voa e aplica o feitiço onde acertar (criatura ou bloco). Pode errar; se não acertar nada em 10 s, detona onde estiver. |
 | **Raio** | `arcane:ray` | 3 | 2 | Tempestade | `range` 48 (4–48) | Forma: um feixe instantâneo que acerta agora a primeira criatura ou bloco na mira, a qualquer distância (reduza o alcance para limitar). No ar vazio não faz nada: a magia falha sem gastar mana. |
 | **Aura** | `arcane:aura` | 4 | 3 | Força | `radius` 5 (2–12) | Forma: afeta todas as criaturas ao seu redor (menos você). |
@@ -73,7 +73,7 @@ Escolhem quem é afetado. Valem para os efeitos do trecho em que aparecem e para
 | **Nomeados** | `arcane:named` | 1 | 2 | Conhecimento | — | Filtro: só criaturas com nome (etiqueta de nome). |
 | **Aéreos** | `arcane:aerial` | 1 | 2 | Força | — | Filtro: só quem está no ar: criaturas voadoras e quem está pulando, caindo ou planando. |
 
-## Efeitos (111)
+## Efeitos (113)
 
 O que acontece com o alvo. A mana de um efeito cresce com o seu parâmetro principal (o dobro do dano custa o dobro).
 
@@ -139,7 +139,9 @@ O que acontece com o alvo. A mana de um efeito cresce com o seu parâmetro princ
 | **Encantar** | `arcane:imbue` | 3 | 3 | Força | `duration` 1200 (200–6000), `kind` 1 (1–4), `hits` 6 (1–10) | Efeito: a arma na mão do alvo ganha por um tempo (até 5 min) e por poucos golpes (1–10) +2 de dano e um efeito: kind 1 fogo, 2 gelo, 3 raio (+3), 4 veneno. Só vale golpe corpo a corpo. |
 | **Petrificar** | `arcane:petrify` | 4 | 4 | Gelo | `duration` 60 (20–300) | Efeito: o alvo vira pedra por até 15 s: imóvel, sem escolher alvos e com metade do dano recebido. O dano não quebra o efeito (diferente do Sono). |
 | **Ácido** | `arcane:acid` | 3 | 3 | Sangue | `amount` 3 (1–12), `corrode` 8 (0–60) | Efeito: fere ignorando a armadura e corrói as peças de armadura do alvo (até 60 pontos de durabilidade cada, nunca as quebra). |
-| **Eletrificar** | `arcane:electrify` | 3 | 3 | Tempestade | `duration` 200 (40–600), `mode` 0 (0–1) | Efeito: mode 0 (Eletrificar): o dano que o alvo sofre salta 35% para até 2 criaturas num raio de 4. mode 1 (Condutor): raios que caírem a 24 blocos caem no alvo. Dura até 30 s. |
+| **Eletrificar** | `arcane:electrify` | 3 | 3 | Tempestade | `duration` 200 (40–600) | Efeito: o dano que o alvo sofre salta 35% para até 2 criaturas num raio de 4. Dura até 30 s. |
+| **Condutor** | `arcane:conduct` | 3 | 3 | Tempestade | `duration` 200 (40–600) | Efeito: o raio que cair a até 24 blocos do alvo é atraído para ele: criatura, jogador ou bloco. Dura até 30 s. |
+| **Carinho** | `arcane:pet` | 2 | 1 | Vida | `amount` 4 (1–12) | Efeito: cura 2 corações (4 HP) em animais. Não afeta jogadores nem criaturas hostis. |
 | **Contágio** | `arcane:contagion` | 3 | 3 | Sangue | `radius` 4 (1.5–8) | Efeito: os efeitos nocivos do alvo (e o fogo) passam para as criaturas num raio de 1,5–8, com 60% da duração. Sem efeito nocivo no alvo, nada acontece. |
 | **Reanimar Aliado** | `arcane:reanimate` | 6 | 4 | Sangue | `duration` 600 (100–2400) | Efeito: ergue, perto do alvo, uma criatura que morreu há pouco (até 2 min, não jogador nem chefe), com metade da vida, que luta por você: nunca ataca você nem outros aliados seus e vai atrás de quem agrediu você ou de quem você agrediu. Máximo de 2 por vez e duração de até 2 min. |
 | **Sentir** | `arcane:sense` | 1 | 1 | Conhecimento | `radius` 16 (4–32) | Efeito: só você percebe as criaturas vivas num raio de 4–32 blocos, mesmo atrás de paredes ou invisíveis (partículas só para você) e vê quantas são e quantas hostis. |
@@ -199,7 +201,7 @@ Alteram o glifo vizinho. Funcionam antes ou depois do efeito que modificam.
 |-------|----|------|-------|---------------|------------|-----------|
 | **Área** | `arcane:area` | 2 | 1 | Força | — | Modificador: dobra o raio da forma e do efeito anteriores (Aura, Explosão). |
 | **Alcance** | `arcane:more_range` | 1 | 1 | Terra | — | Modificador: aumenta em 50% o alcance da forma (Toque, Raio, Salto). |
-| **Potência** | `arcane:power` | 2 | 1 | Força | — | Modificador: +50% de força no efeito anterior (dano, cura, empurrão, nível). |
+| **Potência** | `arcane:power` | 2 | 1 | Força | — | Modificador: +50% de força no efeito anterior (dano, cura, empurrão, nível). Cada glifo que ela afeta multiplica o custo dela por 1,5. |
 | **Duração** | `arcane:lengthen` | 1 | 2 | Conhecimento | — | Modificador: dobra o tempo do efeito anterior (fogo, lentidão, veneno...). |
 | **Velocidade do Projétil** | `arcane:swift` | 1 | 2 | Terra | — | Modificador: o projétil voa 50% mais rápido. |
 | **Perseguir** | `arcane:homing` | 2 | 2 | Força | `turn` 2 (1–3) | Modificador de Projétil: o orbe curva até a criatura mais próxima no cone à frente (força da curva 1 a 3). Respeita o filtro; sem filtro, nunca persegue você, aliados ou bichos. Em outras formas, não faz nada. |

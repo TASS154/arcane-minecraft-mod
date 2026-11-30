@@ -190,16 +190,35 @@ public final class ControlEffects {
   }
 
   // ------------------------------------------------------------ Eletrificar / Condutor
-  /** Eletrificar (mode 0): o dano que o alvo sofre salta para vizinhos. Condutor (mode 1): raios por perto caem nele. */
+  /** Eletrificar: o dano que o alvo sofre salta para vizinhos (estado CHARGED). Condutor e um glifo proprio ({@link Conduct}). */
   public static class Electrify implements EffectHandler {
     @Override
     public void apply(ExecutionContext context, EffectCall call, TargetList targets) {
       int t = ticks(context, call, 200, 600);
-      boolean conductor = call.parameters().getOrDefault("mode", 0.0) >= 0.5;
       for (Entity e : targets.entities()) {
         if (!(e instanceof LivingEntity living)) continue;
-        if (conductor) Phase4Service.addConductor(living, t); else Phase4State.set(living, Phase4State.CHARGED, t);
+        Phase4State.set(living, Phase4State.CHARGED, t);
         context.level().sendParticles(com.arcane.registry.ModParticles.ARCANE_BOLT.get(), living.getX(), living.getY() + 1.0, living.getZ(), 8, 0.3, 0.5, 0.3, 0.05);
+      }
+    }
+  }
+
+  /**
+   * Condutor (rodada 5 de QA): o raio que cai a ate 24 blocos do alvo e atraido para ele. O alvo pode ser criatura,
+   * jogador ou bloco; criatura e jogador seguem a posicao dela, bloco fica no lugar.
+   */
+  public static class Conduct implements EffectHandler {
+    @Override
+    public void apply(ExecutionContext context, EffectCall call, TargetList targets) {
+      int t = ticks(context, call, 200, 600);
+      for (Entity e : targets.entities()) {
+        if (!(e instanceof LivingEntity living)) continue;
+        Phase4Service.addConductor(living, t);
+        context.level().sendParticles(com.arcane.registry.ModParticles.ARCANE_BOLT.get(), living.getX(), living.getY() + 1.0, living.getZ(), 8, 0.3, 0.5, 0.3, 0.05);
+      }
+      for (var b : targets.blocks()) {
+        Phase4Service.addConductor(context.level(), b.pos(), t);
+        context.level().sendParticles(com.arcane.registry.ModParticles.ARCANE_BOLT.get(), b.pos().getX() + 0.5, b.pos().getY() + 1.0, b.pos().getZ() + 0.5, 8, 0.3, 0.5, 0.3, 0.05);
       }
     }
   }
@@ -264,10 +283,17 @@ public final class ControlEffects {
   }
 
   // ------------------------------------------------------------ Dissipar
-  /** Dissipar: em outros, tira efeitos benéficos e estados magicos; em voce, tira os nocivos (maldicao, silencio, medo...). */
+  /**
+   * Dissipar: em outros, tira efeitos benéficos e estados magicos; em voce, tira os nocivos (maldicao, silencio, medo...).
+   * Tambem tira o Condutor do alvo e desarma os desenhos das criaturas e dos objetos que ela carrega: os com Persistencia
+   * ficam inativos por um tempo (config {@code dispelDisarmSeconds}) e depois voltam; os sem ela somem. Escrituras no
+   * mundo (inscricoes em blocos) nao sao tocadas: so o po solvente as apaga.
+   */
   public static class Dispel implements EffectHandler {
     @Override
     public void apply(ExecutionContext context, EffectCall call, TargetList targets) {
+      long now = context.level().getGameTime();
+      int disarmTicks = com.arcane.config.ArcaneConfig.DISPEL_DISARM_SECONDS.get() * 20;
       for (Entity e : targets.entities()) {
         if (!(e instanceof LivingEntity living)) continue;
         boolean self = living == context.caster();
@@ -277,16 +303,25 @@ public final class ControlEffects {
         }
         for (String key : self ? Phase4State.NEGATIVE : Phase4State.MAGICAL) Phase4State.clear(living, key);
         if (!self) Phase4Service.dispelRegistries(living.getUUID());
+        Phase4Service.dispelConductor(living.getUUID());
         if (self) living.clearFire();
+        disarmDrawings(living, now, disarmTicks);
         context.level().sendParticles(ParticleTypes.POOF, living.getX(), living.getY() + 1.0, living.getZ(), 12, 0.4, 0.5, 0.4, 0.05);
       }
       // Trancas e selos de bancada: o dono tira de graca; os outros precisam de uma magia forte (30+ de mana).
       double power = com.arcane.execution.CreatureLevels.spellMana(context);
       for (var b : targets.blocks()) {
+        Phase4Service.dispelConductor(context.level(), b.pos());
         if (com.arcane.execution.WorldMarks.unseal(context.level(), b.pos(), context.caster().getUUID(), power)) {
           context.level().sendParticles(ParticleTypes.POOF, b.pos().getX() + 0.5, b.pos().getY() + 0.5, b.pos().getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.05);
         }
       }
+    }
+
+    /** Desenhos da criatura (nbt dela) e dos objetos que ela segura ou veste. */
+    private static void disarmDrawings(LivingEntity living, long now, int ticks) {
+      com.arcane.inscribing.ItemDrawings.disarmIn(living.getPersistentData(), now, ticks);
+      for (ItemStack stack : living.getAllSlots()) com.arcane.inscribing.ItemDrawings.disarm(stack, now, ticks);
     }
   }
 

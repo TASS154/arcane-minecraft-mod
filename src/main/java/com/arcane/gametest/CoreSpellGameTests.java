@@ -142,7 +142,9 @@ public class CoreSpellGameTests extends GameTestSupport {
     float c = close.getHealth(), o = out.getHealth();
     cast(h, caster, g("touch"), g("damage"));
     assertHurt(h, close, c, "o alvo a 2 blocos");
-    cast(h, distant, g("touch"), g("damage"));
+    // Toque sem alvo ao alcance falha sem mana (rodada 5): o alvo a 6 blocos nao e tocado
+    var far = CastingService.tryCast(distant, new com.arcane.inscription.Inscription(List.of(g("touch"), g("damage"))), h.getLevel());
+    h.assertTrue(!far.success() && far.message().contains("touch.no_target"), "o toque nao alcanca a 6 blocos: " + far.message());
     assertUnhurt(h, out, o, "o alvo a 6 blocos (alcance padrao 3)");
     h.succeed();
   }

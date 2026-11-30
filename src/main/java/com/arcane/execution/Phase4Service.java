@@ -62,8 +62,13 @@ public final class Phase4Service {
   private static final Map<UUID, Trail> TRAILS = new ConcurrentHashMap<>();
   private static final Map<UUID, Long> CLIMBERS = new ConcurrentHashMap<>();
   private static final Map<UUID, ServerLevel> CLIMBER_LEVELS = new ConcurrentHashMap<>();
-  private static final Map<UUID, Long> CONDUCTORS = new ConcurrentHashMap<>();
-  private static final Map<UUID, ServerLevel> CONDUCTOR_LEVELS = new ConcurrentHashMap<>();
+  /**
+   * Condutores (glifo Condutor): chave = UUID da criatura ou do jogador (segue o alvo) ou {@link BlockPos} (bloco, fixo).
+   * O raio que cai a ate {@link #CONDUCTOR_RANGE} blocos do ponto e atraido para ele.
+   */
+  public static final double CONDUCTOR_RANGE = 24.0;
+  public record Conductor(ServerLevel level, UUID entity, BlockPos block, long until) {}
+  private static final Map<Object, Conductor> CONDUCTORS = new ConcurrentHashMap<>();
   private static final Map<UUID, Decoy> DECOYS = new ConcurrentHashMap<>();
   private static final List<Bound> BOUND = new ArrayList<>();
   private static final Map<UUID, List<UUID>> MINIONS = new ConcurrentHashMap<>();
@@ -92,9 +97,26 @@ public final class Phase4Service {
   public static boolean isClimber(UUID id) { return CLIMBERS.containsKey(id); }
 
   public static void addConductor(LivingEntity e, int ticks) {
-    CONDUCTORS.put(e.getUUID(), e.level().getGameTime() + ticks);
-    CONDUCTOR_LEVELS.put(e.getUUID(), (ServerLevel) e.level());
+    CONDUCTORS.put(e.getUUID(), new Conductor((ServerLevel) e.level(), e.getUUID(), null, e.level().getGameTime() + ticks));
   }
+
+  public static void addConductor(ServerLevel level, BlockPos pos, int ticks) {
+    CONDUCTORS.put(blockKey(level, pos), new Conductor(level, null, pos.immutable(), level.getGameTime() + ticks));
+  }
+
+  /** Chave de um condutor de bloco: dimensao e posicao (o mesmo bloco em outra dimensao nao conta). */
+  private static Object blockKey(ServerLevel level, BlockPos pos) {
+    return java.util.List.of(level.dimension(), pos.immutable());
+  }
+
+  /** Quantos condutores estao ativos (para testes e o relatorio). */
+  public static int conductorCount() { return CONDUCTORS.size(); }
+
+  /** Dissipar numa criatura ou num jogador: tira o condutor dela. */
+  public static void dispelConductor(UUID id) { CONDUCTORS.remove(id); }
+
+  /** Dissipar num bloco: tira o condutor dele. */
+  public static void dispelConductor(ServerLevel level, BlockPos pos) { CONDUCTORS.remove(blockKey(level, pos)); }
 
   public static void addDecoy(LivingEntity caster, Vec3 pos, int ticks) {
     if (DECOYS.size() >= MAX_DECOYS && !DECOYS.containsKey(caster.getUUID())) return;
@@ -284,19 +306,26 @@ public final class Phase4Service {
     if (bolt.getPersistentData().contains(SpellImmunity.BOLT_TAG) || bolt.getPersistentData().getBoolean("arcane_redirected")) return;
     ServerLevel level = (ServerLevel) event.getLevel();
     long now = level.getGameTime();
-    Entity best = null;
-    double bestD = 24.0 * 24.0;
-    for (Map.Entry<UUID, Long> e : CONDUCTORS.entrySet()) {
-      if (e.getValue() < now || CONDUCTOR_LEVELS.get(e.getKey()) != level) continue;
-      Entity c = level.getEntity(e.getKey());
-      if (c == null || !c.isAlive()) continue;
-      double d = c.position().distanceToSqr(bolt.position());
-      if (d < bestD) { bestD = d; best = c; }
+    Vec3 best = null;
+    double bestD = CONDUCTOR_RANGE * CONDUCTOR_RANGE;
+    for (Conductor c : CONDUCTORS.values()) {
+      if (c.until() < now || c.level() != level) continue;
+      Vec3 point = pointOf(c);
+      if (point == null) continue;
+      double d = point.distanceToSqr(bolt.position());
+      if (d < bestD) { bestD = d; best = point; }
     }
     if (best != null) {
       bolt.getPersistentData().putBoolean("arcane_redirected", true);
-      bolt.moveTo(best.getX(), best.getY(), best.getZ());
+      bolt.moveTo(best.x, best.y, best.z);
     }
+  }
+
+  /** Onde o condutor esta agora: a criatura ou jogador (se vivo), ou o centro do bloco. */
+  private static Vec3 pointOf(Conductor c) {
+    if (c.block() != null) return Vec3.atCenterOf(c.block());
+    Entity e = c.level().getEntity(c.entity());
+    return e == null || !e.isAlive() ? null : e.position();
   }
 
   @SubscribeEvent
@@ -452,9 +481,6 @@ public final class Phase4Service {
       }
     }
     // Condutores expirados.
-    for (var e : CONDUCTORS.entrySet()) {
-      ServerLevel level = CONDUCTOR_LEVELS.get(e.getKey());
-      if (level == null || e.getValue() < level.getGameTime()) { CONDUCTORS.remove(e.getKey()); CONDUCTOR_LEVELS.remove(e.getKey()); }
-    }
+    CONDUCTORS.values().removeIf(c -> c.until() < c.level().getGameTime());
   }
 }

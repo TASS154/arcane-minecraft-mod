@@ -285,9 +285,12 @@ public final class RitualService {
     return need;
   }
 
-  /** Lendario: as oferendas, sozinhas, passam de 300% (e ha um circulo valido). */
+  /** Raio minimo do circulo para um ritual lendario (QA rodada 5, item 35): o circulo maior. */
+  public static final int LEGENDARY_MIN_RADIUS = RitualLevel.MAJOR.radius();
+
+  /** Lendario: as oferendas, sozinhas, passam de 300%, e o circulo tem raio minimo de {@link #LEGENDARY_MIN_RADIUS}. */
   private static boolean isLegendary(CircleReport circle, int offeringPercent) {
-    return circle.level() != RitualLevel.NONE && OfferingValue.legendary(offeringPercent);
+    return circle.level() != RitualLevel.NONE && circle.radius() >= LEGENDARY_MIN_RADIUS && OfferingValue.legendary(offeringPercent);
   }
 
   /** Falta alguma oferenda virtual no ComponentSource? (As vivas ja saem do inventario do jogador.) */

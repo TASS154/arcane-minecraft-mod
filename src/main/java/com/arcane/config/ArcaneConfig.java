@@ -40,6 +40,8 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.IntValue CRATER_BLOCKS_PER_TICK;
   public static final ForgeConfigSpec.DoubleValue CRATER_SPREAD_SPEED;
   public static final ForgeConfigSpec.IntValue ITEM_EXTRA_DRAWINGS;
+  public static final ForgeConfigSpec.IntValue DISPEL_DISARM_SECONDS;
+  public static final ForgeConfigSpec.DoubleValue POWER_COST_PER_AFFECTED;
   public static final ForgeConfigSpec.IntValue INK_DAYS_COMMON;
   public static final ForgeConfigSpec.IntValue INK_DAYS_BLOOD;
   public static final ForgeConfigSpec.IntValue INK_DAYS_INVISIBLE;
@@ -110,6 +112,10 @@ public class ArcaneConfig {
         .defineInRange("compassTicksPerBlock", 12, 0, 200);
     ITEM_EXTRA_DRAWINGS = builder.comment("Drawings an object accepts ABOVE its capacity (small = 1, large = 2). Each extra drawing makes it unstable: unpredictable power and a chance to break on use. 0 = never exceed the capacity")
         .defineInRange("itemExtraDrawings", 2, 0, 20);
+    DISPEL_DISARM_SECONDS = builder.comment("Seconds a drawing WITH Persistence stays disarmed after Dispel (it comes back by itself). Drawings without Persistence are destroyed. PROVISIONAL (QA rodada 5)")
+        .defineInRange("dispelDisarmSeconds", 60, 0, 3600);
+    POWER_COST_PER_AFFECTED = builder.comment("Multiplier of the Power glyph's mana cost for each glyph it affects (approved in QA rodada 3, item 6)")
+        .defineInRange("powerCostPerAffected", 1.5, 1.0, 10.0);
     INK_DAYS_COMMON = builder.comment("In-game days a drawing in common ink lasts before it fades. 0 = never")
         .defineInRange("inkDaysCommon", 10, 0, 100000);
     INK_DAYS_BLOOD = builder.comment("In-game days a drawing in blood ink lasts before it fades. 0 = never")

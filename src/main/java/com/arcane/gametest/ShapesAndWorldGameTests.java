@@ -1004,7 +1004,8 @@ public class ShapesAndWorldGameTests extends GameTestSupport {
     var player = learn(casterWith(h), "self", "heal");
     player.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(ALTAR.getX() + 2.5, 1, ALTAR.getZ() + 0.5)));
     TestPlayers.add(h, player);
-    com.arcane.ritual.RitualService.drawPerfectCircle(h.getLevel(), altarAbs(h), 4);
+    // raio 16: o lendario agora exige o circulo maior (QA rodada 5, item 35)
+    com.arcane.ritual.RitualService.drawPerfectCircle(h.getLevel(), altarAbs(h), 16);
     player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 3));
     player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_BLOCK, 2));
     player.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_BLOCK, 2));
@@ -1022,7 +1023,11 @@ public class ShapesAndWorldGameTests extends GameTestSupport {
     var big = com.arcane.network.packet.C2SRitualPacket.offeringsOf(player, List.of(1, 2, 2, 1, 0));
     h.assertTrue(big.stacks().size() == 3, "ate 3 slots distintos");
     var bigPreview = com.arcane.ritual.RitualService.preview(h.getLevel(), altarAbs(h), player, new Inscription(List.of(g("self"), g("heal"))), big);
-    h.assertTrue(bigPreview.legendary() && bigPreview.totalPct() == (bigPreview.sizePct() + bigPreview.offeringPct()) * 2, "passou de 300%: lendario e dobra (" + bigPreview.totalPct() + "%)");
+    // o total dobra, respeitando o teto ritualMaxPercent (0 = sem teto)
+    int cap = com.arcane.config.ArcaneConfig.RITUAL_MAX_PERCENT.get();
+    int doubled = (bigPreview.sizePct() + bigPreview.offeringPct()) * 2;
+    int expected = cap > 0 ? Math.min(cap, doubled) : doubled;
+    h.assertTrue(bigPreview.legendary() && bigPreview.totalPct() == expected, "passou de 300%: lendario e dobra com teto " + cap + " (" + bigPreview.totalPct() + "%, esperado " + expected + ")");
     h.succeed();
   }
 

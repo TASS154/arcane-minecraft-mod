@@ -63,6 +63,7 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.IntValue DISCOVERY_VIEW_DEGREES;
   public static final ForgeConfigSpec.DoubleValue SEALED_CHAMBER_CHANCE;
   public static final ForgeConfigSpec.DoubleValue RUINS_CHANCE;
+  public static final ForgeConfigSpec.DoubleValue RUIN_WAVE_RADIUS;
   public static final ForgeConfigSpec.DoubleValue CRYSTAL_AREA_CAP;
   public static final ForgeConfigSpec.DoubleValue FLIGHT_MANA_PER_TICK;
   public static final ForgeConfigSpec.DoubleValue CRYSTAL_POISON_DAMAGE;
@@ -185,6 +186,7 @@ public class ArcaneConfig {
     DISCOVERY_RANGE = builder.comment("Blocks in which a player can witness an effect or a mage casting and learn the glyphs (PROVISIONAL, QA rodada 5)").defineInRange("discoveryRange", 32, 1, 128);
     DISCOVERY_VIEW_DEGREES = builder.comment("Full width of the field of view that counts as seeing a visual effect (PROVISIONAL, QA rodada 5)").defineInRange("discoveryViewDegrees", 90, 10, 180);
     RUINS_CHANCE = builder.comment("Chance per newly generated Overworld chunk of underground Arcane Ruins (a 4-8 room dungeon with themed loot; 0 disables)").defineInRange("ruinsChance", 0.0025, 0.0, 1.0);
+    RUIN_WAVE_RADIUS = builder.comment("Blocks around the first Ruin Guardian's death within which players read the wave text (\"O arcano do mundo foi desbalanceado\"); the wave never damages (PROVISIONAL, QA rodada 2 item 3)").defineInRange("ruinWaveRadius", 32.0, 4.0, 128.0);
     SEALED_CHAMBER_CHANCE = builder.comment("Chance per newly generated Overworld chunk of an underground sealed-creature chamber (0 disables)").defineInRange("sealedChamberChance", 0.008, 0.0, 1.0);
     FLIGHT_MANA_PER_TICK = builder.comment("Mana drained every tick while the Float flight lasts, per block/tick of flight speed (0 = free flight) (PROVISIONAL)").defineInRange("flightManaPerTick", 0.25, 0.0, 10.0);
     CRYSTAL_AREA_CAP = builder.comment("Ceiling of the crystal's multiplier on spell radius/area (the zone multiplier goes up to 32). 0 = no ceiling").defineInRange("crystalAreaCap", 32.0, 0.0, 64.0);

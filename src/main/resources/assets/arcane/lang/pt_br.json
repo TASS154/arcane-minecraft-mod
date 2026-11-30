@@ -537,6 +537,8 @@
   "block.arcane.hydra_seal": "Selo da Hidra",
   "entity.arcane.hydra.sealed": "%s — selada (%s selos)",
   "message.arcane.hydra.seal_broken": "Um selo se partiu... restam %s.",
+  "message.arcane.hydra.gate": "A Hidra não cede: derrote antes o Guardião de Ruína.",
+  "message.arcane.ruin_wave": "O arcano do mundo foi desbalanceado",
   "message.arcane.hydra.unsealed": "O ritual se rompeu! A Hidra %s (estágio %s/14) despertou.",
   "message.arcane.hydra.breakout": "A Hidra %s rompeu a terra e está devastando a região perto de x %s, z %s!",
   "message.arcane.scepter.no_active": "Nenhuma magia ativa no grimório para gravar",

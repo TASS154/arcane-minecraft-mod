@@ -113,8 +113,10 @@ public final class Telekinesis {
   }
 
   private static boolean movable(ServerLevel level, BlockPos pos, BlockState state) {
+    // selo da Hidra fechado (portao) nao sai do lugar: senao a Hidra contaria como selo quebrado
+    boolean closedSeal = state.is(com.arcane.registry.ModBlocks.HYDRA_SEAL.get()) && !state.getValue(com.arcane.block.HydraSealBlock.OPEN);
     return !state.isAir() && state.getFluidState().isEmpty() && state.getDestroySpeed(level, pos) >= 0
-        && !state.hasBlockEntity() && level.hasChunkAt(pos);
+        && !closedSeal && !state.hasBlockEntity() && level.hasChunkAt(pos);
   }
 
   /** Comeca a segurar: entidades e blocos (o ponto de ancora e o centro do grupo). Substitui a seguranca anterior. */

@@ -77,14 +77,67 @@ public final class HydraLairs extends SavedData {
 
   private final List<Lair> lairs = new ArrayList<>();
   private boolean placed;
+  /**
+   * Portao da Hidra (QA rodada 2 item 3): o primeiro Guardiao de Ruina morto no mundo. Enquanto for falso, a Hidra nao
+   * pode ser ferida, os selos sao indestrutiveis e o desafio direto (/arcane hydra) e recusado. Vale para o mundo todo.
+   */
+  private boolean guardianSlain;
 
   public static HydraLairs get(ServerLevel overworld) {
     return overworld.getDataStorage().computeIfAbsent(HydraLairs::load, HydraLairs::new, NAME);
   }
 
+  /** O portao esta aberto (o primeiro Guardiao de Ruina caiu neste mundo)? */
+  public static boolean gateOpen(ServerLevel level) {
+    return get(level.getServer().overworld()).guardianSlain;
+  }
+
+  /**
+   * Abre o portao: marca, salva e libera os selos dos covis que ja estao carregados. Os que estao em chunk descarregado
+   * so viram abertos quando o chunk carregar (ver {@link #syncSeals}).
+   */
+  public static void openGate(ServerLevel level) {
+    ServerLevel overworld = level.getServer().overworld();
+    HydraLairs data = get(overworld);
+    if (data.guardianSlain) return;
+    data.guardianSlain = true;
+    data.setDirty();
+    syncSeals(overworld, data);
+  }
+
+  /** Testes e comandos: fecha ou abre o portao sem o efeito da onda. */
+  public static void setGateForTests(ServerLevel level, boolean open) {
+    ServerLevel overworld = level.getServer().overworld();
+    HydraLairs data = get(overworld);
+    data.guardianSlain = open;
+    data.setDirty();
+    syncSeals(overworld, data);
+  }
+
+  /** Liga a propriedade "aberto" nos selos dos covis (com o portao aberto) que estao carregados. */
+  public static void syncSeals(ServerLevel overworld, HydraLairs data) {
+    if (!data.guardianSlain) return;
+    for (Lair lair : data.lairs) {
+      if (lair.stage <= 0) continue;
+      int mask = HydraEntity.sealMaskFor(lair.stage);
+      for (int i = 0; i < HydraEntity.PILLARS; i++) {
+        if ((mask & (1 << i)) != 0) syncSeal(overworld, lair.centre.offset(HydraEntity.pillarTop(i, lair.stage)));
+      }
+    }
+  }
+
+  /** Um selo carregado vira aberto se o portao estiver aberto. */
+  public static void syncSeal(ServerLevel level, BlockPos pos) {
+    if (!level.isLoaded(pos)) return;
+    BlockState st = level.getBlockState(pos);
+    if (!st.is(com.arcane.registry.ModBlocks.HYDRA_SEAL.get()) || st.getValue(com.arcane.block.HydraSealBlock.OPEN)) return;
+    level.setBlock(pos, st.setValue(com.arcane.block.HydraSealBlock.OPEN, true), 2);
+  }
+
   private static HydraLairs load(CompoundTag tag) {
     HydraLairs h = new HydraLairs();
     h.placed = tag.getBoolean("placed");
+    h.guardianSlain = tag.getBoolean("guardianSlain");
     for (Tag t : tag.getList("lairs", Tag.TAG_COMPOUND)) {
       CompoundTag c = (CompoundTag) t;
       Lair l = new Lair(c.getInt("i"), BlockPos.of(c.getLong("c")));
@@ -100,6 +153,7 @@ public final class HydraLairs extends SavedData {
   @Override
   public CompoundTag save(CompoundTag tag) {
     tag.putBoolean("placed", placed);
+    tag.putBoolean("guardianSlain", guardianSlain);
     ListTag list = new ListTag();
     for (Lair l : lairs) {
       CompoundTag c = new CompoundTag();
@@ -183,6 +237,7 @@ public final class HydraLairs extends SavedData {
       if ((mask & (1 << i)) != 0) level.setBlock(top, com.arcane.registry.ModBlocks.HYDRA_SEAL.get().defaultBlockState(), 3);
     }
     hydra.setSealMask(sealMaskAt(level, lair.centre, lair.stage));
+    syncSeals(level, this); // portao ja aberto: os selos recem-postos nascem abertos
     level.addFreshEntity(hydra);
     level.playSound(null, at, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0f, 1.8f - lair.stage * 0.09f);
     for (ServerPlayer p : level.players()) {
@@ -250,6 +305,7 @@ public final class HydraLairs extends SavedData {
     if (level.getGameTime() % 10 != 0 || level.players().isEmpty()) return;
     HydraLairs data = get(level);
     data.placeIfNeeded(level);
+    syncSeals(level, data); // selos de chunks que acabaram de carregar
     for (Lair lair : data.lairs) {
       if (!lair.built || lair.stage > 0) continue;
       for (ServerPlayer p : level.players()) {

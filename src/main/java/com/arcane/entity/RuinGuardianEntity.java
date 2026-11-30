@@ -119,6 +119,13 @@ public class RuinGuardianEntity extends Monster {
     return super.hurt(source, scaled);
   }
 
+  /** Morrer abre o portao da Hidra (so o primeiro do mundo conta) e manda a onda de choque. */
+  @Override
+  public void die(DamageSource source) {
+    super.die(source);
+    if (level() instanceof ServerLevel sl) com.arcane.world.RuinWave.onGuardianSlain(sl, position().add(0, getBbHeight() * 0.5, 0));
+  }
+
   @Override
   public void aiStep() {
     super.aiStep();

@@ -842,6 +842,17 @@ Acabamento:
 - **Testes de fragmento sem jogador no mundo:** `CrystalFragmentGameTests` cria o jogador falso com `casterWith` (sem `TestPlayers.add`). Com os jogadores no mundo, três testes de configuração e cratera (ShapesAndWorld) falharam; sem eles, passam.
 - **Não visto em jogo:** aparência do fragmento, sensação do contador, envenenamento de fragmento (ver `docs/PENDENTE_HUMANO.md`).
 
+## Rodada 6 do QA, etapa 6 (30 nov 2026): portão da Hidra e onda do Guardião
+
+- **Portão:** `HydraLairs.guardianSlain` (salvo no mundo). Fechado: `HydraEntity.hurt` bloqueia tudo que não ignora invulnerabilidade (o `/kill` passa); `ArcaneCommands.summonHydra` recusa. O bloqueio mostra o brilho e o som de cristal dos selos e uma linha na barra de ação.
+- **Onda:** `RuinGuardianEntity.die` chama `RuinWave.onGuardianSlain`. Só o primeiro do mundo conta. Abre o portão, mostra o choque (e um visual em cada covil carregado), manda o texto a quem está no raio (`ruinWaveRadius`, 32 blocos) e não causa dano.
+- **Selos:** `HydraSealBlock` ganhou a propriedade `open`. Fechado, `getDestroyProgress` é zero (não há mineração). Aberto, a dureza é a de sempre. `HydraLairs.syncSeals`/`syncSeal` liga a propriedade nos selos carregados (no portão, no revelar e a cada 10 ticks com jogador online). `blockstates/hydra_seal.json` tem as duas variantes.
+- **Telecinese:** não move selo fechado (senão contaria como selo quebrado).
+- **Lang:** `message.arcane.hydra.gate` e `message.arcane.ruin_wave` (pt_br e en_us).
+- **Testes:** `HydraGateGameTests` (5 GameTests: Hidra intocável antes, selo fechado/aberto, primeira morte abre uma vez, onda só alcança quem está no raio sem dano, Guardião vivo não abre). `ShapesAndWorldGameTests.hydraSleepsSealedUntilTheLastSealBreaks` abre o portão no começo.
+- **Suíte:** `gradlew test runGameTestServer --offline` com BUILD SUCCESSFUL; "All 360 required tests passed".
+- **Pendente:** afinidades por cabeça viva da Hidra (opção C), aprovadas em princípio e fora desta etapa (`DECISIONS.md` item 21).
+
 ## Rodada 5 do QA, etapa 4 (30 nov 2026): Reanimar Jogador, Corte e custo pelo valor final
 
 - **Reanimar Jogador (`revive`):** glifo novo, tier 4, custo 6, raio 16 (4 a 32), efeito. Alvo é a morte de jogador mais recente ainda não desfeita, no mesmo mundo, dentro da janela (`reviveWindowSeconds` = 120 s). Marca a morte como pendente (uma vez); ao renascer, o jogador volta ao ponto da morte com `reviveHealthShare` (0,5) da vida máxima. O conjurador paga metade da vida restante. Sem Potência (`power_gate`), nada acontece. Registro em `PlayerDeaths` (memória, sem persistência). Hooks: `LivingDeathEvent` e `PlayerRespawnEvent`.

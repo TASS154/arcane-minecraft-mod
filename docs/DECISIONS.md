@@ -273,3 +273,16 @@ Decisões que tomei sem Everton (escolha conservadora, cada uma pode ser trocada
 - **Presença (grande, parte pendente).** Implementado: anel da nuvem a cada pulso, fitas nas gotas que caem no chão e um som de goteira por pulso (`rainfall_drop`, sintetizado em `tools/gen_sounds.py`). **Não implementado:** a fase de formação (nuvem subindo, som de pressão) e a fase final (anel que se desfaz, som de goteira final), e as fitas até o teto. A cor é a do efeito; sem efeito de elemento, gelo (azul). **NÃO visto em jogo.**
 
 **Parado esperando.** Confirmar o custo (×3,5 ou ×6) e as duas fases de presença que faltam (formação e fim), que pedem arte e som próprios.
+
+## 21. Portão da Hidra e onda do Guardião (rodada 6, etapa 6)
+**Aplicado** (QA rodada 2 item 3, aprovado por Everton: portão do primeiro Guardião de Ruína, onda com o texto "O arcano do mundo foi desbalanceado", selos destrutíveis depois da onda).
+- Antes do portao: a Hidra não é ferida (só o `/kill` passa, como já passava pelos selos), os selos não podem ser minerados e `/arcane hydra` é recusado. Quem tenta é avisado com a mesma luz e som de cristal dos selos, mais uma linha na barra de ação.
+- A morte de um `arcane:ruin_guardian` abre o portão (uma vez por mundo) e manda a onda: visual de choque, texto para quem está no raio (`ruinWaveRadius`, 32 blocos, provisório), nenhum dano.
+- Depois: cada selo vira quebrável (propriedade `open` no estado do bloco; dureza de sempre). Cada selo quebrado libera uma corrente; o último desperta a Hidra. Comportamento de despertar e fraqueza intacto.
+
+**Pergunta.** O portão é do mundo ou de cada jogador? A onda libera os covis todos ou só os da região?
+**Opções.** (a) do mundo, e a onda libera todos os covis; (b) por jogador; (c) só os covis dentro do raio da onda.
+**Recomendação e aplicado.** (a). Os covis ficam a 700 a 2800 blocos das ruínas; com (c) quase nunca seriam liberados. A onda mostra o visual também em cada covil, mas sem efeito lá além do portão.
+**Parado esperando.** Se Everton quiser (b) ou (c), a troca é `HydraLairs.openGate` e `RuinWave`.
+
+**Pendência (não implementada, aprovada em princípio):** afinidades da Hidra por cabeça viva (opção C, `PROPOSTA_HIDRA_AFINIDADES.md`). Não entra nesta etapa; o que sobra é o perfil por cabeça, o elemento sorteado no nascimento, o multiplicador ×0,75 e ×1,25, a janela de fraqueza por reação e as duas etapas de aprovação da proposta (cor só visual antes, multiplicadores depois).

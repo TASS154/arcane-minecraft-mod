@@ -134,3 +134,10 @@ Visto só nas fotos do roteiro automático (folha de contato em `run/screenshots
 - [ ] Contador de exposição: Fraqueza aos 5 min, envenenamento a partir de 15 min. Confirmar que a descida de 2,5 min parece justa.
 - [ ] Toque de Seda: cristal colocado de novo (estado SILK) perde uma zona. Ver se o teto de 16× aparece no HUD de mana.
 - [ ] Sons e partículas do envenenamento de fragmento (reaproveitam os do cristal).
+
+## Rodada 6, etapa 6: portão da Hidra e onda do Guardião
+
+- [ ] Onda do Guardião de Ruína (choque roxo, visual de cada covil): NÃO visto em jogo. Conferir se o visual lê bem e se o raio de 32 blocos parece justo.
+- [ ] Texto "O arcano do mundo foi desbalanceado" no chat para quem está no raio: confirmar o tom e a cor.
+- [ ] Aviso da Hidra fechada (brilho e som de cristal, linha na barra de ação): ver se a mensagem é clara sem ser pesada.
+- [ ] Selos abertos: quebrar com picareta leva o tempo de antes e a mineração não avança enquanto o portão estiver fechado.

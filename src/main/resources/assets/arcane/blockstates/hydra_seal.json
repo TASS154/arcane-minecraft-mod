@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "arcane:block/hydra_seal" }
+    "open=false": { "model": "arcane:block/hydra_seal" },
+    "open=true": { "model": "arcane:block/hydra_seal" }
   }
 }

@@ -537,6 +537,8 @@
   "block.arcane.hydra_seal": "Hydra Seal",
   "entity.arcane.hydra.sealed": "%s — sealed (%s seals)",
   "message.arcane.hydra.seal_broken": "A seal shatters... %s left.",
+  "message.arcane.hydra.gate": "The Hydra won't yield: defeat the Ruin Guardian first.",
+  "message.arcane.ruin_wave": "The world's arcane has been unbalanced",
   "message.arcane.hydra.unsealed": "The ritual is broken! The %s Hydra (stage %s/14) has awakened.",
   "message.arcane.hydra.breakout": "The %s Hydra burst out of the ground and is ravaging the land near x %s, z %s!",
   "message.arcane.scepter.no_active": "No active spell in the grimoire to store",

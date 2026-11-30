@@ -715,6 +715,8 @@ public class ShapesAndWorldGameTests extends GameTestSupport {
   public static void hydraSleepsSealedUntilTheLastSealBreaks(GameTestHelper h) {
     floor(h);
     var level = h.getLevel();
+    // o portao do primeiro Guardiao (QA rodada 2 item 3) tem de estar aberto para a Hidra poder ser ferida depois de acordar
+    com.arcane.world.HydraLairs.setGateForTests(level, true);
     var hydra = h.spawnWithNoFreeWill(com.arcane.registry.ModEntities.HYDRA.get(), new BlockPos(2, 1, 2));
     hydra.setStage(1);
     BlockPos home = hydra.blockPosition();

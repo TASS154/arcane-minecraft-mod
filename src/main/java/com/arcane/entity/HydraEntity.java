@@ -912,16 +912,27 @@ public class HydraEntity extends Monster {
   static final PhaseGate<HydraEntity> GATE = new PhaseGate<>(HydraEntity::sealed,
       s -> s.is(DamageTypeTags.BYPASSES_INVULNERABILITY), h -> h.flag(F_WEAK), 2f);
 
+  /**
+   * Portao (QA rodada 2 item 3): antes do primeiro Guardiao de Ruina cair neste mundo, a Hidra nao pode ser ferida. So o
+   * /kill (que ignora invulnerabilidade, como nos selos) passa.
+   */
+  boolean guardianGateShut(DamageSource source) {
+    return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && level() instanceof ServerLevel sl && !com.arcane.world.HydraLairs.gateOpen(sl);
+  }
+
   @Override
   public boolean hurt(DamageSource source, float amount) {
     // gigante: nao sufoca dentro dos blocos (nem nas crateras que ela mesma abre) nem se espreme
     if (source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || source.is(net.minecraft.world.damagesource.DamageTypes.CRAMMING)) return false;
-    if (GATE.blocks(this, source)) {
-      // o selo absorve: so um brilho e um som de cristal
+    boolean shut = guardianGateShut(source);
+    if (GATE.blocks(this, source) || shut) {
+      // o selo (ou o portao fechado) absorve: so um brilho e um som de cristal, a mesma linguagem dos selos
       if (level() instanceof ServerLevel sl && tickCount % 4 == 0) {
         sl.sendParticles(ParticleTypes.ENCHANTED_HIT, getX(), getY() + getBbHeight() * 0.5, getZ(), 12, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0.2);
         sl.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.HOSTILE, 1.5f, 0.6f);
       }
+      // quem tenta é avisado numa linha na barra de ação (sem texto de chat)
+      if (shut && source.getEntity() instanceof ServerPlayer p) p.displayClientMessage(Component.translatable("message.arcane.hydra.gate"), true);
       return false;
     }
     if (source.getEntity() instanceof ServerPlayer p) fighters.add(p.getUUID());

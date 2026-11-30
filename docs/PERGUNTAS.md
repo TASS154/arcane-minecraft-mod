@@ -351,3 +351,21 @@ Desenho em `docs/PROPOSTA_FORMA_CHUVA.md`, aprovado por Everton (QA item 8). Dec
 - Quem conjura entra no alvo, como qualquer criatura debaixo da nuvem. Para se poupar, use Exceto Eu.
 - Som de goteira: `rainfall_drop` (sintetizado, provisório; troque o `.ogg` mantendo o nome).
 - Mensagem de falha sem chão: `message.arcane.rainfall.needs_ground`.
+
+## Rodada 6, etapa 6: portão da Hidra e onda do Guardião
+
+### Números provisórios
+| Número | Valor | Onde | Motivo | Como medir |
+|---|---|---|---|---|
+| Raio da onda do Guardião | 32 blocos (4 a 128) | config `ruinWaveRadius` | Quem está perto lê o texto "O arcano do mundo foi desbalanceado" | Morrer o Guardião com um jogador a 20 e outro a 50 blocos: só o de 20 lê |
+| Dureza dos selos abertos | 12 (a de antes do portão) | `HydraSealBlock` (getDestroyProgress; dureza não muda) | "Vida" do selo: a picareta leva o mesmo tempo de antes | Quebrar um selo aberto com diamante e comparar com o tempo antigo |
+| Janela de vulnerabilidade do Guardião | 8 s ×1,5 (já existia, não mudou) | JSON `guardians/frost_warden.json` | Nada novo | Boneco e Guardião |
+
+### Decisões pequenas que tomei
+- **Portão do mundo, não do jogador.** Um Guardião morto por qualquer jogador abre o portão para todos. Motivo: os covis ficam longe das ruínas e o portão é um estado do mundo (`HydraLairs`, salvo no mundo).
+- **Onda libera todos os covis.** A liberação é global; a onda mostra o visual também em cada covil carregado (quem está a até 96 blocos vê). Sem dano em lugar nenhum.
+- **Só o primeiro Guardião conta.** Guardiões mortos depois não repetem a onda nem mudam nada.
+- **Explosões não quebram selos.** A resistência de explosão (3.6M) fica como estava; a liberação vale para mineração e magia (a magia de escavar já ignora dureza acima de 5, e a Aniquilação pula a resistência alta).
+- **Telecinese não move selo fechado.** Senão mover o selo contaria como selo quebrado.
+- **Desafio direto.** O único caminho é `/arcane hydra`; ele é recusado antes do portão, com mensagem no chat do comando.
+- **Mensagem de recusa do portão:** `message.arcane.hydra.gate` (barra de ação), `message.arcane.ruin_wave` (chat).

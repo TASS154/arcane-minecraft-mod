@@ -229,6 +229,11 @@ public class ArcaneCommands {
   /** /arcane hydra <estagio> [sealed]: invoca uma Hidra a alguns blocos na frente do jogador (acordada ou selada). */
   private static int summonHydra(ServerPlayer p, int stage, boolean sealed) {
     var level = p.serverLevel();
+    // portao (QA rodada 2 item 3): nem invocada por desafio direto antes do primeiro Guardiao de Ruina cair
+    if (!com.arcane.world.HydraLairs.gateOpen(level)) {
+      p.displayClientMessage(Component.literal("A Hidra ainda não pode ser invocada: derrote antes o Guardião de Ruína."), false);
+      return 0;
+    }
     var hydra = com.arcane.registry.ModEntities.HYDRA.get().create(level);
     if (hydra == null) return 0;
     hydra.setStage(stage);

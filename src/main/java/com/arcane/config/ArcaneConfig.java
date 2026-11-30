@@ -49,6 +49,9 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.DoubleValue ELEMENT_INTERACTION_STRENGTH;
   public static final ForgeConfigSpec.IntValue MAGE_CAST_INTERVAL_TICKS;
   public static final ForgeConfigSpec.IntValue GRIMOIRE_LOSS_DAYS;
+  public static final ForgeConfigSpec.IntValue VOID_SINK_SECONDS;
+  public static final ForgeConfigSpec.IntValue DISCOVERY_RANGE;
+  public static final ForgeConfigSpec.IntValue DISCOVERY_VIEW_DEGREES;
   public static final ForgeConfigSpec.DoubleValue SEALED_CHAMBER_CHANCE;
   public static final ForgeConfigSpec.DoubleValue RUINS_CHANCE;
   public static final ForgeConfigSpec.DoubleValue CRYSTAL_AREA_CAP;
@@ -150,6 +153,9 @@ public class ArcaneConfig {
         .defineInRange("elementInteractionStrength", 1.0, 0.0, 3.0);
     MAGE_CAST_INTERVAL_TICKS = builder.comment("Ticks between NPC mage casts").defineInRange("mageCastIntervalTicks", 80, 10, 1200);
     GRIMOIRE_LOSS_DAYS = builder.comment("Days of reduced mana after losing the grimoire (PROVISIONAL)").defineInRange("grimoireLossDays", 3, 0, 30);
+    VOID_SINK_SECONDS = builder.comment("Seconds a fallen grimoire stays inside a void sphere (Colapso Espacial) before going to the marked point in the void (PROVISIONAL, QA rodada 5)").defineInRange("voidSinkSeconds", 60, 1, 600);
+    DISCOVERY_RANGE = builder.comment("Blocks in which a player can witness an effect or a mage casting and learn the glyphs (PROVISIONAL, QA rodada 5)").defineInRange("discoveryRange", 32, 1, 128);
+    DISCOVERY_VIEW_DEGREES = builder.comment("Full width of the field of view that counts as seeing a visual effect (PROVISIONAL, QA rodada 5)").defineInRange("discoveryViewDegrees", 90, 10, 180);
     RUINS_CHANCE = builder.comment("Chance per newly generated Overworld chunk of underground Arcane Ruins (a 4-8 room dungeon with themed loot; 0 disables)").defineInRange("ruinsChance", 0.0025, 0.0, 1.0);
     SEALED_CHAMBER_CHANCE = builder.comment("Chance per newly generated Overworld chunk of an underground sealed-creature chamber (0 disables)").defineInRange("sealedChamberChance", 0.008, 0.0, 1.0);
     FLIGHT_MANA_PER_TICK = builder.comment("Mana drained every tick while the Float flight lasts, per block/tick of flight speed (0 = free flight) (PROVISIONAL)").defineInRange("flightManaPerTick", 0.25, 0.0, 10.0);

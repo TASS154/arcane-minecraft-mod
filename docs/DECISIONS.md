@@ -80,3 +80,19 @@ nas magias salvas). A Nuvem de Vapor continua com os outros dois gatilhos; o de 
 **Pergunta.** Deve aparecer uma mensagem ("círculo pequeno: falta raio 16 para o lendário")?
 
 **Recomendação.** Sim, na prévia do altar. Não implementado.
+
+## 7. Hidra engole grimório caído (rodada 5, etapa 2)
+
+**Pergunta.** A regra "grimório com dono não pode ser destruído" vale também para a Hidra? Hoje ela engole o grimório caído perto dela e devolve quando morre.
+
+**Opções.** (a) manter: engolir é guardar, não destruir (o grimório volta inteiro quando a Hidra morre); (b) a Hidra não engole grimório com dono (mudança de comportamento dela); (c) engolir conta como destruição e a Hidra morta não devolve.
+
+**Recomendação:** (a), porque o pedido de não mudar a Hidra vale e o grimório volta. Ficou (a) no código.
+
+**Parado esperando:** a resposta de Everton. Se for (b) ou (c), é uma troca pequena em `HydraEntity.devourNearby`.
+
+## 8. Vazio que destrói o grimório com dono (rodada 5, etapa 2)
+
+**Aplicado.** A esfera do vazio é o Colapso Espacial (única esfera de vazio). Janela de 60 s, depois o grimório vai para o ponto marcado no vazio. Não existe "Buraco Negro" no jogo.
+
+**Pergunta.** Confirmar que o Colapso Espacial é a esfera certa, ou criar um efeito de vazio próprio. A recuperação por Rastrear Posse/Retorno no ponto do vazio não foi testada em jogo.

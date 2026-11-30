@@ -133,6 +133,8 @@ public final class SpellPipeline {
                     CastScope.pop();
                     com.arcane.affinity.AffinityContext.pop();
                 }
+                // Descoberta (QA rodada 5): quem levou ou viu o efeito pode descobrir o glifo.
+                com.arcane.discovery.DiscoveryHooks.afterEffect(context, call.glyphId(), effective);
                 // Sobrecarga: o excesso de forca cobra seu preco (nunca mata: so ate sobrar 1,5 coracao).
                 if (call.parameters().getOrDefault("overcharge", 0.0) > 0.0 && context.caster().getHealth() > 3.0f) {
                     context.caster().hurt(context.level().damageSources().magic(), 2.0f);

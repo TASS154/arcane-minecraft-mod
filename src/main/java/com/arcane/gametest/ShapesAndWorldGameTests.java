@@ -756,14 +756,15 @@ public class ShapesAndWorldGameTests extends GameTestSupport {
     var hydra = h.spawnWithNoFreeWill(com.arcane.registry.ModEntities.HYDRA.get(), new BlockPos(2, 1, 2));
     hydra.setStage(1);
     var drop = h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 1, 2.5));
-    var item = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), drop.x, drop.y, drop.z, com.arcane.item.GrimoireItem.createFor(owner, tag));
+    // Grimorio caido com dono e entidade parada (nao item): a Hidra o engole do mesmo jeito.
+    var item = com.arcane.entity.GrimoireEntity.fallen(h.getLevel(), drop, com.arcane.item.GrimoireItem.createFor(owner, tag), owner.getUUID(), 1);
     h.getLevel().addFreshEntity(item);
     h.assertTrue(hydra.devourNearby() == 1 && item.isRemoved(), "o grimorio caido perto dela foi devorado");
     h.assertTrue(hydra.devouredSpells().stream().anyMatch(sp -> sp.glyphs().size() == 2), "ela passa a conhecer as magias dele");
     hydra.kill();
     h.runAfterDelay(2, () -> {
-      var back = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(2, 1, 2))).inflate(8),
-          it -> com.arcane.item.GrimoireItem.isOwnedBy(it.getItem(), owner.getUUID()));
+      var back = h.getLevel().getEntitiesOfClass(com.arcane.entity.GrimoireEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(2, 1, 2))).inflate(8),
+          g -> g.isFallen() && com.arcane.item.GrimoireItem.isOwnedBy(g.fallenStack(), owner.getUUID()));
       h.assertTrue(back.size() == 1, "matar a Hidra devolve o grimorio");
       back.forEach(net.minecraft.world.entity.Entity::discard);
       h.succeed();

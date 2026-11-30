@@ -96,6 +96,7 @@ Contagem: só vendo 31, afetando os outros 47, afetando você mesmo 33, dúvidas
 | Veneno | `poison` | 2 | ? | quando voce e atingido (V) |
 | Ácido | `acid` | 3 |  |  |
 | Condutor (novo, etapa 1) | `conduct` | 3 | ? | atrai o raio para o ponto onde foi colocado: criatura, bloco ou jogador. Se for você, vira V |
+| Carinho (volta na etapa 1) | `pet` | 1 |  | so em animais: cura 4 HP (corações) |
 
 ## Afetando você mesmo
 

@@ -1,20 +1,35 @@
 package com.arcane.entity;
 
 import com.arcane.registry.ModEntities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 
 import java.util.UUID;
 
+/**
+ * Grimorio com dono. Em uso ele flutua ao lado do dono. Caido (morte, largado a mao ou "Dissipar" de bolso) vira uma
+ * entidade PARADA, nunca item: nao despawna, nao queima, nao explode, /kill nao mata e so o dono o recolhe (clique).
+ * Caido no vazio do mundo, volta ao ponto seguro do dono. Dentro da esfera do vazio (Colapso Espacial), fica 60 s
+ * e, se ninguem o tirar, vai para um ponto marcado no vazio.
+ */
 public class GrimoireEntity extends Entity {
   private UUID ownerId;
   private static final EntityDataAccessor<Integer> STAGE =
@@ -35,8 +50,23 @@ public class GrimoireEntity extends Entity {
   /** Ate quando a pena escreve (o cliente desenha a pena e a tinta ate esse tick). */
   private static final EntityDataAccessor<Long> WRITING_UNTIL =
       SynchedEntityData.defineId(GrimoireEntity.class, EntityDataSerializers.LONG);
+  /** Caido no mundo: parado, invulneravel, recolhido so pelo dono. */
+  private static final EntityDataAccessor<Boolean> FALLEN =
+      SynchedEntityData.defineId(GrimoireEntity.class, EntityDataSerializers.BOOLEAN);
   /** Livro de estudo: pousado sem dono presente (outro mago estudando um grimorio alheio). */
   private boolean study;
+
+  /** Conteudo do grimorio caido (o mesmo item que o dono largou, com as magias dentro). */
+  private ItemStack fallenStack = ItemStack.EMPTY;
+  /** Tick em que a esfera do vazio o solta no ponto marcado (0 = nao capturado). */
+  private long voidDeadline;
+  /** Ponto marcado no vazio para onde vai o grimorio capturado e esquecido. */
+  private Vec3 voidPoint;
+
+  /** Quanto abaixo do piso do mundo fica o ponto marcado no vazio (fica acima do limite de queda: nao some). */
+  public static final int VOID_POINT_DEPTH = 40;
+  /** Abaixo do piso, o mundo considera a queda "fora do mundo" (Entity.checkBelowWorld). */
+  private static final int FALL_LIMIT_BELOW_FLOOR = 64;
 
   public java.util.Optional<net.minecraft.core.BlockPos> anchor() { return this.entityData.get(ANCHOR); }
   public long writingUntil() { return this.entityData.get(WRITING_UNTIL); }
@@ -61,6 +91,22 @@ public class GrimoireEntity extends Entity {
     this.noCulling = true;
   }
 
+  /** Grimorio caido: parado no ponto, com o item dentro e o dono guardado. */
+  public static GrimoireEntity fallen(ServerLevel level, Vec3 pos, ItemStack stack, UUID owner, int stage) {
+    GrimoireEntity g = new GrimoireEntity(ModEntities.GRIMOIRE.get(), level);
+    g.ownerId = owner;
+    g.fallenStack = stack.copy();
+    g.entityData.set(OWNER, java.util.Optional.of(owner));
+    g.entityData.set(STAGE, Math.max(1, stage));
+    g.entityData.set(FALLEN, true);
+    g.setPos(pos.x, pos.y, pos.z);
+    return g;
+  }
+
+  public boolean isFallen() { return this.entityData.get(FALLEN); }
+
+  public ItemStack fallenStack() { return fallenStack; }
+
   public java.util.Optional<UUID> ownerUuid() { return this.entityData.get(OWNER); }
 
   public void bind(Player player, int stage) {
@@ -68,6 +114,18 @@ public class GrimoireEntity extends Entity {
     this.entityData.set(OWNER, java.util.Optional.of(ownerId));
     this.entityData.set(STAGE, Math.max(1, stage));
   }
+
+  /** A esfera do vazio puxa o grimorio caido para o centro dela e marca o ponto no vazio (solta depois de {@code seconds}). */
+  public void captureByVoid(Vec3 centre, long now, int seconds) {
+    if (!isFallen() || level().isClientSide) return;
+    teleportTo(centre.x, centre.y, centre.z);
+    voidPoint = new Vec3(centre.x, level().getMinBuildHeight() - VOID_POINT_DEPTH, centre.z);
+    voidDeadline = now + seconds * 20L;
+  }
+
+  public long voidDeadline() { return voidDeadline; }
+
+  public Vec3 voidPoint() { return voidPoint; }
 
   @Override
   public void tick() {
@@ -79,6 +137,13 @@ public class GrimoireEntity extends Entity {
         level().addParticle(com.arcane.registry.ModParticles.ARCANE_SPARK.get(),
             getX() + Math.cos(a) * 0.35, getY() + 0.3 + random.nextDouble() * 0.3, getZ() + Math.sin(a) * 0.35, 0.0, 0.01, 0.0);
       }
+    }
+    if (isFallen()) {
+      if (!level().isClientSide && voidDeadline > 0 && level().getGameTime() >= voidDeadline) {
+        voidDeadline = 0;
+        if (voidPoint != null) teleportTo(voidPoint.x, voidPoint.y, voidPoint.z);
+      }
+      return; // caido: parado, sem dono seguindo
     }
     if (!level().isClientSide && study) {
       if (anchor().isEmpty() || tickCount % 20 == 0 && !com.arcane.grimoire.GrimoireDesk.studyAt(level(), anchor().get())) discard();
@@ -103,7 +168,73 @@ public class GrimoireEntity extends Entity {
     }
   }
 
-  public int visualStage() { return this.entityData.get(STAGE); }
+  /**
+   * Caiu abaixo do piso do mundo: o grimorio com dono nunca some. Volta ao ponto seguro do dono (cama ou spawn do
+   * mundo, se ele nao tiver cama ou estiver offline). Na dimensao de origem ou na da cama.
+   */
+  @Override
+  public void checkBelowWorld() {
+    if (!isFallen()) {
+      super.checkBelowWorld();
+      return;
+    }
+    if (getY() >= level().getMinBuildHeight() - FALL_LIMIT_BELOW_FLOOR) return;
+    if (level().isClientSide || !(level() instanceof ServerLevel here)) return;
+    returnToSafePoint(here);
+  }
+
+  private void returnToSafePoint(ServerLevel here) {
+    var server = here.getServer();
+    ServerLevel target = server.overworld();
+    BlockPos spot = target.getSharedSpawnPos();
+    ServerPlayer owner = ownerId == null ? null : server.getPlayerList().getPlayer(ownerId);
+    if (owner != null) {
+      ResourceKey<Level> dim = owner.getRespawnDimension();
+      ServerLevel lv = dim == null ? null : server.getLevel(dim);
+      if (lv != null) target = lv;
+      BlockPos bed = owner.getRespawnPosition();
+      spot = (bed != null && lv != null) ? bed.above() : target.getSharedSpawnPos();
+    }
+    GrimoireEntity back = fallen(target, Vec3.atBottomCenterOf(spot), fallenStack, ownerId, visualStage());
+    target.addFreshEntity(back);
+    discard();
+  }
+
+  /** Clique do dono: o grimorio caido volta para ele (conteudo intacto). Os outros nao podem pegar. */
+  @Override
+  public InteractionResult interact(Player player, InteractionHand hand) {
+    if (!isFallen() || level().isClientSide || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+    if (ownerId == null || !ownerId.equals(player.getUUID())) return InteractionResult.PASS;
+    if (!com.arcane.item.GrimoireItem.isOwnedBy(fallenStack, player.getUUID())) return InteractionResult.PASS;
+    com.arcane.grimoire.GrimoireLifecycleHandler.recover(sp, fallenStack);
+    discard();
+    return InteractionResult.SUCCESS;
+  }
+
+  @Override
+  public boolean isPickable() { return isFallen(); }
+
+  /** Nada fere o grimorio caido: fogo, lava, explosao e ataques nao tem efeito (a queda no vazio e tratada a parte). */
+  @Override
+  public boolean hurt(DamageSource source, float amount) {
+    return isFallen() ? false : super.hurt(source, amount);
+  }
+
+  @Override
+  public boolean isInvulnerableTo(DamageSource source) {
+    return isFallen() || super.isInvulnerableTo(source);
+  }
+
+  @Override
+  public boolean fireImmune() {
+    return isFallen() || super.fireImmune();
+  }
+
+  /** /kill e qualquer morte do mundo nao removem o grimorio caido. */
+  @Override
+  public void kill() {
+    if (!isFallen()) super.kill();
+  }
 
   @Override
   protected void defineSynchedData() {
@@ -112,19 +243,35 @@ public class GrimoireEntity extends Entity {
     this.entityData.define(FLIP_UNTIL, 0L);
     this.entityData.define(ANCHOR, java.util.Optional.empty());
     this.entityData.define(WRITING_UNTIL, 0L);
+    this.entityData.define(FALLEN, false);
   }
 
   @Override
   protected void readAdditionalSaveData(CompoundTag tag) {
     if (tag.hasUUID("owner")) { ownerId = tag.getUUID("owner"); this.entityData.set(OWNER, java.util.Optional.of(ownerId)); }
     this.entityData.set(STAGE, Math.max(1, tag.getInt("stage")));
+    boolean fallenFlag = tag.getBoolean("fallen");
+    this.entityData.set(FALLEN, fallenFlag);
+    if (tag.contains("item")) fallenStack = ItemStack.of(tag.getCompound("item"));
+    voidDeadline = tag.getLong("vdead");
+    if (tag.contains("vpx")) voidPoint = new Vec3(tag.getDouble("vpx"), tag.getDouble("vpy"), tag.getDouble("vpz"));
   }
 
   @Override
   protected void addAdditionalSaveData(CompoundTag tag) {
     if (ownerId != null) tag.putUUID("owner", ownerId);
     tag.putInt("stage", visualStage());
+    tag.putBoolean("fallen", isFallen());
+    if (!fallenStack.isEmpty()) tag.put("item", fallenStack.save(new CompoundTag()));
+    tag.putLong("vdead", voidDeadline);
+    if (voidPoint != null) {
+      tag.putDouble("vpx", voidPoint.x);
+      tag.putDouble("vpy", voidPoint.y);
+      tag.putDouble("vpz", voidPoint.z);
+    }
   }
+
+  public int visualStage() { return this.entityData.get(STAGE); }
 
   @Override
   public Packet<ClientGamePacketListener> getAddEntityPacket() {

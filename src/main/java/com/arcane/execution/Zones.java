@@ -301,9 +301,9 @@ public final class Zones {
       for (Zone z : new ArrayList<>(ZONES)) {
         long now = z.context.level().getGameTime();
         if (!z.context.caster().isAlive() || z.context.caster().isRemoved()) {
+          // O conjurador sumiu (saiu, morreu): a zona acaba agora, e o "Quando a zona acabar" ainda dispara (QA rodada 5).
           ZONES.remove(z);
-          SpellEvents.drop(z.endKey());
-          forget(z);
+          ended.add(z);
         } else if (now >= z.endsAt) {
           ZONES.remove(z);
           ended.add(z);
@@ -327,7 +327,31 @@ public final class Zones {
         forget(z);
       }
     }
-    ended.forEach(Zones::finish);
+    ended.forEach(Zones::safeFinish);
+  }
+
+  /** Fim de zona nunca derruba o servidor: se o trecho de fim falhar, a zona ja foi removida e o erro vai ao log. */
+  private static void safeFinish(Zone zone) {
+    try {
+      finish(zone);
+    } catch (RuntimeException e) {
+      LOG.warn("Fim de zona falhou", e);
+    }
+  }
+
+  /** Mundo fechando: zonas que ja venceram disparam o fim antes de salvar (QA rodada 5, item 4). */
+  @SubscribeEvent
+  public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
+    List<Zone> done = new ArrayList<>();
+    synchronized (ZONES) {
+      for (Zone z : new ArrayList<>(ZONES)) {
+        if (z.context.level().getGameTime() >= z.endsAt) {
+          ZONES.remove(z);
+          done.add(z);
+        }
+      }
+    }
+    done.forEach(Zones::safeFinish);
   }
 
   // ------------------------------------------------------------------ persistencia
@@ -430,15 +454,12 @@ public final class Zones {
           new net.minecraft.resources.ResourceLocation(c.getString("dim")));
       net.minecraft.server.level.ServerLevel level = server.getLevel(dim);
       if (level == null) continue;
-      if (level.getGameTime() >= c.getLong("ends")) {
-        PENDING.remove(entry.getKey());
-        if (store != null && store.records.remove(entry.getKey()) != null) store.setDirty();
-        continue;
-      }
       UUID casterId = c.getUUID("caster");
       net.minecraft.world.entity.Entity caster = server.getPlayerList().getPlayer(casterId);
       if (caster == null) caster = level.getEntity(casterId);
       if (!(caster instanceof net.minecraft.world.entity.LivingEntity living) || !living.isAlive()) continue;
+      // Venceu enquanto o mundo estava fechado: o fim dispara agora que o conjurador esta presente (QA rodada 5, item 4).
+      boolean expired = level.getGameTime() >= c.getLong("ends");
       var inscription = com.arcane.inscription.Inscription.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, c.get("insc")).result().orElse(null);
       PENDING.remove(entry.getKey());
       if (inscription == null) {
@@ -458,10 +479,14 @@ public final class Zones {
       Zone zone = new Zone(entry.getKey(), ctx, c.getLong("ends"), c.getLong("every"), level.getGameTime() + c.getLong("every"));
       for (var segment : plan.segments()) classify(zone, segment);
       ctx.setZone(zone);
-      synchronized (ZONES) { ZONES.add(zone); }
       for (var segment : plan.segments()) {
         if (isEndSegment(segment)) attachEnd(ctx, segment);
       }
+      if (expired) {
+        safeFinish(zone);
+        continue;
+      }
+      synchronized (ZONES) { ZONES.add(zone); }
     }
   }
 }

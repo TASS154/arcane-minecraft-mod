@@ -118,3 +118,10 @@ Visto só nas fotos do roteiro automático (folha de contato em `run/screenshots
 - [ ] Investida, Gancho, Atravessar: distância e sensação. (Planar foi cortado; a Pena faz a queda lenta.)
 - [ ] Coro com dois clientes e latência real; voo em rede.
 - [ ] Medo, Sono, Chamariz e Reanimar com mobs de IA real.
+
+## Rodada 5, etapa 2 (29 nov): grimório, descoberta e zona
+
+- [ ] Grimório caído: aparência de entidade parada no chão, clique do dono recolhe, outro jogador não recolhe.
+- [ ] Esfera do vazio (Colapso Espacial): grimório puxado ao centro; 60 s depois, vai para o ponto no vazio. Rastrear Posse e Retorno acham o grimório lá?
+- [ ] Aviso de descoberta na aba Descobertas (glifo identificado).
+- [ ] Zona: "Quando a zona acabar" dispara com o conjurador saindo.

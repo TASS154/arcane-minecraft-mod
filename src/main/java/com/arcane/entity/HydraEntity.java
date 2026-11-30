@@ -625,20 +625,34 @@ public class HydraEntity extends Monster {
     if (!(level() instanceof ServerLevel sl)) return 0;
     double r = 4.0 + getBbWidth();
     int n = 0;
+    // Grimorio caido (entidade parada) e o item antigo: a Hidra engole os dois do mesmo jeito.
     for (var item : sl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, getBoundingBox().inflate(r),
         it -> com.arcane.item.GrimoireItem.contents(it.getItem()) != null)) {
       devoured.add(item.getItem().copy());
-      var tag = item.getItem().getTag();
-      if (tag != null && tag.hasUUID(com.arcane.item.GrimoireItem.OWNER)) {
-        ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(tag.getUUID(com.arcane.item.GrimoireItem.OWNER));
-        if (owner != null) owner.displayClientMessage(Component.translatable("message.arcane.hydra.devoured").withStyle(net.minecraft.ChatFormatting.DARK_RED), false);
-      }
+      devourMessage(sl, item.getItem());
       item.discard();
       n++;
       sl.sendParticles(ParticleTypes.ENCHANT, item.getX(), item.getY() + 0.5, item.getZ(), 40, 0.5, 0.5, 0.5, 1.0);
       sl.playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.ENDER_DRAGON_GROWL, net.minecraft.sounds.SoundSource.HOSTILE, 2.0f, 1.3f);
     }
+    for (var fallen : sl.getEntitiesOfClass(com.arcane.entity.GrimoireEntity.class, getBoundingBox().inflate(r),
+        g -> g.isFallen() && com.arcane.item.GrimoireItem.contents(g.fallenStack()) != null)) {
+      devoured.add(fallen.fallenStack().copy());
+      devourMessage(sl, fallen.fallenStack());
+      fallen.discard();
+      n++;
+      sl.sendParticles(ParticleTypes.ENCHANT, fallen.getX(), fallen.getY() + 0.5, fallen.getZ(), 40, 0.5, 0.5, 0.5, 1.0);
+      sl.playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.ENDER_DRAGON_GROWL, net.minecraft.sounds.SoundSource.HOSTILE, 2.0f, 1.3f);
+    }
     return n;
+  }
+
+  private static void devourMessage(ServerLevel sl, net.minecraft.world.item.ItemStack stack) {
+    var tag = stack.getTag();
+    if (tag != null && tag.hasUUID(com.arcane.item.GrimoireItem.OWNER)) {
+      ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(tag.getUUID(com.arcane.item.GrimoireItem.OWNER));
+      if (owner != null) owner.displayClientMessage(Component.translatable("message.arcane.hydra.devoured").withStyle(net.minecraft.ChatFormatting.DARK_RED), false);
+    }
   }
 
   /** Lanca uma das magias devoradas no alvo (com o seu proprio poder de criatura). */

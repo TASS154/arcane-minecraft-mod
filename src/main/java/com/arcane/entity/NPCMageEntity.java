@@ -225,9 +225,8 @@ public class NPCMageEntity extends Monster {
       mana -= 15 + spell.cooldown() / 10f;
       cooldowns[element().spells().indexOf(spell)] = spell.cooldown();
       if (spell.role() == MageElement.Role.SUPPORT && aim != null) say(aim, "heal");
-      for (ServerPlayer witness : sl.getPlayers(p -> p.distanceToSqr(this) <= WITNESS_RANGE * WITNESS_RANGE)) {
-        DiscoveryService.onWitness(witness, spell.inscription());
-      }
+      // Descoberta (QA rodada 5): so quem ve a conjuracao no campo de visao, ou e o alvo, descobre a magia.
+      com.arcane.discovery.DiscoveryHooks.mageCast(sl, this, spell.inscription(), aim);
     }
   }
 

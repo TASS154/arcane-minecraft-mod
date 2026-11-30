@@ -137,6 +137,13 @@ public final class OriginalGlyphs {
         e.hurt(com.arcane.execution.Pierce.spell(ctx.level(), ctx.caster()), dmg);
         e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 3), ctx.caster());
       }
+      // Esfera do vazio (QA rodada 5, item 3): grimorio caido dentro dela e puxado para o centro, com 60 s para ser
+      // tirado; se ninguem o tirar, ele vai para o ponto marcado no vazio.
+      for (var grimoire : level.getEntitiesOfClass(com.arcane.entity.GrimoireEntity.class,
+          net.minecraft.world.phys.AABB.ofSize(c, 2 * r, 2 * r, 2 * r),
+          g -> g.isFallen() && g.position().distanceTo(c) <= r)) {
+        grimoire.captureByVoid(c, level.getGameTime(), com.arcane.config.ArcaneConfig.VOID_SINK_SECONDS.get());
+      }
       fx(level, com.arcane.network.packet.S2CShapeFxPacket.FX_SPACE_COLLAPSE, c, Vec3.ZERO, r, 44);
       level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3f, 0.4f);
     }

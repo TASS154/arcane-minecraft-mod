@@ -87,28 +87,53 @@ public class GrimoireLifecycleHandler {
       // (so o vazio o destroi); quem fica com o jogador e um grimorio provisorio, em branco.
       CompoundTag snapshot = new CompoundTag();
       grimoire.save(snapshot);
-      ItemEntity entity = player.drop(com.arcane.item.GrimoireItem.createFor(player, snapshot), false);
-      if (entity != null) {
-        entity.setUnlimitedLifetime();
-        entity.setInvulnerable(true);
-        entity.setGlowingTag(true);
-      }
+      // O grimorio cai parado (entidade, nao item): nunca despawna nem e destruido por fogo, lava ou explosao.
+      ItemStack dropped = com.arcane.item.GrimoireItem.createFor(player, snapshot);
+      player.level().getEntitiesOfClass(GrimoireEntity.class, player.getBoundingBox().inflate(16),
+          g -> !g.isFallen()).forEach(GrimoireEntity::discard);
+      GrimoireEntity fallen = GrimoireEntity.fallen(player.serverLevel(), player.position(), dropped,
+          player.getUUID(), grimoire.visualStage());
+      player.serverLevel().addFreshEntity(fallen);
       CompoundTag blank = new CompoundTag();
       GrimoireState.createDefault().save(blank);
       grimoire.load(blank);
       grimoire.setGrimoirePresent(false);
       grimoire.setGrimoireDestroyedUntilTick(player.level().getGameTime() + debuffTicks());
-      player.level().getEntitiesOfClass(GrimoireEntity.class, player.getBoundingBox().inflate(16))
-          .forEach(GrimoireEntity::discard);
     });
     GrimoireAttachments.updateManaMultiplier(player);
   }
 
-  /** O dono pega o proprio grimorio do chao: o conteudo volta para ele e o item e consumido. */
+  /**
+   * Grimorio com dono nunca vira item solto: quando um item do grimorio com conteudo entra no mundo (largado a mao,
+   * por exemplo), ele entra como entidade parada do mesmo dono. Itens de teste ou de outros mods nao mudam.
+   */
+  @SubscribeEvent
+  public void onEntityJoin(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+    if (event.getLevel().isClientSide() || !(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+    if (!(event.getEntity() instanceof ItemEntity item)) return;
+    ItemStack stack = item.getItem();
+    CompoundTag contents = com.arcane.item.GrimoireItem.contents(stack);
+    if (contents == null || !stack.getTag().hasUUID(com.arcane.item.GrimoireItem.OWNER)) return;
+    event.setCanceled(true);
+    GrimoireState preview = GrimoireState.createDefault();
+    preview.load(contents);
+    level.addFreshEntity(GrimoireEntity.fallen(level, item.position(), stack, stack.getTag().getUUID(com.arcane.item.GrimoireItem.OWNER),
+        GrimoireState.stageFor(preview.pages())));
+  }
+
+  /** O dono pega o proprio grimorio do chao (item antigo ou entidade caida): o conteudo volta para ele. */
   @SubscribeEvent
   public void onItemPickup(EntityItemPickupEvent event) {
     ItemStack stack = event.getItem().getItem();
     if (!(event.getEntity() instanceof ServerPlayer player) || !com.arcane.item.GrimoireItem.isOwnedBy(stack, player.getUUID())) return;
+    if (com.arcane.item.GrimoireItem.contents(stack) == null) return;
+    recover(player, stack);
+    event.getItem().discard();
+    event.setCanceled(true);
+  }
+
+  /** Devolve o conteudo do grimorio ao dono (ele volta a existir flutuando ao lado dele). */
+  public static void recover(ServerPlayer player, ItemStack stack) {
     CompoundTag contents = com.arcane.item.GrimoireItem.contents(stack);
     if (contents == null) return;
     GrimoireAttachments.get(player).ifPresent(grimoire -> {
@@ -117,8 +142,6 @@ public class GrimoireLifecycleHandler {
       grimoire.setGrimoireDestroyedUntilTick(0L);
       grimoire.setVisualStage(GrimoireState.stageFor(grimoire.pages()));
     });
-    event.getItem().discard();
-    event.setCanceled(true);
     player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.arcane.grimoire.restored"), false);
     GrimoireAttachments.updateManaMultiplier(player);
     spawnGrimoire(player);

@@ -168,6 +168,7 @@ public final class InscribingService {
             .stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5))).orElse(null);
         if (near != null) {
           CastingService.tryCast(near, anchor.inscription(), level);
+          com.arcane.discovery.DiscoveryHooks.trapTriggered(near, anchor.inscription(), anchor.ink());
           consumeUnlessPersistent(index, anchor);
         }
         continue;
@@ -180,6 +181,7 @@ public final class InscribingService {
         if (close.isEmpty()) continue;
         cooldowns.put(pos, now);
         CastingService.tryCast(close.get(0), anchor.inscription(), level);
+        com.arcane.discovery.DiscoveryHooks.trapTriggered(close.get(0), anchor.inscription(), anchor.ink());
         consumeUnlessPersistent(index, anchor);
         continue;
       }
@@ -193,6 +195,7 @@ public final class InscribingService {
       cooldowns.put(pos, now);
       // A criatura que pisa e o alvo/origem: Eu + Dano numa pedra vira armadilha.
       CastingService.tryCast(touching.get(0), anchor.inscription(), level);
+      com.arcane.discovery.DiscoveryHooks.trapTriggered(touching.get(0), anchor.inscription(), anchor.ink());
       consumeUnlessPersistent(index, anchor);
     }
   }

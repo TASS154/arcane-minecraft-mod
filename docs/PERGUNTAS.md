@@ -246,3 +246,25 @@ Decisões pequenas tomadas nesta etapa (Everton estava fora):
 Não resolvido (pergunta para Everton):
 - Mensagem nova quando o lendário não é aceito por raio pequeno (hoje é silencioso).
 - Contagem de glifos da planilha: a rodada 5 fala em 114 efeitos, a tabela tem 111 (ver `docs/PLANILHA_DESCOBERTA.md`).
+
+## Rodada 5 (29 nov 2026), etapa 2: grimório, descoberta e zona
+
+Números novos (provisórios, em `ArcaneConfig`):
+- `voidSinkSeconds` = 60 s: janela da esfera do vazio (Colapso Espacial) antes de o grimório ir para o ponto marcado no vazio (aprovado, QA rodada 5, item 8).
+- `discoveryRange` = 32 blocos: alcance para testemunhar um efeito visual ou uma conjuração de mago.
+- `discoveryViewDegrees` = 90: largura do campo de visão que conta como ver um efeito (cone de 45° para cada lado).
+- Profundidade do ponto marcado no vazio: 40 blocos abaixo do piso (constante `GrimoireEntity.VOID_POINT_DEPTH`).
+
+Decisões pequenas tomadas nesta etapa (Everton estava fora):
+- **Esfera do vazio:** o jogo não tinha esfera de vazio. Usei o **Colapso Espacial** (única esfera de efeito de vazio). O grimório caído dentro do raio é puxado para o centro e, passados 60 s sem ninguém tirá-lo, vai para o ponto marcado no vazio. A recuperação por Rastrear Posse e Retorno não foi conferida em jogo.
+- **Queda no vazio do mundo:** o grimório volta para a cama do dono ou, sem cama ou com o dono offline, para o spawn do mundo (dimensão da cama, se houver).
+- **Grimório caído:** entidade parada, invulnerável a fogo, lava, explosão e ataques; `/kill` não mata; só o dono recolhe (clique direito). Item do grimório com dono que entra no mundo vira essa entidade, pela mesma regra.
+- **Descoberta, fontes:** quem **sofreu** um efeito (jogador atingido) descobre o glifo; quem **viu** um efeito "só vendo" atingir outro dentro do campo de visão descobre; armadilha visível (tinta que não é invisível) revela os glifos de quem pisou/chegou perto; mago conjurando revela a magia a quem o vê no campo de visão ou é o alvo. Descoberta entra como IDENTIFICADO.
+- **Experimentos na bancada não descobrem nada.** Antes, cada experimento empurrava o glifo até identificado (brecha apontada no item 39).
+- **Coluna da planilha:** gerada de `docs/PLANILHA_DESCOBERTA.md` por `tools/gen_discovery.py` (`DiscoveryColumns.java`).
+- **Zona:** "Quando a zona acabar" dispara quando o conjurador sai/morre (com a zona ainda viva), quando a zona vence ao fechar o mundo, e ao reabrir se o conjurador já estiver presente. Se o conjurador não voltar a entrar no mundo, o fim fica salvo e espera ele.
+
+Não resolvido (pergunta para Everton):
+- A Hidra engole grimório caído (comportamento antigo mantido, o grimório volta quando ela morre). Isso conflita com "não pode ser destruído". Ver `docs/DECISIONS.md`.
+- Zona com conjurador offline ao reabrir o mundo: dispara só quando ele voltar.
+- Mensagem "círculo pequeno" para o lendário continua pendente (rodada 5, etapa 1).

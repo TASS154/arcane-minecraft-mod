@@ -818,3 +818,14 @@ Acabamento:
 - Testes: `DispelConductGameTests`, `CastRulesGameTests`, `PowerCostTest` (JUnit); ajustes em `RemovedGlyphMigrationTest` (Carinho e migração de `mode`), `CoreSpellGameTests` (toque a 6 blocos), `ShapesAndWorldGameTests` (lendário com raio 16 e teto ritualMaxPercent), `EngineGameTests` (matriz aceita o falso de toque sem alvo).
 - Suíte: JUnit verde; 317 GameTests obrigatórios verdes.
 
+
+## Rodada 5 do QA, etapa 2 (29 nov 2026): grimório, descoberta e zona
+
+- **Grimório com dono não é destruído:** caído (morte ou largado) vira `GrimoireEntity` parada (`fallen`), invulnerável a fogo, lava, explosão e ataque; `/kill` não mata; só o dono recolhe (clique direito). Item do grimório com dono que entra no mundo vira essa entidade (`GrimoireLifecycleHandler.onEntityJoin`).
+- **Vazio:** queda abaixo do piso volta ao ponto seguro do dono (cama ou spawn). Esfera do vazio = Colapso Espacial: grimório dentro do raio é puxado ao centro e, após `voidSinkSeconds` (60 s), vai para o ponto marcado no vazio.
+- **Hidra:** continua engolindo grimório caído (`HydraEntity.devourNearby`). Pendente de decisão (`docs/DECISIONS.md` item 7).
+- **Descoberta:** experimentos na bancada não descobrem mais nada (`DiscoveryService.onExperiment` sem efeito). Fontes: efeito que atinge jogador, "só vendo" que outro atingido no campo de visão, armadilha visível, mago conjurando. Quem conjura não descobre pelo próprio uso. Descoberta entra como IDENTIFICADO.
+- **Planilha:** `tools/gen_discovery.py` gera `DiscoveryColumns.java` a partir de `docs/PLANILHA_DESCOBERTA.md` (Carinho `pet` incluído em "afetando os outros").
+- **Zona:** "Quando a zona acabar" dispara quando o conjurador sai ou morre, quando a zona vence com o mundo fechando, e ao reabrir o mundo com o conjurador presente (`Zones.safeFinish`, `restorePending`).
+- Testes: `GrimoireVoidGameTests` (11, lote próprio para a zona); ajustes em `ShapesAndWorldGameTests` (Hidra com grimório caído).
+- Suíte: JUnit 196 verdes; 328 GameTests obrigatórios verdes. NÃO visto em jogo (aparência do grimório caído, descoberta com aviso).

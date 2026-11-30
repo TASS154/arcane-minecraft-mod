@@ -10,6 +10,12 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
 
+/**
+ * Descoberta de glifos (QA rodada 5, item 3). Um glifo so e descoberto pelas fontes da planilha
+ * ({@code docs/PLANILHA_DESCOBERTA.md}): a armadilha que te atinge, o mago que conjura (se voce o ve ou e atingido),
+ * o efeito que te atinge, e o efeito visual que voce ve atingir outro. Quem so estava por perto nao descobre.
+ * Descoberta entra como IDENTIFICADO, sem recompensa mecanica. Experimentar na bancada NAO descobre nada.
+ */
 public final class DiscoveryService {
   private DiscoveryService() {}
 
@@ -23,44 +29,50 @@ public final class DiscoveryService {
     }
   }
 
+  /**
+   * Experimento na bancada: so fica registrado. Antes, cada experimento empurrava um glifo qualquer ate IDENTIFICADO
+   * (brecha: o cliente aprendia tudo mandando composicoes). Agora so as fontes da planilha descobrem.
+   */
   public static void onExperiment(ServerPlayer player, List<ResourceLocation> glyphs) {
-    GrimoireAttachments.get(player).ifPresent(grimoire -> {
-      for (ResourceLocation glyph : glyphs) {
-        // So se experimenta com o que ja se suspeita existir; o cliente nao pode inventar descobertas.
-        if (com.arcane.glyph.GlyphRegistry.get(glyph).isEmpty() || !grimoire.knowledge().containsKey(glyph)) continue;
-        GlyphKnowledge before = grimoire.knowledge().getOrDefault(glyph, GlyphKnowledge.UNKNOWN);
-        GlyphKnowledge next = step(grimoire, glyph);
-        grimoire.learnGlyph(glyph, next);
-        grimoire.logDiscovery("experiment:" + glyph);
-        if (next != before) {
-          player.displayClientMessage(Component.translatable("message.arcane.discovery.progress",
-              Component.translatable(glyphKey(glyph)), Component.translatable("knowledge.arcane." + next.name().toLowerCase())), false);
-          if (next == GlyphKnowledge.IDENTIFIED) {
-            playLearned(player);
-          }
-        }
-      }
-    });
-    com.arcane.network.ArcaneSync.sync(player, true);
+    // Propositalmente sem efeito no conhecimento.
   }
 
-  /**
-   * Ver uma magia ser conjurada (por um mago, por exemplo) faz o jogador suspeitar dos glifos que ainda
-   * nao conhece. A partir de SUSPEITO o glifo aparece na bancada e pode ser experimentado.
-   */
+  /** O efeito atingiu este jogador (ele sofreu o glifo): descobre o glifo. Vale para veneno, trapaca, cura em si mesmo... */
+  public static void onEffectHit(ServerPlayer victim, ResourceLocation glyph) {
+    discover(victim, glyph, "hit");
+  }
+
+  /** O jogador viu o efeito visual (ex.: Petrificar) atingir outro dentro do campo de visao: descobre o glifo. */
+  public static void onSeen(ServerPlayer viewer, ResourceLocation glyph) {
+    discover(viewer, glyph, "seen");
+  }
+
+  /** Armadilha visivel (sem tinta invisivel) disparou sobre este jogador: descobre todos os glifos da armadilha. */
+  public static void onTrapHit(ServerPlayer victim, com.arcane.inscription.Inscription inscription) {
+    for (com.arcane.inscription.GlyphInstance instance : inscription.glyphs()) {
+      discover(victim, instance.glyphId(), "trap");
+    }
+  }
+
+  /** Um mago conjurou esta magia e o jogador a viu (ou foi atingido): descobre todos os glifos dela. */
   public static void onWitness(ServerPlayer player, com.arcane.inscription.Inscription inscription) {
+    for (com.arcane.inscription.GlyphInstance instance : inscription.glyphs()) {
+      discover(player, instance.glyphId(), "witness");
+    }
+  }
+
+  /** Descobre o glifo como identificado, se ainda nao o conhece nesse nivel. Glifo que nao existe e ignorado. */
+  private static void discover(ServerPlayer player, ResourceLocation glyph, String source) {
+    if (com.arcane.glyph.GlyphRegistry.get(glyph).isEmpty()) return;
     GrimoireAttachments.get(player).ifPresent(grimoire -> {
-      boolean changed = false;
-      for (com.arcane.inscription.GlyphInstance instance : inscription.glyphs()) {
-        ResourceLocation id = instance.glyphId();
-        if (com.arcane.glyph.GlyphRegistry.get(id).isEmpty() || grimoire.knowledge().containsKey(id)) continue;
-        grimoire.learnGlyph(id, GlyphKnowledge.SUSPECTED);
-        grimoire.logDiscovery("witness:" + id);
-        player.displayClientMessage(Component.translatable("message.arcane.discovery.hint",
-            Component.translatable(glyphKey(id))), false);
-        changed = true;
-      }
-      if (changed) com.arcane.network.ArcaneSync.sync(player, true);
+      if (grimoire.knowsGlyph(glyph, GlyphKnowledge.IDENTIFIED)) return;
+      grimoire.learnGlyph(glyph, GlyphKnowledge.IDENTIFIED);
+      grimoire.logDiscovery(source + ":" + glyph);
+      player.displayClientMessage(Component.translatable(
+          "message.arcane.discovery.learn", Component.translatable(glyphKey(glyph)),
+          Component.translatable("knowledge.arcane." + GlyphKnowledge.IDENTIFIED.name().toLowerCase())), false);
+      playLearned(player);
+      com.arcane.network.ArcaneSync.sync(player, true);
     });
   }
 
@@ -83,15 +95,5 @@ public final class DiscoveryService {
   private static void playLearned(ServerPlayer player) {
     player.level().playSound(null, player.blockPosition(), com.arcane.registry.ModSounds.GLYPH_LEARNED.get(),
         net.minecraft.sounds.SoundSource.PLAYERS, 0.9f, 1.0f);
-  }
-
-  private static GlyphKnowledge step(GrimoireState grimoire, ResourceLocation glyph) {
-    GlyphKnowledge current = grimoire.knowledge().getOrDefault(glyph, GlyphKnowledge.UNKNOWN);
-    return switch (current) {
-      case UNKNOWN -> GlyphKnowledge.SUSPECTED;
-      case SUSPECTED -> GlyphKnowledge.PARTIAL;
-      case PARTIAL -> GlyphKnowledge.IDENTIFIED;
-      case IDENTIFIED, MASTERED -> current;
-    };
   }
 }

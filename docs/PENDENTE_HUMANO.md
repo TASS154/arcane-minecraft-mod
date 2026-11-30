@@ -6,7 +6,8 @@ Cada item diz como ver. Marque `[x]` quando conferir e escreva o que achou ao la
 ## P0: decisões que só você pode tomar (travam trabalho)
 
 - [ ] **Números do Corte** (`docs/DECISIONS.md` item 3, tabela em `docs/PERGUNTAS.md`): escolher A, B ou C. Parado.
-- [ ] **Forma Chuva** (`docs/DECISIONS.md` item 4, desenho em `docs/PROPOSTA_FORMA_CHUVA.md`): aprovar. Parado.
+- [ ] **Forma Chuva** (implementada na etapa 5, 30 nov; `docs/DECISIONS.md` item 20): confirmar o custo (×3,5 ou ×6) e dizer se a
+  nuvem, as gotas e o som de goteira estão bons. Formação e fim da nuvem (arte e som próprios) ainda não existem. NÃO visto em jogo.
 - [ ] **Bônus do Toque** (+25%, config `touchPowerBonus`): confirmar ou subir até 1,5.
 - [ ] O que sobrou da auditoria de 25 nov sem decisão: Velocidade do Projétil (`swift`), modificadores passando do teto,
   Explosão × Explosão Destrutiva, Olhos Noturnos (ver `docs/AUDITORIA_GLIFOS.md`). Planar, Atraso, Ferido, Carinho,

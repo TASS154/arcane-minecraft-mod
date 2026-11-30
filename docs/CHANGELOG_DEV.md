@@ -854,3 +854,13 @@ Acabamento:
 - **Config:** 4 valores novos provisórios em `ArcaneConfig`, registrados em `docs/PERGUNTAS.md`.
 - **Suíte:** JUnit verde; 346 GameTests obrigatórios verdes. Aviso: o log mostra erros de SSL ao consultar o servidor de autenticação e de versão do Forge; são do ambiente e não afetam os testes.
 - **Não visto em jogo:** a tela de morte real com Reanimar Jogador, o ícone do glifo, e o custo novo em partida.
+
+## Rodada 5 do QA, etapa 5 (30 nov 2026): forma Chuva
+
+- Forma `rainfall` (glifo de forma, custo 3, tier 3, família tempestade). `RainfallFormHandler`: círculo de raio 5 no ponto mirado (ou no centro do ritual, nuvem a 12 blocos), zona de 6 s com pulso fixo de 1 s (a Zona troca só a duração; intervalo menor é ignorado no `InscriptionCompiler`).
+- Sem teto por criatura: teto testado do centro do topo do corpo até a nuvem; dentro de casa, a nuvem desce 1 bloco abaixo do teto mais baixo acima do centro.
+- Sem Fogo: molha criaturas sem teto, apaga fogo e rega terra em até 24 blocos por pulso (respeita proteções). Com Fogo: não molha. Até 3 gotas no chão por pulso.
+- Custo pela curva de zona existente (×3,5 para 6 s): Chuva + Fogo ≈ 10. A proposta dava 15 com ×6; a diferença está em `DECISIONS.md` item 20.
+- Presença: anel da nuvem, fitas nas gotas e som `rainfall_drop` por pulso. Faltam a fase de formação e a de fim.
+- Testes: `RainfallGameTests` (9 GameTests: teto, pulsos, molhado, Fogo, dentro de casa, sem chão, Zona, custo, Nuvem de Vapor). Ajustes: contagem de glifos em `InscriptionCompilerOrderTest` e `SyncTest`; `AcceptedGlyphsGameTests` ignora baús `minecraft:chests/` (masmorra natural que caía na área do teste após o teste novo).
+- Suíte: JUnit verde; 355 GameTests obrigatórios verdes.

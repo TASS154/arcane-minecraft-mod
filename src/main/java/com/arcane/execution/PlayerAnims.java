@@ -36,7 +36,7 @@ public final class PlayerAnims {
     String form = DeliverySpec.fromPlan(plan.delivery()).handler().getPath();
     return switch (form) {
       case "self" -> SELF;
-      case "aura", "wave", "pillar" -> AREA;
+      case "aura", "wave", "pillar", "rainfall" -> AREA;
       default -> switch (nextComboStep(id, now)) {
         case 0 -> CAST_RIGHT;
         case 1 -> CAST_LEFT;

@@ -55,6 +55,7 @@ public final class SpellPreview {
       case "ray" -> "gui.arcane.preview.ray.no_air";
       case "focus" -> "gui.arcane.preview.focus.hint";
       case "pillar" -> "gui.arcane.preview.pillar.hint";
+      case "rainfall" -> "gui.arcane.preview.rainfall.hint";
       case "projectile" -> "gui.arcane.preview.projectile.hint";
       default -> null;
     };

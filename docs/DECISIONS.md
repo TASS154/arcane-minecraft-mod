@@ -258,3 +258,18 @@ O fragmento de cristal (×2 no inventário, 20% de chance, contador que sobe dev
 **Pergunta.** Nenhuma: é a decisão aprovada. Só a forma exata da curva do Alcance ficou por minha conta (a mesma da Área).
 
 **Parado esperando.** Nada. Se Everton quiser outra curva para o Alcance, a troca é `SpellLimits.rangeCostFactor`.
+
+## 20. Forma Chuva (rodada 5, etapa 5)
+**Aplicado** (QA item 8, desenho em `PROPOSTA_FORMA_CHUVA.md` aprovado por Everton: raio 5, 6 s, 1 pulso por segundo, teto pelo centro do topo, dentro de casa a nuvem desce até o teto). Glifo `rainfall` (forma, custo 3, tier 3, família tempestade), `RainfallFormHandler`.
+
+Decisões que tomei sem Everton (escolha conservadora, cada uma pode ser trocada numa linha):
+
+- **Custo (grande).** O desenho manda usar "o mesmo multiplicador de zona" (`SpellLimits.zoneMultiplier`), mas o exemplo dele (Chuva 3 + Fogo 2 × 6 pulsos = 15) usa ×6, e a regra existente dá ×3,5 para 6 s de 1 s. Apliquei a regra existente: Chuva + Fogo custa 3 + 2 × 3,5 = 10, perto de Aura + Zona de 6 s com Fogo (que é a comparação que o próprio desenho faz). **Alternativa mais cara:** ×6 (15). **Recomendação:** manter ×3,5. Parado: confirmar.
+- **Zona não acelera a chuva (grande).** A Zona troca só a duração ("Chuva + Zona: os segundos da Zona substituem os da Chuva"). Se a Zona pedir intervalo menor que 1 s, o intervalo volta a 1 s, antes do cálculo de custo (`InscriptionCompiler`). Isso segue "continua 1 pulso por segundo" do desenho.
+- **Molhado.** Cada gota molha quem está sem teto por `rainfallWetTicks` (100 ticks = 5 s, renovado a cada pulso). Com Fogo na magia, não molha (o desenho: a gota viraria vapor e o Fogo nunca pegaria).
+- **Chão.** Sem Fogo, a chuva apaga fogo e rega terra sem teto, até `rainfallBlocksPerPulse` (24) blocos por pulso, respeitando `worldAlteringSpells` e as proteções. "Regar plantações" ficou só na umidade da terra; o crescimento das plantas não muda.
+- **Teto do centro (lacuna do desenho).** A altura da nuvem é uma só para o círculo inteiro: o teto mais baixo acima do **centro** define a altura. Consequência: uma árvore no centro baixa a nuvem para debaixo da copa; quem está em cima da copa não recebe a chuva, e quem está embaixo, sim. Aceito pelo desenho (que pede a nuvem descer), mas é o efeito que mais pode parecer estranho em jogo.
+- **Ritual.** O círculo ritual vira o raio da área, centrado no altar, com a nuvem a 12 blocos. **Não implementado:** a duração de 60 s do lendário. Não há teste de ritual de Chuva.
+- **Presença (grande, parte pendente).** Implementado: anel da nuvem a cada pulso, fitas nas gotas que caem no chão e um som de goteira por pulso (`rainfall_drop`, sintetizado em `tools/gen_sounds.py`). **Não implementado:** a fase de formação (nuvem subindo, som de pressão) e a fase final (anel que se desfaz, som de goteira final), e as fitas até o teto. A cor é a do efeito; sem efeito de elemento, gelo (azul). **NÃO visto em jogo.**
+
+**Parado esperando.** Confirmar o custo (×3,5 ou ×6) e as duas fases de presença que faltam (formação e fim), que pedem arte e som próprios.

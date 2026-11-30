@@ -328,3 +328,26 @@ Decisões pequenas tomadas sem Everton (ele está fora). As grandes estão em `d
 | Corte: piso da escala pela vida | 25% do dano | `cutHealthFloor` |
 | Corte: dano base e custo | 3 e 3 | glifo `cut` |
 | Corte: fórmula | 3 × (1 + 0,05 × armadura) × max(0,25; vida ÷ vida máxima) | `CutEffectHandler.scaledDamage` |
+
+## Rodada 5 (30 nov 2026), etapa 5: forma Chuva
+
+Desenho em `docs/PROPOSTA_FORMA_CHUVA.md`, aprovado por Everton (QA item 8). Decisões grandes em `DECISIONS.md` (item 20).
+
+### Números provisórios (em `ArcaneConfig` ou no glifo)
+| Número | Valor | Onde |
+|---|---|---|
+| Raio do círculo | 5 blocos (3 a 10) | glifo `rainfall`, `radius` |
+| Duração (segundos da zona) | 6 s (3 a 15) | glifo `rainfall`, `zone_seconds`; a Zona troca |
+| Intervalo entre pulsos | 1 s, fixo (Zona não acelera) | glifo `rainfall`, `zone_interval` |
+| Altura da nuvem acima do chão | 8 blocos (2 a 16); desce até 1 bloco abaixo do teto mais baixo acima do centro | `rainfallCloudHeight` |
+| Altura da nuvem num ritual | 12 blocos (2 a 24) | `rainfallRitualCloudHeight` |
+| Gotas no chão por pulso | até 3 | `rainfallDropsPerPulse` |
+| Tempo molhado por gota (sem Fogo) | 100 ticks (5 s) | `rainfallWetTicks` |
+| Blocos apagados ou regados por pulso | até 24 | `rainfallBlocksPerPulse` |
+| Custo | Chuva 3 + efeitos × ×3,5 (curva de zona de 6 s) | `SpellLimits.zoneMultiplier` (ver DECISIONS 20) |
+
+### Pequenas decisões
+- Chuva com Fogo: a gota não molha nem apaga fogo. Sem Fogo, apaga e rega (ver DECISIONS 20).
+- Quem conjura entra no alvo, como qualquer criatura debaixo da nuvem. Para se poupar, use Exceto Eu.
+- Som de goteira: `rainfall_drop` (sintetizado, provisório; troque o `.ogg` mantendo o nome).
+- Mensagem de falha sem chão: `message.arcane.rainfall.needs_ground`.

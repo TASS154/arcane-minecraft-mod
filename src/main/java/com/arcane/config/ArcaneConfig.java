@@ -29,6 +29,11 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> UNIQUE_OFFERINGS;
   public static final ForgeConfigSpec.BooleanValue AREA_HARD_CAPS;
   public static final ForgeConfigSpec.IntValue RAY_RANGE;
+  public static final ForgeConfigSpec.DoubleValue RAINFALL_CLOUD_HEIGHT;
+  public static final ForgeConfigSpec.DoubleValue RAINFALL_RITUAL_CLOUD_HEIGHT;
+  public static final ForgeConfigSpec.IntValue RAINFALL_DROPS_PER_PULSE;
+  public static final ForgeConfigSpec.IntValue RAINFALL_WET_TICKS;
+  public static final ForgeConfigSpec.IntValue RAINFALL_BLOCKS_PER_PULSE;
   public static final ForgeConfigSpec.IntValue COMPASS_TICKS_PER_BLOCK;
   public static final ForgeConfigSpec.IntValue INK_POT_UNITS;
   public static final ForgeConfigSpec.IntValue INK_UNITS_PER_GLYPH;
@@ -124,6 +129,16 @@ public class ArcaneConfig {
         .defineList("uniqueOfferings", java.util.List.of("minecraft:dragon_head", "minecraft:dragon_egg", "minecraft:elytra"), o -> o instanceof String);
     RAY_RANGE = builder.comment("Range in blocks of the Ray glyph (pseudo-infinite by default; the aim stops at the first block or creature, or at the loaded world edge)")
         .defineInRange("rayRange", 512, 8, 4096);
+    RAINFALL_CLOUD_HEIGHT = builder.comment("Rainfall (Chuva): height in blocks of the cloud above the aimed ground. Under a roof lower than this, the cloud drops to 1 block below the roof. Provisional")
+        .defineInRange("rainfallCloudHeight", 8.0, 2.0, 16.0);
+    RAINFALL_RITUAL_CLOUD_HEIGHT = builder.comment("Rainfall in a ritual: height in blocks of the cloud above the altar. Provisional")
+        .defineInRange("rainfallRitualCloudHeight", 12.0, 2.0, 24.0);
+    RAINFALL_DROPS_PER_PULSE = builder.comment("Rainfall: ground impact points per pulse (one per second of the cloud). Provisional")
+        .defineInRange("rainfallDropsPerPulse", 3, 0, 12);
+    RAINFALL_WET_TICKS = builder.comment("Rainfall: ticks a creature stays wet after each drop that reaches it (20 = one second). Not applied with Fire. Provisional")
+        .defineInRange("rainfallWetTicks", 100, 20, 1200);
+    RAINFALL_BLOCKS_PER_PULSE = builder.comment("Rainfall: most blocks per pulse that the rain puts out (fire) or waters (farmland), when the world may be altered. Provisional")
+        .defineInRange("rainfallBlocksPerPulse", 24, 0, 256);
     COMPASS_TICKS_PER_BLOCK = builder.comment("Ticks the Arcane Compass takes per block of circle radius to draw it (20 = one second). 0 = instant")
         .defineInRange("compassTicksPerBlock", 12, 0, 200);
     ITEM_EXTRA_DRAWINGS = builder.comment("Drawings an object accepts ABOVE its capacity (small = 1, large = 2). Each extra drawing makes it unstable: unpredictable power and a chance to break on use. 0 = never exceed the capacity")

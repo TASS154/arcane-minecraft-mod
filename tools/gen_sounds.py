@@ -200,6 +200,16 @@ def golem_hum():
     return reverb(base * pulse * env(len(tt), 0.2, 0.6) * 0.5, decay=0.3)
 
 
+def rainfall_drop():
+    """Goteira da Chuva: gota curta com queda de tom (1,4 kHz a 500 Hz) e um estalo de agua por cima."""
+    tt = t(0.45)
+    f = 1400 * np.exp(-tt * 9) + 500
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    drop = np.sin(phase) * np.exp(-tt * 14) * 0.8
+    splash = _noise(len(tt), rng) * np.exp(-tt * 60) * 0.25
+    return reverb(drop + splash, decay=0.35)
+
+
 SOUNDS = {
     "spell_cast": spell_cast,
     "spell_hit": spell_hit,
@@ -213,6 +223,7 @@ SOUNDS = {
     "charge_release": charge_release,
     "domain_open": domain_open,
     "domain_break": domain_break,
+    "rainfall_drop": rainfall_drop,
     "flight_boost": flight_boost,
     "golem_slam": golem_slam,
     "golem_hum": golem_hum,

@@ -1,0 +1,37 @@
+{
+  "category": "form",
+  "behavior": {
+    "handler": "arcane:rainfall"
+  },
+  "composition": {
+    "max_per_inscription": 1,
+    "position": "start"
+  },
+  "parameters": {
+    "radius": {
+      "type": "float",
+      "default": 5.0,
+      "min": 3.0,
+      "max": 10.0
+    },
+    "zone_seconds": {
+      "type": "float",
+      "default": 6.0,
+      "min": 3.0,
+      "max": 15.0
+    },
+    "zone_interval": {
+      "type": "float",
+      "default": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    }
+  },
+  "cost": {
+    "mana": 3
+  },
+  "tier": 1,
+  "families": [
+    "storm"
+  ]
+}

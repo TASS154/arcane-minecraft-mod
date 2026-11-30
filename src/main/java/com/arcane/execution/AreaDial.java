@@ -35,7 +35,7 @@ public final class AreaDial {
   /** A magia tem area para o regulador agir? */
   public static boolean appliesTo(CompiledExecutionPlan plan) {
     String form = plan.delivery().handler().getPath();
-    if (form.equals("aura") || form.equals("wave") || form.equals("pillar") || form.equals("barrier")) return true;
+    if (form.equals("aura") || form.equals("wave") || form.equals("pillar") || form.equals("barrier") || form.equals("rainfall")) return true;
     for (var segment : plan.segments()) {
       for (var effect : segment.effects()) if (effect.parameters().containsKey("radius")) return true;
     }

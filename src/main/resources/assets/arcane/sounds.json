@@ -71,6 +71,12 @@
       "arcane:domain_break"
     ]
   },
+  "rainfall_drop": {
+    "subtitle": "subtitles.arcane.rainfall_drop",
+    "sounds": [
+      "arcane:rainfall_drop"
+    ]
+  },
   "flight_boost": {
     "subtitle": "subtitles.arcane.flight_boost",
     "sounds": [

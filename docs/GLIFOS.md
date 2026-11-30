@@ -2,7 +2,7 @@
 
 Gerado por `tools/gen_glyph_docs.py` a partir de `tools/glyph_table.py`. **Não edite à mão.**
 
-São **208 glifos** em 6 categorias. Parâmetros aparecem como `padrão (mín–máx)`; o servidor sempre limita os valores a esse intervalo.
+São **209 glifos** em 6 categorias. Parâmetros aparecem como `padrão (mín–máx)`; o servidor sempre limita os valores a esse intervalo.
 
 ## Como compor
 
@@ -33,7 +33,7 @@ São **208 glifos** em 6 categorias. Parâmetros aparecem como `padrão (mín–
 | Muralha | Barreira | Parede de energia 3x3 que some sozinha |
 | Grupo | Raio → Grupo → Dano → Fogo → Fim do Grupo → Potência | A Potência vale para Dano **e** Fogo |
 
-## Formas (11)
+## Formas (12)
 
 Como o feitiço chega ao alvo. **Todo feitiço começa por uma Forma** (a única exceção são Condições e Ativadores). Só pode haver uma.
 
@@ -46,6 +46,7 @@ Como o feitiço chega ao alvo. **Todo feitiço começa por uma Forma** (a única
 | **Aura** | `arcane:aura` | 4 | 3 | Força | `radius` 5 (2–12) | Forma: afeta todas as criaturas ao seu redor (menos você). |
 | **Onda** | `arcane:wave` | 3 | 2 | Força | `range` 8 (2–16) | Forma: uma onda em cone a sua frente, afetando todas as criaturas que ela alcança. |
 | **Pilar** | `arcane:pillar` | 4 | 3 | Tempestade | `range` 24 (4–48), `radius` 2 (1–6) | Forma: marca o chão no ponto mirado (ou sob a criatura mirada) e ergue uma coluna até o céu: atinge todas as criaturas no fuste, em qualquer altura, e o terreno da coluna. Sem chão, falha sem gastar mana. |
+| **Chuva** | `arcane:rainfall` | 3 | 1 | Tempestade | `radius` 5 (3–10), `zone_seconds` 6 (3–15), `zone_interval` 1 (1–1) | Forma: uma nuvem se forma no ponto mirado (assentado no chão) e chove em volta dele por 6 s, um pulso por segundo. Só atinge quem está sem teto: teto parcial conta pelo centro do topo da criatura, e dentro de casa a nuvem desce até o teto. Sem chão debaixo do ponto, falha sem gastar mana. |
 | **Barreira** | `arcane:barrier` | 4 | 3 | Terra | `duration` 200 (40–600), `radius` 3 (2–12) | Forma: ergue uma parede de energia a sua frente (3x3 com raio 3; Area e raio ampliam). Com Domo, Esfera ou Anel vira uma casca em volta do centro. Os glifos seguintes atingem os blocos e quem estiver dentro ou encostado. |
 | **Invocar Lobos** | `arcane:summon_wolves` | 4 | 2 | Terra | `count` 3 (1–6), `size` 1 (1–3), `duration` 1200 (200–6000) | Forma de RITUAL (menor): invoca Lobos Espectrais domesticados que lutam por você por um tempo. Número (count) e tamanho (size 1–3) são escolha sua: maiores têm outro modelo (Alfa, Fenrir) e mais vida e dano. Os lobos são os alvos do que vem depois. |
 | **Invocar Golem** | `arcane:summon_golem` | 6 | 3 | Terra | `size` 1 (1–3), `duration` 2400 (400–12000) | Forma de RITUAL (médio): ergue um Golem Rúnico que protege você por um tempo. Um golem só, e você escolhe o tamanho (size 1–3: Guardião, Colosso, Titã, cada um com modelo próprio): quanto maior e mais duradouro, mais mana. O golem é o alvo do que vem depois. |

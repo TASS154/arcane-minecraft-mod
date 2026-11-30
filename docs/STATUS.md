@@ -6,9 +6,9 @@ lista de glifos, em `docs/GLIFOS.md` (gerada). O que precisa de olho, ouvido ou 
 
 ## Números
 
-- **208 glifos** (fonte: `tools/glyph_table.py`; 30 nov: +Reanimar Jogador; 29 nov: +Condutor e +Carinho de volta): 11 formas, 15 filtros, 30 condições, 111 efeitos, 37 modificadores e
+- **209 glifos** (fonte: `tools/glyph_table.py`; 30 nov: +Chuva (forma), +Reanimar Jogador; 29 nov: +Condutor e +Carinho de volta): 12 formas, 15 filtros, 30 condições, 111 efeitos, 37 modificadores e
   1 ativador (26 nov: saíram Planar, Atraso, Ferido, Inverter, o efeito Chuva e Carinho, com aliases). Tiers 1 a 4, mais 7 glifos originais de tier 5 (só ao derrotar uma Hidra).
-- Testes: JUnit (`src/test/java`) e 346 GameTests obrigatórios (`src/main/java/com/arcane/gametest`); 30 nov: 346 verdes (JUnit verde).
+- Testes: JUnit (`src/test/java`) e 355 GameTests obrigatórios (`src/main/java/com/arcane/gametest`); 30 nov: 355 verdes (JUnit verde).
   Comando: `.\gradlew.bat test runGameTestServer --offline` com JDK 17.
 - Até 10 glifos por magia; custo cresce com fator 1,3 a partir do 4º glifo.
 
@@ -84,6 +84,8 @@ A higiene; B auditoria de glifos e aliases; C visual dos elementos; D robustez d
 F balanço por simulação; G proposta de tags de estado. Andamento por fase no fim deste arquivo.
 
 ## Andamento das fases
+
+- **Rodada 5 do QA, etapa 5 (30 nov): feita.** Forma Chuva (`rainfall`): nuvem de raio 5 no ponto mirado, 6 s, um pulso por segundo; só molha e atinge quem está sem teto (centro do topo; dentro de casa a nuvem desce até o teto). Sem Fogo molha e apaga fogo; com Fogo, a gota não molha e a Nuvem de Vapor pode nascer. Sem chão, falha antes da mana. Código em `RainfallFormHandler`; testes em `RainfallGameTests` (9 GameTests). Números provisórios em `ArcaneConfig` (`rainfall*`) e no glifo. Som `rainfall_drop` sintetizado. Suíte: JUnit verde e 355 GameTests obrigatórios verdes. Ajustes de testes existentes: contagem de glifos (208→209) e o teste de loot das ruínas agora ignora baús naturais do mundo (`minecraft:chests/`), que nasciam dentro da área do teste. NÃO visto em jogo: nuvem, gotas, som e a fase de formação e fim da nuvem (ainda não existem). Decisões em `docs/DECISIONS.md` (item 20) e `docs/PERGUNTAS.md`.
 
 - **Rodada 5 do QA, etapa 4 (30 nov): feita.** Reanimar Jogador (`revive`): revive um jogador que morreu há até 120 s, a até 16 blocos, uma vez por morte, no ponto da morte com metade da vida; custa metade da vida restante do conjurador e exige Potência (`PlayerDeaths`, `RevivePlayerEffect`). Corte: custo 3, alvo único, dano +5% por ponto de armadura e escalado pela vida restante (piso 25%). Custo pelo valor final: efeitos e alcance pagam pelo valor depois dos modificadores (Potência, Duração, Sobrecarga, Alcance). Rascunho de 28 nov integrado em `DECISIONS.md` (itens 10 a 19). Suíte: JUnit verde e 346 GameTests obrigatórios verdes. NÃO visto em jogo (a tela de morte real não foi testada; os testes simulam morte e renascer). Decisões em `docs/DECISIONS.md` (17 a 19) e `docs/PERGUNTAS.md`.
 

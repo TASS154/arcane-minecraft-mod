@@ -52,6 +52,7 @@ public final class GlyphBootstrap {
         GlyphHandlerRegistry.registerForm(ArcaneIds.of("aura"), new AuraFormHandler());
         GlyphHandlerRegistry.registerForm(ArcaneIds.of("wave"), new WaveFormHandler());
         GlyphHandlerRegistry.registerForm(ArcaneIds.of("pillar"), new PillarFormHandler());
+        GlyphHandlerRegistry.registerForm(ArcaneIds.of("rainfall"), new com.arcane.execution.handlers.RainfallFormHandler());
         GlyphHandlerRegistry.registerForm(ArcaneIds.of("barrier"), new BarrierFormHandler());
         GlyphHandlerRegistry.registerForm(ArcaneIds.of("summon_wolves"), new com.arcane.execution.handlers.SummonFormHandlers.Wolves());
         GlyphHandlerRegistry.registerForm(ArcaneIds.of("summon_golem"), new com.arcane.execution.handlers.SummonFormHandlers.Golem());

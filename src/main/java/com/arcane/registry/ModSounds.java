@@ -24,6 +24,7 @@ public final class ModSounds {
   public static final RegistryObject<SoundEvent> CHARGE_RELEASE = register("charge_release");
   public static final RegistryObject<SoundEvent> DOMAIN_OPEN = register("domain_open");
   public static final RegistryObject<SoundEvent> DOMAIN_BREAK = register("domain_break");
+  public static final RegistryObject<SoundEvent> RAINFALL_DROP = register("rainfall_drop");
   public static final RegistryObject<SoundEvent> FLIGHT_BOOST = register("flight_boost");
   public static final RegistryObject<SoundEvent> GOLEM_SLAM = register("golem_slam");
   public static final RegistryObject<SoundEvent> GOLEM_HUM = register("golem_hum");

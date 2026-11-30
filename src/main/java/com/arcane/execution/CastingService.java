@@ -242,6 +242,11 @@ public final class CastingService {
             return com.arcane.execution.handlers.FocusFormHandler.lock(context, spec) == null
                 ? (seek ? "message.arcane.seek.no_target" : "message.arcane.focus.no_target") : null;
         }
+        if (handler.equals("rainfall")) {
+            // Chuva sem chao debaixo do ponto mirado falha antes de cobrar mana (como a Coluna)
+            return Region.mayManifest(context, spec, com.arcane.execution.handlers.RainfallFormHandler.radiusFor(context, spec))
+                ? null : "message.arcane.rainfall.needs_ground";
+        }
         if (handler.equals("pillar")) {
             if (seek) {
                 var target = com.arcane.execution.handlers.PillarFormHandler.seekTarget(context);

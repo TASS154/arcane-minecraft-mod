@@ -232,6 +232,9 @@ public class AcceptedGlyphsGameTests extends GameTestSupport {
     for (BlockPos q : BlockPos.betweenClosed(centre.offset(-20, -1, -20), centre.offset(20, 6, 20))) {
       if (level.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity be) {
         var tag = be.saveWithoutMetadata();
+        // Bau natural do mundo (masmorra vanilla que nasce perto da area, conforme a posicao do teste) nao e das ruinas:
+        // o gerador das ruinas sempre grava loot arcane:chests/ruins/.
+        if (tag.getString("LootTable").startsWith("minecraft:chests/")) continue;
         h.assertTrue(tag.getString("LootTable").startsWith("arcane:chests/ruins/"), "bau com loot das ruinas (" + tag.getString("LootTable") + ")");
         chests++;
       }

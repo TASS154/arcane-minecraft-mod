@@ -191,7 +191,7 @@ public final class ClientArcaneData {
           cost *= com.arcane.inscription.SpellLimits.summonFactor(count, size.clamp(e.params().getOrDefault("size", size.def())), duration);
         }
         String path = e.id().getPath();
-        if (path.equals("aura") || path.equals("barrier") || path.equals("pillar")) { regionForm = true; areaRatio *= ratio(k, e, "radius"); }
+        if (path.equals("aura") || path.equals("barrier") || path.equals("pillar") || path.equals("rainfall")) { regionForm = true; areaRatio *= ratio(k, e, "radius"); }
         else if (path.equals("wave")) { regionForm = true; areaRatio *= ratio(k, e, "range"); }
       }
       if (k.category().equals("effect")) effects += cost; else other += cost;

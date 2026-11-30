@@ -15,7 +15,7 @@ public final class EffectReach {
   private static final Map<String, Integer> FORMS = Map.ofEntries(
       Map.entry("self", ENTITY), Map.entry("touch", ENTITY | BLOCK), Map.entry("projectile", ENTITY | BLOCK),
       Map.entry("ray", ENTITY | BLOCK), Map.entry("focus", ENTITY), Map.entry("aura", ENTITY), Map.entry("wave", ENTITY),
-      Map.entry("pillar", ALL), Map.entry("barrier", ENTITY | BLOCK),
+      Map.entry("pillar", ALL), Map.entry("rainfall", ALL), Map.entry("barrier", ENTITY | BLOCK),
       Map.entry("summon_wolves", ENTITY), Map.entry("summon_golem", ENTITY));
 
   private static final Map<String, Integer> EFFECTS = Map.ofEntries(
@@ -52,7 +52,7 @@ public final class EffectReach {
   public static boolean chainable(String path) { return CHAINABLE.contains(path); }
 
   /** Formas que usam formato e origem (via Region). */
-  private static final java.util.Set<String> REGION_FORMS = java.util.Set.of("aura", "wave", "pillar", "barrier");
+  private static final java.util.Set<String> REGION_FORMS = java.util.Set.of("aura", "wave", "pillar", "barrier", "rainfall");
 
   /** Efeitos que nao dependem dos alvos (agem sobre o conjurador ou o mundo). */
   public static boolean independent(String path) {

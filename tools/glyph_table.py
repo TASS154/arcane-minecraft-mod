@@ -326,6 +326,11 @@ glyph("pillar", "form", 4,
       ("Pillar", "Form: marks the ground at the aimed point (or under the aimed creature) and raises a column to the sky: it hits every creature in the shaft, at any height, and the column's terrain. With no ground, it fails without spending mana."),
       ["..####..", "..#..#..", "..#..#..", "..#..#..", "..#..#..", "..#..#..", "..#..#..", ".######."],
       params={"range": (24.0, 4.0, 48.0, "float"), "radius": (2.0, 1.0, 6.0, "float")}, comp=FORM_COMP)
+glyph("rainfall", "form", 3,
+      ("Chuva", "Forma: uma nuvem se forma no ponto mirado (assentado no chão) e chove em volta dele por 6 s, um pulso por segundo. Só atinge quem está sem teto: teto parcial conta pelo centro do topo da criatura, e dentro de casa a nuvem desce até o teto. Sem chão debaixo do ponto, falha sem gastar mana."),
+      ("Rainfall", "Form: a cloud forms over the aimed point (set on the ground) and rains around it for 6 s, one pulse per second. Only hits whoever has no roof: partial cover counts from the centre of the top of the creature, and indoors the cloud drops to the ceiling. With no ground under the point, it fails without spending mana."),
+      ["..####..", ".######.", "########", "........", "#..#..#.", "..#..#..", "#..#..#.", "........"],
+      params={"radius": (5.0, 3.0, 10.0, "float"), "zone_seconds": (6.0, 3.0, 15.0, "float"), "zone_interval": (1.0, 1.0, 1.0, "float")}, comp=FORM_COMP)
 glyph("barrier", "form", 4,
       ("Barreira", "Forma: ergue uma parede de energia a sua frente (3x3 com raio 3; Area e raio ampliam). Com Domo, Esfera ou Anel vira uma casca em volta do centro. Os glifos seguintes atingem os blocos e quem estiver dentro ou encostado."),
       ("Barrier", "Form: raises a wall of energy in front of you (3x3 at radius 3; Area and radius enlarge it). With Dome, Sphere or Ring it becomes a shell around the center. Following glyphs hit the blocks and anyone inside or touching."),
@@ -1095,7 +1100,7 @@ TIERS = {
 FAMILIES = {
     "fire": ["fire", "ignite", "explode", "blast"],
     "ice": ["water_walk", "slow", "freeze", "shield", "wet", "petrify"],
-    "storm": ["thunder", "ray", "pillar", "rumble", "raining", "wet", "electrify", "conduct", "on_signal", "emit_signal"],
+    "storm": ["thunder", "ray", "pillar", "rainfall", "rumble", "raining", "wet", "electrify", "conduct", "on_signal", "emit_signal"],
     "blood": ["pierce", "damage", "poison", "wither", "cut", "hostile", "undead", "lifesteal", "life_transfer", "on_kill", "acid", "curse", "reanimate", "contagion", "overcharge", "after_hits"],
     "life": ["grow", "breathe", "chorus", "heal", "pet", "shield", "speed", "allies", "players", "animals", "revive"],
     "force": ["feather", "hook", "climb", "satellites", "imbue", "reflect", "trail", "charge", "taunt", "rumble", "on_fall", "on_jump", "float", "telekinesis", "chain", "shape_dome", "shape_sphere", "shape_ring", "push", "attract", "gravity", "levitate", "wave", "aura", "area", "power", "repeat", "homing", "ricochet", "arc"],

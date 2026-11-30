@@ -183,6 +183,12 @@ public final class InscriptionCompiler {
                     new ResourceLocation("arcane", "self"), new ResourceLocation("arcane", "self"), Map.of(), 3.0);
         }
         delivery = ModifierApplicator.applyDeliveryModifiers(delivery, deliveryModifiers);
+        if (delivery.handler().getPath().equals("rainfall") && delivery.parameters().getOrDefault("zone_interval", 1.0) < 1.0) {
+            // Chuva tem 1 pulso por segundo (QA rodada 5, item 8): uma Zona com intervalo menor nao acelera a chuva.
+            java.util.Map<String, Double> pulse = new java.util.HashMap<>(delivery.parameters());
+            pulse.put("zone_interval", 1.0);
+            delivery = new ModifierApplicator.DeliverySpecCompiled(delivery.formId(), delivery.handler(), Map.copyOf(pulse), delivery.range());
+        }
         if (seek) {
             Map<String, Double> withSeek = new java.util.HashMap<>(delivery.parameters());
             withSeek.put(com.arcane.execution.Seek.KEY, 1.0);
@@ -204,7 +210,7 @@ public final class InscriptionCompiler {
         return new CompiledExecutionPlan(spec, List.copyOf(segments), (int) Math.ceil(mana), inscription.fingerprint());
     }
 
-    private static final java.util.Set<String> REGION_FORMS = java.util.Set.of("aura", "wave", "pillar", "barrier");
+    private static final java.util.Set<String> REGION_FORMS = java.util.Set.of("aura", "wave", "pillar", "barrier", "rainfall");
 
     /** Fator de custo da area: raio (ou alcance, na Onda) final da forma contra o padrao do glifo, depois de Area e afins. */
     private static double areaCostOf(GlyphDefinition formDef, ModifierApplicator.DeliverySpecCompiled delivery) {

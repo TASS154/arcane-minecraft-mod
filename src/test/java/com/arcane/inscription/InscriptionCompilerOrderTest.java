@@ -20,7 +20,7 @@ class InscriptionCompilerOrderTest {
 
   @Test
   void allGlyphDefinitionsParse() {
-    assertEquals(208, GlyphRegistry.size(), "todos os JSONs de glifo devem ser validos (208: +Reanimar Jogador na rodada 5, etapa 4)");
+    assertEquals(209, GlyphRegistry.size(), "todos os JSONs de glifo devem ser validos (209: +Chuva na rodada 5, etapa 5)");
   }
 
   @Test

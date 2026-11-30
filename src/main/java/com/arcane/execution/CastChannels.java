@@ -116,6 +116,7 @@ public final class CastChannels {
     double base = switch (spec.handler().getPath()) {
       case "aura" -> spec.parameters().getOrDefault("radius", 5.0);
       case "pillar" -> spec.parameters().getOrDefault("radius", 2.0);
+      case "rainfall" -> spec.parameters().getOrDefault("radius", 5.0);
       case "barrier" -> spec.parameters().getOrDefault("radius", 3.0);
       case "wave" -> spec.range();
       default -> 0.0;

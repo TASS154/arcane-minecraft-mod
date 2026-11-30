@@ -546,3 +546,34 @@ existe perda real e recuperável, e nenhum jogador perde o grimório por acident
 - **Esboço para fechar:** planilha de descoberta (4): completa ou só exemplos (4a).
 - **Escolha:** cenário do vazio (8a).
 - **Confirmar:** contador de Fraqueza descendo em ~75 s (3a); Dispel fechado e solvente como única forma (7a).
+
+---
+
+## Rodada 5 (29 nov, domingo): decisões finais e ordem de implementação
+
+**Congelamento encerrado:** hoje (domingo, 29/11) a edição do jogo está liberada, conforme pedido de Everton.
+**Limite de cota:** parar ao chegar a **90% da sessão** ou **80% da semana**.
+
+### Decisões novas
+- **A+B aprovado** (vazio: esfera com janela de 60 s; queda acidental volta ao último ponto seguro do dono). Janela de 60 s aprovada.
+- **Dispel e persistência:** o Dispel **desarma temporariamente** magias com **Persistência** (a inscrição fica inativa por um tempo; duração provisória em config) e **destrói** as que **não** têm Persistência. O Dispel **não** afeta escrituras (pó solvente continua sendo o único meio).
+- **Planilha de descoberta:** todos os efeitos (114) classificados em três colunas: só vendo, afetando os outros, afetando você mesmo. Arquivo: `docs/PLANILHA_DESCOBERTA.md`.
+
+### Ordem de implementação (cada item com testes; commit por etapa)
+1. **Planilha de descoberta** (documento, sem código): `docs/PLANILHA_DESCOBERTA.md`.
+2. **Glifos e Dispel:** Dispel (desarma/destrói por Persistência; Condutor removido pelo Dispel); Eletrificar e Condutor como glifos separados (Condutor atrai o raio para o ponto onde foi colocado: criatura, bloco ou jogador); Potência com custo ×1,5 por glifo afetado; Carinho só com o efeito de corações; Toque e Foco sem alvo não gastam mana e não disparam; Lendário exige círculo de raio mínimo 16.
+3. **Grimório e descoberta:** grimório com dono não pode ser destruído (exceto o vazio, na esfera A), não despawna, vira entidade 3D parada ao cair, `/kill` não mata; queda no vazio volta ao último ponto seguro (B); descoberta de glifo só pelas fontes da planilha.
+4. **Zona:** "Quando a Zona Acabar" dispara mesmo com o mundo fechado ou o conjurador ausente.
+5. **Cristais:** fragmento com 20% de chance; regeneração e poder ×1,5 no chão ou em não-containers, ×2 no inventário; contador que sobe e desce (descida 4× mais rápida; sem reset); Toque de Seda com teto de 16× e zona menos uma.
+6. **Reanimar:** traz um jogador de volta uma vez, custando metade da vida restante do conjurador; exige Potência.
+7. **Corte:** dano 3, +5% por ponto de armadura, custo 3, alvo único, sem área e sem cadeia; dano escala com a vida restante do alvo.
+8. **Forma Chuva:** conforme `docs/PROPOSTA_FORMA_CHUVA.md` (raio 5, 6 s, 1 pulso/s; teto pelo centro do topo; dentro de casa a nuvem desce).
+9. **Hidra e Guardião:** portão do primeiro Guardião de Ruína; onda de choque com o texto "O arcano do mundo foi desbalanceado"; selos destrutíveis depois da onda.
+10. **Restaurar híbrido:** terreno natural volta pela geração do mundo; só blocos de jogadores vão para o diário (4.096).
+11. **Custo pelo valor final** dos modificadores (como já é com a área).
+12. **Estilo de magia e tags de estado:** tags aprovadas; estilo com 120 pares escritos à mão. São as partes mais caras; ficam por último.
+
+### Pendências que não bloqueiam a implementação
+- Números de duração do desarme do Dispel (provisório, em config).
+- Números de efeitos adversos do cristal (Fraqueza, zona 1 e tempos) seguem os esboços da rodada 4.
+- Escrita dos 120 pares de sinergia (item 12).

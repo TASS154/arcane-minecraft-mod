@@ -121,7 +121,8 @@ public final class CastChannels {
       default -> 0.0;
     };
     if (base <= 0.0) return 0f;
-    var environment = com.arcane.ambient.AmbientFieldResolver.resolve((net.minecraft.server.level.ServerLevel) player.level(), player.blockPosition());
+    var environment = com.arcane.ambient.CrystalFragments.forCaster(player,
+        com.arcane.ambient.AmbientFieldResolver.resolve((net.minecraft.server.level.ServerLevel) player.level(), player.blockPosition()));
     double crystal = ExecutionContext.crystalFactor(environment.potencyMultiplier());
     double factor = crystal * Math.max(1.0, scale) * AreaDial.factorFor(player.getUUID(), plan);
     return (float) Math.min(64.0, Math.max(1.0, base * factor));

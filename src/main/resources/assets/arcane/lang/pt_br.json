@@ -4,6 +4,8 @@
   "block.arcane.arcane_workbench.desc": "Mesa de escriba onde glifos viram feitiços.\nA ordem dos glifos muda o resultado.",
   "block.arcane.mana_crystal": "Cristal de Mana",
   "block.arcane.mana_crystal.desc": "Pulsa com mana bruta. Perto dele a magia fica\nmais forte, mas a exposição longa envenena.",
+  "item.arcane.mana_crystal_fragment": "Fragmento de Cristal de Mana",
+  "item.arcane.mana_crystal_fragment.desc": "Um caco que ainda pulsa. Com ele perto ou no bolso,\na mana volta mais rápido e a magia fica mais forte.\nMas carregá-lo por muito tempo envenena.",
   "item.arcane.arcane_pen": "Pena Arcana",
   "item.arcane.arcane_pen.desc": "Escreve a magia ativa em blocos e baús.\nTinta na outra mão. Agachado: apaga.",
   "item.arcane.common_ink": "Tinta Comum",

@@ -1,6 +1,6 @@
 # Arcane: status atual
 
-Atualizado em 29 nov 2026. Fonte curta do estado do mod. O histórico de cada rodada está em `docs/CHANGELOG_DEV.md`; a
+Atualizado em 30 nov 2026. Fonte curta do estado do mod. O histórico de cada rodada está em `docs/CHANGELOG_DEV.md`; a
 lista de glifos, em `docs/GLIFOS.md` (gerada). O que precisa de olho, ouvido ou mão humana está em
 `docs/PENDENTE_HUMANO.md`.
 
@@ -8,7 +8,7 @@ lista de glifos, em `docs/GLIFOS.md` (gerada). O que precisa de olho, ouvido ou 
 
 - **207 glifos** (fonte: `tools/glyph_table.py`; 29 nov: +Condutor e +Carinho de volta): 11 formas, 15 filtros, 30 condições, 111 efeitos, 37 modificadores e
   1 ativador (26 nov: saíram Planar, Atraso, Ferido, Inverter, o efeito Chuva e Carinho, com aliases). Tiers 1 a 4, mais 7 glifos originais de tier 5 (só ao derrotar uma Hidra).
-- Testes: JUnit (`src/test/java`) e 328 GameTests obrigatórios (`src/main/java/com/arcane/gametest`).
+- Testes: JUnit (`src/test/java`) e 337 GameTests obrigatórios (`src/main/java/com/arcane/gametest`); 30 nov: 337 verdes.
   Comando: `.\gradlew.bat test runGameTestServer --offline` com JDK 17.
 - Até 10 glifos por magia; custo cresce com fator 1,3 a partir do 4º glifo.
 
@@ -22,6 +22,10 @@ lista de glifos, em `docs/GLIFOS.md` (gerada). O que precisa de olho, ouvido ou 
 - **Bancada e grimório:** grimório cai ao morrer (só o dono recupera, com penalidade de mana); pousado na bancada, a pena
   escreve 1 s por glifo; outro mago pode levá-lo e estudá-lo (1 glifo por dia de jogo). Estágios 1 a 7 do grimório.
 - **Mana:** base, bônus por glifos e poções, cristais (zonas ×N), envenenamento por mana, nível contra controle.
+- **Fragmentos de cristal (rodada 5, etapa 3):** 20% de chance de fragmento ao quebrar sem Toque de Seda; ×1,5 perto
+  (chão ou moldura, 8 blocos) e ×2 no inventário, para regeneração e poder; contador de exposição que sobe 1 s/s e desce
+  4 s/s sem zerar (Fraqueza I aos 5 min, veneno de zona 1 aos 15 min); Toque de Seda com teto de 16× e zona menos uma.
+  Números provisórios em `ArcaneConfig`; decisões em `DECISIONS.md` (item 9).
 - **Rituais:** altar com oferendas, giz, Bússola Arcana (desenho animado), círculos de raio 4, 8 e 16, lendário pelo valor
   das oferendas. O glifo **Ativar** dispara um ritual armazenado num altar a até 48 blocos.
 - **Desenhos em objetos:** Pena Arcana + tintas (comum, sangue, invisível), canetas de bloco, Caneta de Fênix e de

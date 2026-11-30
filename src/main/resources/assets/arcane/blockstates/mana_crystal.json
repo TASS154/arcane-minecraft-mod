@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "arcane:block/mana_crystal" }
+    "silk=false": { "model": "arcane:block/mana_crystal" },
+    "silk=true": { "model": "arcane:block/mana_crystal" }
   }
 }

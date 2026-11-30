@@ -18,6 +18,7 @@ public final class ModCreativeTabs {
             .displayItems((params, output) -> {
                 output.accept(ModItems.ARCANE_WORKBENCH.get());
                 output.accept(ModItems.MANA_CRYSTAL.get());
+                output.accept(ModItems.MANA_CRYSTAL_FRAGMENT.get());
                 output.accept(ModItems.ARCANE_ALTAR.get());
                 output.accept(ModItems.ARCANE_COMPASS.get());
                 output.accept(ModItems.PERFECT_COMPASS.get());

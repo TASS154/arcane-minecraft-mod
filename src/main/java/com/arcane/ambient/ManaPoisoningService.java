@@ -10,8 +10,16 @@ public final class ManaPoisoningService {
 
   public static void tick(ServerPlayer player, EnvironmentalSnapshot environment) {
     if (environment.poisoningExposureRate() <= 0) return;
+    apply(player, environment.poisoningExposureRate(), zoneOf(environment));
+  }
+
+  /**
+   * Aplica o envenenamento de uma fonte com taxa e zona dadas (a do ambiente, ou a do contador de fragmentos, que
+   * usa a mesma escala). A protecao da mascara e do manto vale para as duas.
+   */
+  public static void apply(ServerPlayer player, double rate, int zone) {
     float protection = getProtection(player);
-    float exposure = (float) (environment.poisoningExposureRate() * (1.0 - protection));
+    float exposure = (float) (rate * (1.0 - protection));
     if (exposure <= 0) return;
     // Invoked on a 20-tick cadence; keep confusion ~every 40 ticks and damage every call.
     if ((player.tickCount / 20) % 2 == 0) {
@@ -19,7 +27,6 @@ public final class ManaPoisoningService {
     }
     if (exposure > 0.2f) {
       player.hurt(player.damageSources().magic(), exposure * 4f * CRYSTAL_DAMAGE());
-      int zone = zoneOf(environment);
       if (zone >= 4) {
         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, zone - 4));
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, zone - 4));

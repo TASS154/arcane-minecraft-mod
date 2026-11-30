@@ -829,3 +829,15 @@ Acabamento:
 - **Zona:** "Quando a zona acabar" dispara quando o conjurador sai ou morre, quando a zona vence com o mundo fechando, e ao reabrir o mundo com o conjurador presente (`Zones.safeFinish`, `restorePending`).
 - Testes: `GrimoireVoidGameTests` (11, lote próprio para a zona); ajustes em `ShapesAndWorldGameTests` (Hidra com grimório caído).
 - Suíte: JUnit 196 verdes; 328 GameTests obrigatórios verdes. NÃO visto em jogo (aparência do grimório caído, descoberta com aviso).
+
+## 30 nov 2026: rodada 5, etapa 3 (cristais e fragmentos)
+
+- **Fragmento:** `mana_crystal_fragment` (item novo, textura provisória). Quebra sem Toque de Seda solta fragmento com 20% (`crystalFragmentChance`). Toque de Seda devolve o cristal inteiro, marcado (`arcane_silk`), sem fragmento.
+- **Poder e regeneração:** `CrystalFragments`. ×1,5 com fragmento no chão ou em moldura de item a até 8 blocos; ×2 no inventário do jogador. Container não conta. O poder entra na conjuração do jogador (`forCaster`); a regeneração entra pelo `ManaState.fragmentMultiplier`.
+- **Contador de exposição:** regras puras em `CrystalExposure` (sobe 1 s/s com fragmento, desce 4 s/s sem; sem reset). Fraqueza I aos 300 s; veneno de zona 1 aos 900 s, +1 zona a cada 600 s, até a 5. O envenenamento passou a ser `ManaPoisoningService.apply(taxa, zona)`, que o cristal comum e o contador usam.
+- **Toque de Seda no cristal:** o estado `SILK` do bloco perde uma zona (`crystalSilkZoneLoss`), o que dá teto de 16× e veneno de zona menos uma.
+- **Config:** 10 valores novos provisórios em `ArcaneConfig`, registrados em `docs/PERGUNTAS.md` (rodada 5, etapa 3).
+- **Testes:** `CrystalExposureTest` (9 JUnit) e `CrystalFragmentGameTests` (9 GameTests). Suíte: 337 GameTests obrigatórios verdes; JUnit sem falha.
+- **Correção em teste existente (`ShapesAndWorldGameTests`):** `stageFiveHydraAnnouncesThenCratersTheGround` esperava `STRIKE_WARNING + 10` ticks, mas a Hidra só começa a ser atualizada cerca de 10 ticks depois de criada na área de teste (medido: 29 atualizações em 40 ticks), e o golpe precisa de 30. A espera passou a `STRIKE_WARNING + 30`. A regra do golpe não mudou.
+- **Testes de fragmento sem jogador no mundo:** `CrystalFragmentGameTests` cria o jogador falso com `casterWith` (sem `TestPlayers.add`). Com os jogadores no mundo, três testes de configuração e cratera (ShapesAndWorld) falharam; sem eles, passam.
+- **Não visto em jogo:** aparência do fragmento, sensação do contador, envenenamento de fragmento (ver `docs/PENDENTE_HUMANO.md`).

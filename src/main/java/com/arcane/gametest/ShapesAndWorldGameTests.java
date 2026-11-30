@@ -782,7 +782,9 @@ public class ShapesAndWorldGameTests extends GameTestSupport {
     hydra.use(com.arcane.entity.HydraEntity.DEVASTATE, victim);
     h.assertTrue(hydra.pendingStrikes() > 0, "primeiro o aviso: o golpe ainda nao caiu");
     h.assertTrue(victim.getHealth() == before, "durante o aviso da para fugir");
-    h.runAfterDelay(com.arcane.entity.HydraEntity.STRIKE_WARNING + 10, () -> {
+    // Margem de 30 ticks: a Hidra so comeca a atualizar uns 10 ticks depois de criada nesta area de teste (medido: 29
+    // atualizacoes em 40 ticks de jogo), e o golpe precisa de STRIKE_WARNING atualizacoes. Com +10 o golpe caia 1 tick depois.
+    h.runAfterDelay(com.arcane.entity.HydraEntity.STRIKE_WARNING + 30, () -> {
       h.assertTrue(hydra.pendingStrikes() == 0, "o golpe caiu");
       h.assertTrue(!victim.isAlive() || victim.getHealth() < before, "quem ficou foi ferido");
       int stone = 0;

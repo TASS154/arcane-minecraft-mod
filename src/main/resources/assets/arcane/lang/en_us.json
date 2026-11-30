@@ -4,6 +4,8 @@
   "block.arcane.arcane_workbench.desc": "A scribe's desk where glyphs become spells.\nGlyph order changes the outcome.",
   "block.arcane.mana_crystal": "Mana Crystal",
   "block.arcane.mana_crystal.desc": "Pulses with raw mana. Magic grows stronger nearby,\nbut long exposure is poisonous.",
+  "item.arcane.mana_crystal_fragment": "Mana Crystal Fragment",
+  "item.arcane.mana_crystal_fragment.desc": "A shard that still pulses. Kept nearby or in your pack,\nmana returns faster and magic grows stronger.\nBut carrying it for too long is poisonous.",
   "item.arcane.arcane_pen": "Arcane Pen",
   "item.arcane.arcane_pen.desc": "Writes the active spell onto blocks and chests.\nInk in the other hand. Sneak to erase.",
   "item.arcane.common_ink": "Common Ink",

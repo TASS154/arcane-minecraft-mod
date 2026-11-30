@@ -32,7 +32,9 @@ public final class TickDispatcher {
 
     private static void tickAmbient(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            EnvironmentalSnapshot environment = AmbientFieldResolver.resolve(player.serverLevel(), player.blockPosition());
+            com.arcane.ambient.CrystalFragments.tick(player);
+            EnvironmentalSnapshot environment = com.arcane.ambient.CrystalFragments.forCaster(player,
+                    AmbientFieldResolver.resolve(player.serverLevel(), player.blockPosition()));
             com.arcane.network.ArcaneSync.setEnvironment(player, environment);
             ManaPoisoningService.tick(player, environment);
             ManaPoisoningService.wildCast(player, environment);

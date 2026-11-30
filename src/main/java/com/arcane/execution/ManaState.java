@@ -16,6 +16,8 @@ public class ManaState {
     private float glyphBonus = 0f;
     private float potionBonus = 0f;
     private float regenMultiplier = 1f;
+    /** Multiplicador do fragmento de cristal (ver CrystalFragments). Nao e gravado: e recalculado a cada segundo. */
+    private float fragmentMultiplier = 1f;
 
     public float current() { return current; }
     public float max() { return (max + glyphBonus + potionBonus) * maxMultiplier; }
@@ -23,8 +25,13 @@ public class ManaState {
     public float baseMax() { return max; }
     public float glyphBonus() { return glyphBonus; }
     public float potionBonus() { return potionBonus; }
-    public float regenPerTick() { return regenPerTick * regenMultiplier; }
+    public float regenPerTick() { return regenPerTick * regenMultiplier * fragmentMultiplier; }
     public float regenMultiplier() { return regenMultiplier; }
+    public float fragmentMultiplier() { return fragmentMultiplier; }
+
+    public void setFragmentMultiplier(float multiplier) {
+        this.fragmentMultiplier = Math.max(0f, multiplier);
+    }
     public float maxMultiplier() { return maxMultiplier; }
 
     public void setMaxMultiplier(float multiplier) {

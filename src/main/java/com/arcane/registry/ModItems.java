@@ -27,6 +27,9 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.ARCANE_WORKBENCH.get(), new Item.Properties()));
     public static final RegistryObject<Item> MANA_CRYSTAL = ITEMS.register("mana_crystal",
             () -> new BlockItem(ModBlocks.MANA_CRYSTAL.get(), new Item.Properties()));
+    /** Fragmento solto de um cristal (20%, QA rodada 5 item 5). Sem bloco: fica como item comum. */
+    public static final RegistryObject<Item> MANA_CRYSTAL_FRAGMENT = ITEMS.register("mana_crystal_fragment",
+            () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> MANA_SURGE_POTION = ITEMS.register("mana_surge_potion",
             () -> new com.arcane.item.ManaPotionItem(new Item.Properties(), com.arcane.item.ManaPotionItem.Kind.SURGE));
     public static final RegistryObject<Item> MANA_VESSEL_POTION = ITEMS.register("mana_vessel_potion",

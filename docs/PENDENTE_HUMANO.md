@@ -125,3 +125,11 @@ Visto só nas fotos do roteiro automático (folha de contato em `run/screenshots
 - [ ] Esfera do vazio (Colapso Espacial): grimório puxado ao centro; 60 s depois, vai para o ponto no vazio. Rastrear Posse e Retorno acham o grimório lá?
 - [ ] Aviso de descoberta na aba Descobertas (glifo identificado).
 - [ ] Zona: "Quando a zona acabar" dispara com o conjurador saindo.
+
+## Rodada 5, etapa 3 (29 nov): cristais e fragmentos
+
+- [ ] Fragmento de Cristal de Mana: textura provisória (cópia animada do cristal). Arte própria e aparência no chão e na moldura de item.
+- [ ] Efeito do fragmento perto (×1,5) e no inventário (×2): sensação de regeneração e de poder em jogo normal.
+- [ ] Contador de exposição: Fraqueza aos 5 min, envenenamento a partir de 15 min. Confirmar que a descida de 2,5 min parece justa.
+- [ ] Toque de Seda: cristal colocado de novo (estado SILK) perde uma zona. Ver se o teto de 16× aparece no HUD de mana.
+- [ ] Sons e partículas do envenenamento de fragmento (reaproveitam os do cristal).

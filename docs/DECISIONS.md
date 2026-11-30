@@ -96,3 +96,17 @@ nas magias salvas). A Nuvem de Vapor continua com os outros dois gatilhos; o de 
 **Aplicado.** A esfera do vazio é o Colapso Espacial (única esfera de vazio). Janela de 60 s, depois o grimório vai para o ponto marcado no vazio. Não existe "Buraco Negro" no jogo.
 
 **Pergunta.** Confirmar que o Colapso Espacial é a esfera certa, ou criar um efeito de vazio próprio. A recuperação por Rastrear Posse/Retorno no ponto do vazio não foi testada em jogo.
+
+## 9. Cristais: limiares do contador e efeito sobre a área (rodada 5, etapa 3)
+
+**Pergunta.** A QA diz "leva 10 min para chegar ao efeito pleno" e, logo depois, põe Fraqueza aos 5 min e envenenamento de zona 1 aos 15 min. Dez minutos e quinze não cabem juntos num único "pleno". Qual leitura vale?
+
+**Opções.**
+- (a) Limiares literais (5 min Fraqueza, 15 min zona 1, +1 zona a cada 10 min) e 10 min só como referência de subida. **Aplicado.**
+- (b) Um "efeito pleno" aos 10 min, com os limiares recalculados para caber nele (ex.: Fraqueza aos 2,5 min, zona 1 aos 5 min).
+
+**Recomendação.** (a): é o que a QA escreveu nos limiares, e a descida de 2,5 min para zero vale para os dois.
+
+**Parado esperando.** A confirmação de Everton. Se for (b), é troca em `ArcaneConfig` (`crystalExposureWeaknessSeconds`, `crystalExposurePoisonSeconds`), sem mudar código.
+
+**9b. Poder do fragmento e área.** O bônus de poder (×2 e ×1,5) entra em `potencyMultiplier`, que também cresce a área (com teto de 32). Opções: (a) manter, como a QA pede ("poder ×1,5"), com a área crescendo junto **aplicado**; (b) o poder do fragmento afeta só o dano e o efeito, nunca a área. Recomendação: (a), mas com atenção no teste de carga de cratera se alguém carregar fragmentos na área de um ritual.

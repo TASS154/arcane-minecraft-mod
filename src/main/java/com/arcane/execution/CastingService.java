@@ -86,7 +86,8 @@ public final class CastingService {
         double inkMultiplier = InkRegistry.getManaMultiplier(inscription.metadata().ink());
         int manaCost = (int) Math.ceil(baseCost * precision.manaCostMultiplier() * inkMultiplier);
 
-        EnvironmentalSnapshot environment = AmbientFieldResolver.resolve((ServerLevel) player.level(), player.blockPosition());
+        EnvironmentalSnapshot environment = com.arcane.ambient.CrystalFragments.forCaster(player,
+                AmbientFieldResolver.resolve((ServerLevel) player.level(), player.blockPosition()));
         ExecutionContext context = new ExecutionContext(
                 (ServerLevel) player.level(),
                 player,
@@ -195,7 +196,8 @@ public final class CastingService {
         String broken = Vows.violation(caster, inscription);
         if (broken != null) return ExecutionResult.fail(broken);
         CompiledExecutionPlan plan = CompiledPlanCache.getOrCompile(inscription);
-        EnvironmentalSnapshot environment = AmbientFieldResolver.resolve(level, caster.blockPosition());
+        EnvironmentalSnapshot environment = com.arcane.ambient.CrystalFragments.forCaster(caster,
+                AmbientFieldResolver.resolve(level, caster.blockPosition()));
         ExecutionContext context = new ExecutionContext(
                 level,
                 caster,

@@ -1,6 +1,7 @@
 package com.arcane.ambient;
 
 import com.arcane.block.ManaCrystalBlock;
+import com.arcane.config.ArcaneConfig;
 import com.arcane.execution.EnvironmentalSnapshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -28,6 +29,11 @@ public final class AmbientFieldResolver {
           zone = i + 1;
           bestMultiplier = ZONE_MULTIPLIERS[i];
         }
+      }
+      // Cristal de Toque de Seda perde zonas (QA rodada 5: teto 16x e envenenamento de zona menos uma).
+      if (ManaCrystalBlock.isSilk(level.getBlockState(crystalPos))) {
+        zone = Math.max(0, zone - ArcaneConfig.CRYSTAL_SILK_ZONE_LOSS.get());
+        bestMultiplier = zone > 0 ? ZONE_MULTIPLIERS[zone - 1] : 1.0;
       }
     }
     double stability = zone >= 3 ? Math.max(0.5, 1.0 - zone * 0.1) : 1.0;

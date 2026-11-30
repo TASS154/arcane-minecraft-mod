@@ -268,3 +268,35 @@ Não resolvido (pergunta para Everton):
 - A Hidra engole grimório caído (comportamento antigo mantido, o grimório volta quando ela morre). Isso conflita com "não pode ser destruído". Ver `docs/DECISIONS.md`.
 - Zona com conjurador offline ao reabrir o mundo: dispara só quando ele voltar.
 - Mensagem "círculo pequeno" para o lendário continua pendente (rodada 5, etapa 1).
+
+## Rodada 5 (29 nov 2026), etapa 3: cristais e fragmentos
+
+Números provisórios (em `ArcaneConfig`, todos com o nome abaixo):
+- `crystalFragmentChance` = 0,2 (aprovado): chance de um cristal quebrado sem Toque de Seda soltar fragmento.
+- `crystalFragmentRadius` = 8 blocos: raio em que fragmento no chão ou em moldura de item dá o bônus de perto.
+- `crystalFragmentNearMultiplier` = 1,5 (regeneração de mana e poder, perto).
+- `crystalFragmentCarryMultiplier` = 2,0 (regeneração de mana e poder, no inventário).
+- `crystalExposureFallRate` = 4,0 (aprovado): a descida é 4× mais rápida que a subida.
+- `crystalExposureWeaknessSeconds` = 300: Fraqueza I (esboço da rodada 4).
+- `crystalExposurePoisonSeconds` = 900: envenenamento de zona 1 (esboço da rodada 4).
+- `crystalExposureZoneStepSeconds` = 600: uma zona a mais a cada 10 min, até a zona 5.
+- `crystalSilkZoneLoss` = 1: zonas que o Toque de Seda perde (teto 32× vira 16×).
+- Taxa de envenenamento do fragmento por zona (constante `CrystalExposure.poisonRate`, não em config): zona 1 = 0,2 (só confunde, sem dano); cada zona acima soma 0,1. Escala igual à do cristal.
+
+Decisões pequenas tomadas nesta etapa (Everton estava fora):
+- **Contador em segundos:** sobe 1 s por segundo com fragmento perto ou no inventário, desce 4 s por segundo sem ele, nunca fica negativo e não tem teto (a zona para em 5). Largar o fragmento ou se afastar só muda o ritmo, não zera. Com isso a dúvida 3a da QA fica confirmada: Fraqueza aos 5 min desce a zero em 75 s.
+- **"10 min para o efeito pleno":** a QA dá 10 min como referência de subida, mas os limiares (Fraqueza 5 min, zona 1 aos 15 min) são maiores que 10. Mantive os limiares literais e não criei um "efeito pleno" separado. Registrado em `docs/DECISIONS.md` (item 9).
+- **Entidades que contam:** fragmento solto no chão (`ItemEntity`) e moldura de item (`ItemFrame`). Outras entidades não contam (a QA pede a pergunta em aberto; por ora, só esses dois).
+- **Inventário:** conta o fragmento direto no inventário do jogador (inclui armadura e mão secundária). Fragmento dentro de shulker, bau ou barril não conta, porque é container.
+- **Perto e inventário não somam:** vale o maior (no inventário ×2 vence perto ×1,5).
+- **Poder:** o bônus entra em `environment.potencyMultiplier()` para quem conjura (jogador). Consequência: o poder também aumenta o tamanho de área, com o teto de `crystalAreaCap` (32). NPCs e bonecos não recebem o bônus.
+- **Regeneração:** multiplicador transitório no `ManaState` (`fragmentMultiplier`), recalculado a cada segundo. Não é gravado.
+- **Contador gravado** nos dados persistentes do jogador (sobrevive a sair do servidor).
+- **Toque de Seda:** o cristal sai com a marca `arcane_silk` no item e, ao ser colocado, vira o estado `silk=true`. Esse cristal perde `crystalSilkZoneLoss` zonas tanto no multiplicador (teto 16×) quanto no envenenamento. Toque de Seda não solta fragmento. Cristal marcado quebrado sem Toque de Seda sai como ametista.
+- **"Perde uma zona"** foi lido como: zona − 1 para multiplicador e envenenamento (a QA não separa os dois).
+- **Textura provisória:** o item "Fragmento de Cristal de Mana" usa cópia da textura animada do cristal. Arte própria fica para depois. NÃO visto em jogo.
+
+Não resolvido (pergunta para Everton):
+- Confirmar os números acima, principalmente 20%, raio 8 e os limiares 5 e 15 min (ver `docs/DECISIONS.md`, item 9).
+- Entidades não-container além da moldura e do chão (ex.: suporte de armadura com fragmento).
+- Efeito de poder do fragmento sobre a área (item 9b em `docs/DECISIONS.md`).

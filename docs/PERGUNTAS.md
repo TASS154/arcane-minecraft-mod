@@ -369,3 +369,23 @@ Desenho em `docs/PROPOSTA_FORMA_CHUVA.md`, aprovado por Everton (QA item 8). Dec
 - **Telecinese não move selo fechado.** Senão mover o selo contaria como selo quebrado.
 - **Desafio direto.** O único caminho é `/arcane hydra`; ele é recusado antes do portão, com mensagem no chat do comando.
 - **Mensagem de recusa do portão:** `message.arcane.hydra.gate` (barra de ação), `message.arcane.ruin_wave` (chat).
+
+## Restaurar híbrido (etapa 7, 30 nov 2026): números e decisões pequenas
+Decisão grande (regeneração pela seed, nível reserva) em `docs/DECISIONS.md` item 22.
+
+### Números provisórios (em `ArcaneConfig`)
+- `restoreScratchChunks` = 256 (16 a 4.096): chunks que o nível reserva guarda antes de ser reconstruído do zero. Memória estimada: dezenas de KB por chunk.
+- Os demais números do Restaurar não mudaram: `restoreWindowSeconds` (120 s), `restoreMaxBlocksPerCast` (1.024), `restoreBlocksPerTick` (6), `restoreJournalCap` (4.096, agora só para construções de jogador), `restoreManaPerBlock` (0,3).
+
+### Decisões pequenas que tomei
+- **Teto por conjuração** vale para o total (diário mais natural): uma conjuração recompõe no máximo `restoreMaxBlocksPerCast`, mesmo que o terreno natural não tenha teto de quantidade. Assim o custo de mana por bloco continua valendo para crateras.
+- **Terreno natural expira** com a mesma janela de 120 s. Sem limite de quantidade, mas com validade (a cratera de raio 16 fica restaurável por 2 minutos).
+- **Lugar com algo substituível** (ar, fogo, água, grama alta, neve em camada) recebe o bloco natural de volta; qualquer outro bloco no lugar impede a volta (mesma regra do diário, que compara com o estado de depois).
+- **Eco do Passado** mostra também o terreno natural destruído (o brilho dourado).
+- **Diário salvo com o mundo** (`data/arcane_restore_journal.dat`) guarda agora também as posições naturais (`natural`, pares posição e tick, sem teto).
+- **Blocos que o mod põe por código** (ruínas, covis, câmaras) contam como construção de jogador: vão para o diário.
+- **Nível reserva** usa pasta temporária do sistema (`arcane-restore-*`), apagada ao parar o servidor.
+
+### Lacunas que não foram verificadas
+- O custo real da primeira geração de um chunk num servidor com jogadores (não medido em carga; só nos GameTests).
+- Se as ruínas e covis que o mod põe por código voltariam iguais: não voltam como natural (ver acima).

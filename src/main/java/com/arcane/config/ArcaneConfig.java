@@ -93,6 +93,7 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.IntValue RESTORE_WINDOW_SECONDS;
   public static final ForgeConfigSpec.IntValue RESTORE_MAX_BLOCKS;
   public static final ForgeConfigSpec.IntValue RESTORE_JOURNAL_CAP;
+  public static final ForgeConfigSpec.IntValue RESTORE_SCRATCH_CHUNKS;
   public static final ForgeConfigSpec.DoubleValue FX_QUALITY;
   public static final ForgeConfigSpec.IntValue SPELL_MAX_DEPTH;
   public static final ForgeConfigSpec.IntValue SPELL_MAX_EXECUTIONS_PER_TICK;
@@ -222,7 +223,8 @@ public class ArcaneConfig {
     RESTORE_BLOCKS_PER_TICK = builder.comment("Blocks Restore puts back per tick (they return gradually, newest first) (PROVISIONAL)").defineInRange("restoreBlocksPerTick", 6, 1, 64);
     CHARGE_MAX_SCALE = builder.comment("Highest power multiplier a Charge cast can reach; there is no time limit, only mana (PROVISIONAL). 0 = no ceiling").defineInRange("chargeMaxScale", 6.0, 0.0, 1000.0);
     HOLD_DRAIN_PER_SECOND = builder.comment("Hold mode: fraction of the spell mana cost drained per second while the key is held (PROVISIONAL)").defineInRange("holdDrainPerSecond", 0.6, 0.0, 10.0);
-    RESTORE_JOURNAL_CAP = builder.comment("Max journal entries per dimension; the oldest are dropped first").defineInRange("restoreJournalCap", 4096, 64, 65536);
+    RESTORE_JOURNAL_CAP = builder.comment("Max journal entries per dimension (player-built blocks only); the oldest are dropped first").defineInRange("restoreJournalCap", 4096, 64, 65536);
+    RESTORE_SCRATCH_CHUNKS = builder.comment("Natural terrain: chunks kept in the reserve level before it is rebuilt from the seed (PROVISIONAL)").defineInRange("restoreScratchChunks", 256, 16, 4096);
     RESTORE_MANA_PER_BLOCK = builder.comment("Extra mana per block actually recomposed by Restore, on top of the glyph cost (PROVISIONAL)").defineInRange("restoreManaPerBlock", 0.3, 0.0, 20.0);
     BLAST_DROPS_LOOT = builder.comment("If true, blocks destroyed by explosions and other destructive spells drop items (Dig always does). Those blocks are then NOT recorded for Restore, to avoid a loot exploit")
         .define("blastDropsLoot", false);

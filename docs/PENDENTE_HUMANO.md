@@ -141,3 +141,8 @@ Visto só nas fotos do roteiro automático (folha de contato em `run/screenshots
 - [ ] Texto "O arcano do mundo foi desbalanceado" no chat para quem está no raio: confirmar o tom e a cor.
 - [ ] Aviso da Hidra fechada (brilho e som de cristal, linha na barra de ação): ver se a mensagem é clara sem ser pesada.
 - [ ] Selos abertos: quebrar com picareta leva o tempo de antes e a mineração não avança enquanto o portão estiver fechado.
+
+## Restaurar híbrido (etapa 7, 30 nov 2026): NÃO visto em jogo
+- [ ] Crater grande (raio 16) em terreno que o jogador nunca visitou: volta inteira depois da janela de 120 s? A primeira destruição num chunk novo pode cair no diário (o terreno original carrega em outra thread).
+- [ ] Custo de lag da primeira geração de chunk no nível reserva (não medido em servidor com jogadores).
+- [ ] Ruínas e covis do mod (colocados por código) destruídos por magia: voltam, ou só via diário? Hoje contam como construção de jogador.

@@ -286,3 +286,25 @@ Decisões que tomei sem Everton (escolha conservadora, cada uma pode ser trocada
 **Parado esperando.** Se Everton quiser (b) ou (c), a troca é `HydraLairs.openGate` e `RuinWave`.
 
 **Pendência (não implementada, aprovada em princípio):** afinidades da Hidra por cabeça viva (opção C, `PROPOSTA_HIDRA_AFINIDADES.md`). Não entra nesta etapa; o que sobra é o perfil por cabeça, o elemento sorteado no nascimento, o multiplicador ×0,75 e ×1,25, a janela de fraqueza por reação e as duas etapas de aprovação da proposta (cor só visual antes, multiplicadores depois).
+
+## 22. Restaurar híbrido (rodada 2 item 12, rodada 5 item 10; etapa 7)
+**Aprovado por Everton** (QA, rodada 2 item 12, "Restaurar: híbrido confirmado"): terreno natural volta pela geração da seed, sem limite; só construções de jogador e de magia vão para o diário, no teto de 4.096 (`restoreJournalCap`).
+
+**Escolha grande que tomei sozinho: como regenerar o terreno.** Um nível reserva (`NaturalTerrain`) com a mesma seed e o mesmo gerador da dimensão gera os chunks sob demanda pelo pipeline normal do Minecraft, estruturas incluídas. Ele vive numa pasta temporária fora dos saves e não toca no mundo real; é fechado e apagado ao parar o servidor. Um bloco destruído por magia é "natural" quando o estado de antes é igual ao que a seed cria naquela posição (`NaturalTerrain.isNatural`). Natural vai para `NaturalLog` (só posição e tick, sem estado, sem teto); o resto vai para o diário, como antes.
+
+**Alternativas descartadas.**
+- (a) Gerar o chunk só com as etapas de ruído e superfície (`fillFromNoise` + `buildSurface`) e replicar a decoração à mão: descartada, não reproduz árvores, minérios e estruturas, e o erro apareceria como buraco ou bloco fora de lugar.
+- (b) Guardar uma cópia do chunk na primeira alteração (snapshot por chunk): descartada, não é o que foi aprovado (regeneração pela seed) e cada chunk custa dezenas de KB salvos.
+- (c) Só subir o diário para 32.768: descartada pelo próprio QA (duas explosões de raio 16 somam ~34.300 blocos).
+
+**Limitações aceitas.**
+- O que o próprio mod põe no mundo por código ao carregar o chunk (ruínas, covis da Hidra, câmaras seladas) não existe no nível reserva. Quando destruído por magia, conta como construção de jogador e vai para o diário (no teto). Não é restaurado como natural.
+- Blocos naturais só voltam se o lugar estiver vazio ou com algo que a magia deixa (ar, fogo, água, planta substituível). Se um jogador pôs qualquer outro bloco ali, não se mexe (mesma regra do diário). Um jogador que colocou algo substituível (neve em camada, grama alta) é sobrescrito; aceito.
+- A validade continua sendo `restoreWindowSeconds` (120 s): o terreno natural também expira, só que sem limite de quantidade.
+- Custo: a primeira consulta a cada chunk gera esse chunk no nível reserva, na thread do servidor (dezenas de ms). Crateras grandes em terreno nunca consultado pagam isso uma vez por chunk. Medido nos testes, não em servidor de verdade (ver `docs/CARGA.md`).
+- Memória: o nível reserva guarda até `restoreScratchChunks` (256) chunks; ao passar, é reconstruído do zero (custa regerar).
+
+**Pergunta.** Nenhuma: é o híbrido aprovado. Os números novos (`restoreScratchChunks`) estão em `docs/PERGUNTAS.md`, "Números provisórios".
+**Parado esperando.** Nada. Se a medição em servidor de verdade mostrar lag na primeira cratera em terreno novo, a saída é gerar chunks em lote a partir do primeiro tick de magia.
+
+**Correção (30 nov, mesma etapa): carregamento assíncrono.** A primeira versão gerava o chunk de reserva com `getChunk(..., create=true)` dentro da thread do servidor. Isso travou a suíte (thread do servidor presa em `ServerChunkCache.getChunk`, dentro de um teste de magia; processo de GameTest morto à mão). Agora `NaturalTerrain.original` nunca espera: pede o chunk com um ticket próprio (`arcane_restore_terrain`) e devolve "desconhecido" até ele ficar pronto. `NaturalTerrain.tick()`, chamado a cada tick do servidor, avança o carregamento e guarda o chunk pronto. Enquanto o terreno de uma posição é desconhecido, a destruição cai no diário (comportamento antigo, com teto), e o Restaurar deixa a posição natural no log para tentar de novo depois. Custo: a primeira destruição num chunk novo pode ir para o diário; a partir do tick seguinte, o terreno natural já é classificado.

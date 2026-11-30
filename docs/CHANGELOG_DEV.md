@@ -875,3 +875,9 @@ Acabamento:
 - Presença: anel da nuvem, fitas nas gotas e som `rainfall_drop` por pulso. Faltam a fase de formação e a de fim.
 - Testes: `RainfallGameTests` (9 GameTests: teto, pulsos, molhado, Fogo, dentro de casa, sem chão, Zona, custo, Nuvem de Vapor). Ajustes: contagem de glifos em `InscriptionCompilerOrderTest` e `SyncTest`; `AcceptedGlyphsGameTests` ignora baús `minecraft:chests/` (masmorra natural que caía na área do teste após o teste novo).
 - Suíte: JUnit verde; 355 GameTests obrigatórios verdes.
+
+## Rodada 2 item 12 (Restaurar híbrido), etapa 7, 30 nov 2026
+- Terreno natural (o que a seed cria) volta pela geração, sem teto: `NaturalTerrain` (nível reserva numa thread própria) e `NaturalLog` (só posições e ticks). Construções de jogador continuam no diário (`restoreJournalCap`, 4.096).
+- Bug achado e corrigido nesta etapa: a primeira versão chamava o carregamento de chunk na thread do servidor e travava a suíte duas vezes. O nível reserva agora roda numa thread própria; a thread do servidor só pede e lê chunks prontos.
+- Testes: `HybridRestoreGameTests` (6) e `NaturalLogTest` (JUnit). Suíte: 366 GameTests obrigatórios verdes; JUnit verde. NÃO visto em jogo.
+- Decisões em `DECISIONS.md` (item 22); números novos em `PERGUNTAS.md`.

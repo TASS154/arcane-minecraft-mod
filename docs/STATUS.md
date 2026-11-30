@@ -32,6 +32,7 @@ lista de glifos, em `docs/GLIFOS.md` (gerada). O que precisa de olho, ouvido ou 
   Criatura, solvente; gatilhos por pisar, abrir, proximidade, sinal de redstone; armadura e escudo.
 - **Mundo:** magos NPC (18 variantes, personalidades), cristais de mana, Ruínas Arcanas, covis de Hidra com masmorra
   procedural, Hidras de 14 estágios (seladas, fases por cabeça, fúria, morte por glifo), Golem Rúnico e Lobo Espectral.
+- **Restaurar híbrido** (etapa 7, 30 nov): terreno natural volta pela seed, sem teto; construções de jogador no diário (4.096). Ver `DECISIONS.md` item 22.
 - **Restaurar** (diário de blocos em memória, com teto), Bolso Arcano, Cetro/cajado (6 magias, 48 aparências).
 - **Regras do mundo:** `/arcane rules` com perfis Seguro, Épico e Sem limites; tetos de área, ritual e cristal em config.
 - **Servidor dedicado:** subiu sem erro de classe do cliente (18 nov).
@@ -65,7 +66,7 @@ mas ainda não confirmou cada item.
 
 ## Limitações registradas
 
-- O diário do Restaurar é salvo com o mundo e guarda o autor (25 nov), mas o teto de 4.096 não cobre crateras grandes.
+- O Restaurar híbrido (30 nov) cobre crateras grandes no terreno natural. Limitações: ruínas e covis que o mod põe por código contam como construção de jogador (diário); o terreno original carrega em outra thread, então a primeira destruição num chunk novo pode cair no diário.
 - Roubar o grimório da bancada só funciona com o dono online.
 - `ArmedSpells` ainda não passa pelo barramento `SpellEvents`.
 - "Propriedades de bloco" das canetas de bloco: design não definido.
@@ -84,6 +85,8 @@ A higiene; B auditoria de glifos e aliases; C visual dos elementos; D robustez d
 F balanço por simulação; G proposta de tags de estado. Andamento por fase no fim deste arquivo.
 
 ## Andamento das fases
+
+- **Rodada 2 item 12 (Restaurar híbrido), etapa 7 (30 nov): feita.** Terreno natural regenerado pela seed num nível reserva (thread própria, nunca bloqueia o servidor), sem teto; construções de jogador no diário (4.096). Suíte: 366 GameTests obrigatórios verdes, incluindo `HybridRestoreGameTests` (6), e JUnit verde (`NaturalLogTest`). NÃO visto em jogo. Decisões em `docs/DECISIONS.md` (item 22) e `docs/PERGUNTAS.md`.
 
 - **Rodada 6 do QA, etapa 6 (30 nov): feita.** Portão da Hidra: antes do primeiro Guardião de Ruína morto no mundo, a Hidra não é ferida (só o `/kill`), os selos não podem ser minerados e `/arcane hydra` é recusado (quem tenta vê a luz dos selos e uma linha na barra de ação). A morte do Guardião (`arcane:ruin_guardian`) abre o portão uma vez por mundo e manda a onda (`RuinWave`): visual, texto "O arcano do mundo foi desbalanceado" para quem está no raio, sem dano. Depois, os selos viram quebráveis pela propriedade `open` do bloco (`HydraSealBlock`). Testes em `HydraGateGameTests` (5 GameTests); suíte: JUnit verde e 360 GameTests obrigatórios verdes. Ajuste de teste existente: `hydraSleepsSealedUntilTheLastSealBreaks` abre o portão antes. NÃO visto em jogo: a onda, o aviso e a quebra dos selos. Decisões em `docs/DECISIONS.md` (item 21) e `docs/PERGUNTAS.md`.
 

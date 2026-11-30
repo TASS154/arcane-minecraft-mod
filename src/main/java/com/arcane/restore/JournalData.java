@@ -17,6 +17,11 @@ public final class JournalData extends SavedData {
   static final String NAME = "arcane_restore_journal";
 
   final JournalLog<BlockJournal.Entry> log = new JournalLog<>();
+  /** Terreno natural destruido por magia (so posicoes; o original vem da seed). Sem teto de quantidade. */
+  final NaturalLog natural = new NaturalLog();
+
+  /** Quantas posicoes de terreno natural estao guardadas (testes e depuracao). */
+  public int naturalCount() { return natural.size(); }
 
   public static JournalData of(ServerLevel level) {
     return level.getDataStorage().computeIfAbsent(tag -> load(level, tag), JournalData::new, NAME);
@@ -33,6 +38,7 @@ public final class JournalData extends SavedData {
           e.hasUUID("w") ? e.getUUID("w") : null);
       d.log.add(entry, e.getLong("t"), Integer.MAX_VALUE, Long.MAX_VALUE);
     }
+    d.natural.load(tag.getLongArray("natural"));
     return d;
   }
 
@@ -49,6 +55,7 @@ public final class JournalData extends SavedData {
       list.add(e);
     }
     tag.put("entries", list);
+    tag.putLongArray("natural", natural.toArray());
     return tag;
   }
 }

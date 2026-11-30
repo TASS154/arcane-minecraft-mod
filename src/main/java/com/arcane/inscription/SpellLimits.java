@@ -76,6 +76,11 @@ public final class SpellLimits {
     return ratio <= 1.0 ? 1.0 : Math.min(12.0, Math.pow(ratio, 1.25));
   }
 
+  /** Custo do ALCANCE: a mesma curva da area (so sobe, limitado a x12), contada a partir do alcance padrao da forma. */
+  public static double rangeCostFactor(double ratio) {
+    return areaCostFactor(ratio);
+  }
+
   /** Custo de uma invocacao: quantidade x tamanho^1,5 x duracao^0,7 (cada um relativo ao padrao do glifo). */
   public static double summonFactor(double countRatio, double size, double durationRatio) {
     return Math.max(0.25, countRatio) * Math.pow(Math.max(1.0, size), 1.5) * Math.pow(Math.max(0.5, Math.min(6.0, durationRatio)), 0.7);

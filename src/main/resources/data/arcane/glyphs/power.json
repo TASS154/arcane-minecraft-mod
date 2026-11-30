@@ -22,6 +22,10 @@
       "power": {
         "op": "multiply",
         "value": 1.5
+      },
+      "power_gate": {
+        "op": "put",
+        "value": 1.0
       }
     }
   },

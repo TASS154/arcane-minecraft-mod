@@ -78,6 +78,7 @@ public final class DiscoveryColumns {
       case "taunt" -> Column.OTHERS;
       case "trail" -> Column.OTHERS;
       case "reanimate" -> Column.OTHERS;
+      case "revive" -> Column.OTHERS;
       case "lifesteal" -> Column.OTHERS;
       case "satellites" -> Column.OTHERS;
       case "dry" -> Column.OTHERS;
@@ -130,5 +131,5 @@ public final class DiscoveryColumns {
   }
 
   /** Quantos efeitos a planilha classifica (conferido por teste). */
-  public static final int COUNT = 113;
+  public static final int COUNT = 114;
 }

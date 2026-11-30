@@ -300,3 +300,31 @@ Não resolvido (pergunta para Everton):
 - Confirmar os números acima, principalmente 20%, raio 8 e os limiares 5 e 15 min (ver `docs/DECISIONS.md`, item 9).
 - Entidades não-container além da moldura e do chão (ex.: suporte de armadura com fragmento).
 - Efeito de poder do fragmento sobre a área (item 9b em `docs/DECISIONS.md`).
+
+## Rodada 5 (30 nov 2026), etapa 4: Reanimar Jogador, Corte e custo pelo valor final
+
+Decisões pequenas tomadas sem Everton (ele está fora). As grandes estão em `docs/DECISIONS.md`, itens 17 a 19.
+
+### Decisões pequenas
+- **Reanimar Jogador** é um glifo novo (`revive`), separado do Reanimar Aliado (`reanimate`, só criaturas, sem mudança).
+  Nome na bancada: "Reanimar Jogador". Categoria: efeito, nível 4, custo 6 (como o Reanimar Aliado).
+- **Potência** ganhou uma marca interna (`power_gate`) que coloca no efeito anterior. O Reanimar só age se ela existir.
+- **Alvo do Reanimar:** a morte de jogador mais recente, no mesmo mundo, dentro do raio e da janela, que ainda não foi
+  desfeita. Uma vez por morte. Quem renasce sem ter sido desfeito tem o registro apagado.
+- **Registro de mortes** (`PlayerDeaths`) fica só na memória: a janela é curta, e reiniciar o servidor cancela o feitiço.
+- **Corte, alvo único:** o primeiro alvo da lista do motor (não o mais perto). Em blocos, o primeiro bloco.
+- **Alcance:** cobrado com a mesma curva da Área (só sobe). Formas de área (Aura, Onda, Pilar, Barreira) não cobram de novo.
+- **Reanimar sem Potência:** gasta a mana e não faz nada (escolha pequena; a alternativa, falhar sem mana, fica em aberto).
+
+### Números provisórios (em `ArcaneConfig` ou no glifo)
+| Número | Valor | Onde |
+|---|---|---|
+| Janela para reviver um jogador | 120 s | `reviveWindowSeconds` |
+| Vida com que o jogador volta | 50% da máxima | `reviveHealthShare` |
+| Custo do conjurador | metade da vida restante | fixo (QA) |
+| Raio do Reanimar Jogador | 16 blocos (4 a 32) | glifo `revive` |
+| Custo base do Reanimar Jogador | 6 de mana | glifo `revive` |
+| Corte: dano por ponto de armadura do alvo | +5% | `cutArmorBonusPerPoint` |
+| Corte: piso da escala pela vida | 25% do dano | `cutHealthFloor` |
+| Corte: dano base e custo | 3 e 3 | glifo `cut` |
+| Corte: fórmula | 3 × (1 + 0,05 × armadura) × max(0,25; vida ÷ vida máxima) | `CutEffectHandler.scaledDamage` |

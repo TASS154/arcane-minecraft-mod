@@ -2,7 +2,7 @@
 
 Gerado por `tools/gen_glyph_docs.py` a partir de `tools/glyph_table.py`. **Não edite à mão.**
 
-São **207 glifos** em 6 categorias. Parâmetros aparecem como `padrão (mín–máx)`; o servidor sempre limita os valores a esse intervalo.
+São **208 glifos** em 6 categorias. Parâmetros aparecem como `padrão (mín–máx)`; o servidor sempre limita os valores a esse intervalo.
 
 ## Como compor
 
@@ -73,7 +73,7 @@ Escolhem quem é afetado. Valem para os efeitos do trecho em que aparecem e para
 | **Nomeados** | `arcane:named` | 1 | 2 | Conhecimento | — | Filtro: só criaturas com nome (etiqueta de nome). |
 | **Aéreos** | `arcane:aerial` | 1 | 2 | Força | — | Filtro: só quem está no ar: criaturas voadoras e quem está pulando, caindo ou planando. |
 
-## Efeitos (113)
+## Efeitos (114)
 
 O que acontece com o alvo. A mana de um efeito cresce com o seu parâmetro principal (o dobro do dano custa o dobro).
 
@@ -112,7 +112,7 @@ O que acontece com o alvo. A mana de um efeito cresce com o seu parâmetro princ
 | **Cegar** | `arcane:blind` | 2 | 2 | Vazio | `duration` 100 (20–400) | Efeito: o alvo fica cego por um tempo. |
 | **Definhar** | `arcane:wither` | 3 | 3 | Sangue | `duration` 80 (20–300), `level` 0 (0–2) | Efeito: o alvo definha (dano contínuo do Wither). |
 | **Invisibilidade** | `arcane:invisible` | 3 | 4 | Vazio | `duration` 600 (100–2400) | Efeito: o alvo fica invisível por um tempo, com armadura e itens, sem soltar partículas. Só uma distorção turva o denuncia, mais visível quanto mais rápido ele se move. Revelar desfaz. |
-| **Corte** | `arcane:cut` | 2 | 1 | Sangue | `amount` 3 (1–16) | Efeito: dano físico (a armadura reduz). Tosquia ovelhas e, em blocos, corta folhas na hora. |
+| **Corte** | `arcane:cut` | 3 | 1 | Sangue | `amount` 3 (1–16) | Efeito: dano físico (a armadura reduz) num único alvo, sem área e sem cadeia. Soma 5% por ponto de armadura do alvo e escala com a vida restante dele (mínimo 25%). Tosquia ovelhas e, em blocos, corta uma folha ou teia na hora. |
 | **Congelar** | `arcane:freeze` | 3 | 3 | Gelo | `duration` 100 (20–400), `radius` 1 (0.5–5) | Efeito: congela criaturas (lentidão e frio) e, nos blocos, transforma água em gelo e lava em obsidiana. |
 | **Dobrar** | `arcane:warp` | 8 | 4 | Vazio | `range` 32 (8–64) | Efeito de RITUAL (maior): leva todas as criaturas alvo para o ponto que você mira (até 48). Com Aura ou Pilar e um círculo grande, desloca uma região inteira. |
 | **Clima** | `arcane:weather` | 10 | 4 | Vazio | `mode` 1 (0–2) | Efeito de RITUAL (lendário): muda o clima do mundo (0 limpo, 1 chuva, 2 tempestade). Exige a oferenda de uma Estrela do Nether no círculo maior. |
@@ -144,6 +144,7 @@ O que acontece com o alvo. A mana de um efeito cresce com o seu parâmetro princ
 | **Carinho** | `arcane:pet` | 2 | 1 | Vida | `amount` 4 (1–12) | Efeito: cura 2 corações (4 HP) em animais. Não afeta jogadores nem criaturas hostis. |
 | **Contágio** | `arcane:contagion` | 3 | 3 | Sangue | `radius` 4 (1.5–8) | Efeito: os efeitos nocivos do alvo (e o fogo) passam para as criaturas num raio de 1,5–8, com 60% da duração. Sem efeito nocivo no alvo, nada acontece. |
 | **Reanimar Aliado** | `arcane:reanimate` | 6 | 4 | Sangue | `duration` 600 (100–2400) | Efeito: ergue, perto do alvo, uma criatura que morreu há pouco (até 2 min, não jogador nem chefe), com metade da vida, que luta por você: nunca ataca você nem outros aliados seus e vai atrás de quem agrediu você ou de quem você agrediu. Máximo de 2 por vez e duração de até 2 min. |
+| **Reanimar Jogador** | `arcane:revive` | 6 | 4 | Vida | `radius` 16 (4–32) | Efeito: traz de volta, uma vez por morte, um jogador que morreu há até 2 min num raio de 16 blocos de você (Área aumenta o raio). Ele volta no ponto da morte com metade da vida, e você perde metade da sua vida restante. Exige uma Potência: sem ela, nada acontece. Não ergue criaturas (para isso, use Reanimar Aliado). |
 | **Sentir** | `arcane:sense` | 1 | 1 | Conhecimento | `radius` 16 (4–32) | Efeito: só você percebe as criaturas vivas num raio de 4–32 blocos, mesmo atrás de paredes ou invisíveis (partículas só para você) e vê quantas são e quantas hostis. |
 | **Visão Arcana** | `arcane:arcane_sight` | 2 | 2 | Conhecimento | `duration` 400 (100–1200), `radius` 24 (8–32) | Efeito: visão noturna por um tempo e mostra, só para você, resíduos de magia e inscrições num raio de até 32 blocos, com a contagem. |
 | **Emitir Sinal** | `arcane:emit_signal` | 1 | 1 | Tempestade | `duration` 40 (10–200) | Efeito: acende por instantes (0,5 a 10 s) um bloco de Sinal Arcano no ar onde o alvo está, que emite redstone 15 e some sozinho. Só ocupa espaço vazio; máximo 4 por conjuração. |

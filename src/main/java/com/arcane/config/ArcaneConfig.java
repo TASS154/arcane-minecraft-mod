@@ -42,6 +42,10 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.IntValue ITEM_EXTRA_DRAWINGS;
   public static final ForgeConfigSpec.IntValue DISPEL_DISARM_SECONDS;
   public static final ForgeConfigSpec.DoubleValue POWER_COST_PER_AFFECTED;
+  public static final ForgeConfigSpec.IntValue REVIVE_WINDOW_SECONDS;
+  public static final ForgeConfigSpec.DoubleValue REVIVE_HEALTH_SHARE;
+  public static final ForgeConfigSpec.DoubleValue CUT_ARMOR_BONUS_PER_POINT;
+  public static final ForgeConfigSpec.DoubleValue CUT_HEALTH_FLOOR;
   public static final ForgeConfigSpec.IntValue INK_DAYS_COMMON;
   public static final ForgeConfigSpec.IntValue INK_DAYS_BLOOD;
   public static final ForgeConfigSpec.IntValue INK_DAYS_INVISIBLE;
@@ -239,6 +243,14 @@ public class ArcaneConfig {
         .defineInRange("fragmentMaxEach", 0.5, 0.05, 1.0);
     FRAGMENTS_PER_WORLD = builder.comment("Fragment: most fragments alive at once in one world; new ones beyond it are not spawned (PROVISIONAL)")
         .defineInRange("fragmentsPerWorld", 64, 0, 1024);
+    REVIVE_WINDOW_SECONDS = builder.comment("Revive Player: seconds after a death in which a caster can still bring the player back (PROVISIONAL, QA rodada 5 item 6)")
+        .defineInRange("reviveWindowSeconds", 120, 5, 3600);
+    REVIVE_HEALTH_SHARE = builder.comment("Revive Player: share of max health the revived player comes back with (PROVISIONAL)")
+        .defineInRange("reviveHealthShare", 0.5, 0.05, 1.0);
+    CUT_ARMOR_BONUS_PER_POINT = builder.comment("Cut: extra damage per armor point of the target, as a fraction of the base (PROVISIONAL, QA rodada 5 item 7)")
+        .defineInRange("cutArmorBonusPerPoint", 0.05, 0.0, 1.0);
+    CUT_HEALTH_FLOOR = builder.comment("Cut: least share of the damage kept by a target at 0% health; damage scales with remaining health above it (PROVISIONAL)")
+        .defineInRange("cutHealthFloor", 0.25, 0.0, 1.0);
     SPEC = builder.build();
   }
 }

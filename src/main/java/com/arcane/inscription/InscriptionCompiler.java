@@ -92,9 +92,12 @@ public final class InscriptionCompiler {
                     CompiledExecutionPlan.EffectCallCompiled effect = new CompiledExecutionPlan.EffectCallCompiled(
                             instance.glyphId(), def.behavior().handler(), Map.copyOf(def.resolveParams(instance.parameters())),
                             def.behavior().magnitudeKeys());
+                    double written = effectCost(effect);
                     for (GlyphInstance queued : queuedEffectModifiers) {
                         effect = applyToEffect(effect, queued);
                     }
+                    // Custo pelo valor final (QA rodada 5, item 11): o que os modificadores enfileirados mudaram entra no preco.
+                    if (!queuedEffectModifiers.isEmpty()) effectMana += effectCost(effect) - written;
                     queuedEffectModifiers.clear();
                     current.effects.add(effect);
                     allEffects.add(new Slot(current, current.effects.size() - 1));
@@ -120,7 +123,9 @@ public final class InscriptionCompiler {
                             }
                         }
                         case "previous", "previous_effect" -> {
-                            int affected = applyToPrevious(allEffects, lastGroup, queuedEffectModifiers, instance);
+                            double[] costDelta = new double[1];
+                            int affected = applyToPrevious(allEffects, lastGroup, queuedEffectModifiers, instance, costDelta);
+                            effectMana += costDelta[0];
                             // Sem efeito antes, a Potencia vale para o proximo: conta como um glifo afetado.
                             if (instance.glyphId().getPath().equals("power")) {
                                 powerExtra += glyphCost * (Math.pow(SpellLimits.powerPerAffected(), Math.max(1, affected)) - 1.0);
@@ -128,7 +133,9 @@ public final class InscriptionCompiler {
                         }
                         case "delivery" -> deliveryModifiers.add(instance);
                         case "all" -> {
-                            applyToPrevious(allEffects, lastGroup, queuedEffectModifiers, instance);
+                            double[] costDelta = new double[1];
+                            applyToPrevious(allEffects, lastGroup, queuedEffectModifiers, instance, costDelta);
+                            effectMana += costDelta[0];
                             deliveryModifiers.add(instance);
                         }
                         case "repeat" -> {
@@ -192,7 +199,8 @@ public final class InscriptionCompiler {
         // Preco = (formas e modificadores + efeitos x pulsos da zona) x sobretaxa por glifo x area. A zona e o Dominio cobram
         // o dano entregue ao longo do tempo; a area cobra quanto do mundo a magia alcanca.
         double zone = SpellLimits.zoneMultiplier(delivery.parameters().getOrDefault("zone_seconds", 0.0), delivery.parameters().getOrDefault("zone_interval", 1.0));
-        mana = (mana + powerExtra + effectMana * zone) * SpellLimits.multiplier(inscription.glyphs().size()) * areaCostOf(formDef, delivery);
+        mana = (mana + powerExtra + effectMana * zone) * SpellLimits.multiplier(inscription.glyphs().size())
+                * areaCostOf(formDef, delivery) * rangeCostOf(formDef, delivery);
         return new CompiledExecutionPlan(spec, List.copyOf(segments), (int) Math.ceil(mana), inscription.fingerprint());
     }
 
@@ -205,6 +213,22 @@ public final class InscriptionCompiler {
         var param = formDef.parameters().get(key);
         if (param == null || param.defaultValue() <= 0) return 1.0;
         return SpellLimits.areaCostFactor(delivery.parameters().getOrDefault(key, param.defaultValue()) / param.defaultValue());
+    }
+
+    /**
+     * Fator de custo do alcance (Alcance, e o alcance de Toque e Raio): so sobe, como a area. As formas de area (Aura,
+     * Onda, Pilar, Barreira) ja pagam pelo raio em {@link #areaCostOf}.
+     */
+    private static double rangeCostOf(GlyphDefinition formDef, ModifierApplicator.DeliverySpecCompiled delivery) {
+        if (formDef == null || REGION_FORMS.contains(delivery.handler().getPath())) return 1.0;
+        var param = formDef.parameters().get("range");
+        if (param == null || param.defaultValue() <= 0) return 1.0;
+        return SpellLimits.rangeCostFactor(delivery.parameters().getOrDefault("range", param.defaultValue()) / param.defaultValue());
+    }
+
+    /** Custo de mana de um efeito compilado pelo valor FINAL dos parametros (depois de Potencia, Duracao, Sobrecarga...). */
+    private static double effectCost(CompiledExecutionPlan.EffectCallCompiled effect) {
+        return GlyphRegistry.get(effect.glyphId()).map(def -> def.manaCost(effect.parameters())).orElse(0.0);
     }
 
     private static void flush(List<SegmentBuilder> built, SegmentBuilder segment,
@@ -226,7 +250,8 @@ public final class InscriptionCompiler {
      * nenhum ainda, enfileira para o proximo.
      */
     /** Aplica o modificador aos efeitos anteriores (ou ao proximo, se ainda nao ha nenhum). Devolve quantos foram afetados. */
-    private static int applyToPrevious(List<Slot> allEffects, int[] lastGroup, List<GlyphInstance> queue, GlyphInstance modifier) {
+    private static int applyToPrevious(List<Slot> allEffects, int[] lastGroup, List<GlyphInstance> queue, GlyphInstance modifier,
+                                       double[] costDelta) {
         if (allEffects.isEmpty()) {
             queue.add(modifier);
             return 0;
@@ -235,7 +260,10 @@ public final class InscriptionCompiler {
         int to = lastGroup != null ? lastGroup[1] : allEffects.size();
         for (int i = from; i < to; i++) {
             Slot slot = allEffects.get(i);
-            slot.set(applyToEffect(slot.get(), modifier));
+            CompiledExecutionPlan.EffectCallCompiled before = slot.get();
+            CompiledExecutionPlan.EffectCallCompiled after = applyToEffect(before, modifier);
+            costDelta[0] += effectCost(after) - effectCost(before);
+            slot.set(after);
         }
         return to - from;
     }

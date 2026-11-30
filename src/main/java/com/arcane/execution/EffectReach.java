@@ -32,7 +32,7 @@ public final class EffectReach {
       Map.entry("climb", ENTITY), Map.entry("phase", ALL), Map.entry("recall", ALL), Map.entry("imbue", ENTITY),
       Map.entry("petrify", ENTITY), Map.entry("acid", ENTITY), Map.entry("electrify", ENTITY), Map.entry("conduct", ENTITY | BLOCK),
       Map.entry("pet", ENTITY), Map.entry("contagion", ENTITY),
-      Map.entry("reanimate", ALL), Map.entry("sense", ALL), Map.entry("arcane_sight", ALL), Map.entry("emit_signal", ALL),
+      Map.entry("reanimate", ALL), Map.entry("revive", ALL), Map.entry("sense", ALL), Map.entry("arcane_sight", ALL), Map.entry("emit_signal", ALL),
       Map.entry("dispel", ENTITY), Map.entry("reflect", ENTITY), Map.entry("silence", ENTITY), Map.entry("drain_mana", ENTITY),
       Map.entry("swap", ENTITY), Map.entry("reveal", ALL), Map.entry("decoy", ALL), Map.entry("curse", ENTITY),
       Map.entry("wet", ENTITY), Map.entry("lifesteal", ENTITY), Map.entry("life_transfer", ENTITY), Map.entry("read_item", ENTITY), Map.entry("pocket", ALL), Map.entry("restore", ALL),

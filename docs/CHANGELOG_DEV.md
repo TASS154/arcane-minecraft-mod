@@ -841,3 +841,16 @@ Acabamento:
 - **Correção em teste existente (`ShapesAndWorldGameTests`):** `stageFiveHydraAnnouncesThenCratersTheGround` esperava `STRIKE_WARNING + 10` ticks, mas a Hidra só começa a ser atualizada cerca de 10 ticks depois de criada na área de teste (medido: 29 atualizações em 40 ticks), e o golpe precisa de 30. A espera passou a `STRIKE_WARNING + 30`. A regra do golpe não mudou.
 - **Testes de fragmento sem jogador no mundo:** `CrystalFragmentGameTests` cria o jogador falso com `casterWith` (sem `TestPlayers.add`). Com os jogadores no mundo, três testes de configuração e cratera (ShapesAndWorld) falharam; sem eles, passam.
 - **Não visto em jogo:** aparência do fragmento, sensação do contador, envenenamento de fragmento (ver `docs/PENDENTE_HUMANO.md`).
+
+## Rodada 5 do QA, etapa 4 (30 nov 2026): Reanimar Jogador, Corte e custo pelo valor final
+
+- **Reanimar Jogador (`revive`):** glifo novo, tier 4, custo 6, raio 16 (4 a 32), efeito. Alvo é a morte de jogador mais recente ainda não desfeita, no mesmo mundo, dentro da janela (`reviveWindowSeconds` = 120 s). Marca a morte como pendente (uma vez); ao renascer, o jogador volta ao ponto da morte com `reviveHealthShare` (0,5) da vida máxima. O conjurador paga metade da vida restante. Sem Potência (`power_gate`), nada acontece. Registro em `PlayerDeaths` (memória, sem persistência). Hooks: `LivingDeathEvent` e `PlayerRespawnEvent`.
+- **Reanimar Aliado (`reanimate`):** sem mudança.
+- **Corte (`cut`):** custo 2 → 3, alvo único (primeiro alvo; em blocos, o primeiro), dano = 3 × (1 + 0,05 × armadura) × max(0,25; vida ÷ vida máxima). `CutEffectHandler.scaledDamage`, config `cutArmorBonusPerPoint` e `cutHealthFloor`.
+- **Custo pelo valor final:** `InscriptionCompiler` calcula o custo de cada efeito pelos parâmetros depois dos modificadores (Potência, Duração, Sobrecarga). O alcance da forma é cobrado pela curva da Área (`SpellLimits.rangeCostFactor`). Magias salvas com esses modificadores passam a custar mais (decisão aprovada, `DECISIONS.md` item 19).
+- **Potência:** ganhou a marca `power_gate` no efeito anterior (para o Reanimar Jogador).
+- **Rascunho 28 nov:** itens 10 a 16 movidos para `DECISIONS.md` sem mudar o texto; `docs/DECISIONS_RASCUNHO_28NOV.md` removido com `git rm`. Novas decisões 17 a 19.
+- **Testes:** `ReviveCutCostGameTests` (8 GameTests, lote `isolated_revive` para o registro global de mortes) e `CutDamageTest` (JUnit). Atualizados por causa do custo novo: `PowerCostTest` (5 e 7 no lugar de 3 e 5), contagens 207 → 208 em `InscriptionCompilerOrderTest` e `SyncTest`, `DiscoveryColumns.COUNT` 113 → 114, e a ficha de elementos (`effects.json`: `revive` → life).
+- **Config:** 4 valores novos provisórios em `ArcaneConfig`, registrados em `docs/PERGUNTAS.md`.
+- **Suíte:** JUnit verde; 346 GameTests obrigatórios verdes. Aviso: o log mostra erros de SSL ao consultar o servidor de autenticação e de versão do Forge; são do ambiente e não afetam os testes.
+- **Não visto em jogo:** a tela de morte real com Reanimar Jogador, o ícone do glifo, e o custo novo em partida.

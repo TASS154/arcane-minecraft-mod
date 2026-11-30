@@ -1,0 +1,21 @@
+{
+  "category": "effect",
+  "behavior": {
+    "handler": "arcane:revive"
+  },
+  "parameters": {
+    "radius": {
+      "type": "float",
+      "default": 16.0,
+      "min": 4.0,
+      "max": 32.0
+    }
+  },
+  "cost": {
+    "mana": 6
+  },
+  "tier": 4,
+  "families": [
+    "life"
+  ]
+}

@@ -33,18 +33,20 @@ class PowerCostTest {
 
   @Test
   void powerOnOneEffectCostsItsBaseTimesOnePointFiveExtra() {
-    // Potencia base 2: afeta 1 efeito, entao paga 2 x 1,5 = 3 (acrescimo de 1 sobre a base que ja existia).
+    // Potencia base 2 + acrescimo 1 (2 x 1,5^1 - 2 x 1) = 3, e o Dano passa de 4 para 6: o custo dele sobe de 2 para
+    // 3,17 pelo valor final (rodada 5, item 11). Total 2 + 1 + 1,17 = 4,17, arredondado para 5.
     int without = cost(g("self"), g("damage"), g("damage"));
     int with = cost(g("self"), g("damage"), g("damage"), g("power"));
-    assertEquals(3, with - without, "a Potencia sobre um efeito custa 3 (2 de base + 1 de acrescimo)");
+    assertEquals(5, with - without, "a Potencia custa 2 de base + 1 de acrescimo, e o dano final (6) custa mais: 4,17 arredondado para 5");
   }
 
   @Test
   void powerOnAGroupChargesPerAffectedGlyph() {
-    // Grupo com 2 efeitos: 2 x 1,5 x 1,5 = 4,5 (base 2 + acrescimo 2,5). Arredondado para cima no total.
+    // Grupo com 2 efeitos: base 2 + acrescimo 2,5 (2 x 1,5^2 - 2 x 1) = 4,5, mais o custo final dos dois danos
+    // (4 -> 6: 2 x 1,17 = 2,35). Total 6,85, arredondado para 7.
     int without = cost(g("self"), g("group"), g("damage"), g("damage"), g("end_group"));
     int with = cost(g("self"), g("group"), g("damage"), g("damage"), g("end_group"), g("power"));
-    assertEquals(5, with - without, "com 2 glifos afetados, a Potencia custa 2 x 1,5 x 1,5 = 4,5 (arredondado no total)");
+    assertEquals(7, with - without, "com 2 glifos afetados, a Potencia custa 4,5 e os danos finais, 2,35 a mais: 6,85 arredondado para 7");
   }
 
   @Test

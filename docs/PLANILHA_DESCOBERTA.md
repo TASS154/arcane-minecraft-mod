@@ -6,7 +6,7 @@ Todos os efeitos da `tools/glyph_table.py` (categoria efeito), em uma das três 
 
 Marcado com **?** é caso duvidoso; a nota diz a alternativa. Os 111 efeitos da tabela são todos os de categoria efeito hoje (a rodada 5 fala em 114; a diferença não foi conferida e não muda a planilha). O **Condutor** (glifo novo, separado do Eletrificar nesta etapa) entra na lista no fim, em *Afetando os outros*.
 
-Contagem: só vendo 31, afetando os outros 47, afetando você mesmo 33, dúvidas 48.
+Contagem: só vendo 31, afetando os outros 48 (inclui o Reanimar Jogador, rodada 5 etapa 4), afetando você mesmo 33, dúvidas 48.
 
 ## Só vendo
 
@@ -83,6 +83,7 @@ Contagem: só vendo 31, afetando os outros 47, afetando você mesmo 33, dúvidas
 | Provocar | `taunt` | 1 |  |  |
 | Rastro | `trail` | 3 |  | ferir e atrasar quem pisa, menos o dono |
 | Reanimar Aliado | `reanimate` | 4 | ? | custa metade da sua vida (V) |
+| Reanimar Jogador | `revive` | 4 |  | o jogador morto volta; você paga metade da sua vida restante (incluído na rodada 5, item 6; ver `docs/PERGUNTAS.md`) |
 | Roubo de Vida | `lifesteal` | 2 |  |  |
 | Satélites | `satellites` | 3 | ? | nao afeta o dono (V) |
 | Secar | `dry` | 1 | ? | tambem seca a lama perto (S) |

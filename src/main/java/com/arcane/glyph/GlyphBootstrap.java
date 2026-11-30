@@ -132,6 +132,7 @@ public final class GlyphBootstrap {
         GlyphHandlerRegistry.registerEffect(ArcaneIds.of("pet"), new com.arcane.execution.handlers.PetEffectHandler());
         GlyphHandlerRegistry.registerEffect(ArcaneIds.of("contagion"), new com.arcane.execution.handlers.ControlEffects.Contagion());
         GlyphHandlerRegistry.registerEffect(ArcaneIds.of("reanimate"), new com.arcane.execution.handlers.ControlEffects.Reanimate());
+        GlyphHandlerRegistry.registerEffect(ArcaneIds.of("revive"), new com.arcane.execution.handlers.RevivePlayerEffect());
         GlyphHandlerRegistry.registerEffect(ArcaneIds.of("sense"), new com.arcane.execution.handlers.UtilityEffects.Sense());
         GlyphHandlerRegistry.registerEffect(ArcaneIds.of("arcane_sight"), new com.arcane.execution.handlers.UtilityEffects.ArcaneSight());
         GlyphHandlerRegistry.registerEffect(ArcaneIds.of("emit_signal"), new com.arcane.execution.handlers.UtilityEffects.EmitSignal());

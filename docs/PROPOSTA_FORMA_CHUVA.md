@@ -1,8 +1,8 @@
 # Proposta: forma Chuva (26 nov 2026)
 
-**Só desenho. Nada disto está implementado.** Pedido de Everton (prompt 3, B5): o efeito Chuva sai e nasce a forma
-Chuva. O efeito já saiu (alias `rain` → Molhar, ver `docs/AUDITORIA_GLIFOS.md`, "Mapa de aliases"). Esta proposta espera
-aprovação; cada ponto em aberto tem uma recomendação marcada.
+**Aprovada e implementada** (rodada 5, etapa 5: `RainfallGameTests`, DECISIONS item 20). O visual não passou no teste
+em jogo de 30 nov (sem nuvem nem chuva de verdade; ver `docs/RELATORIO_TESTE_JOGO_30NOV.md`) e está sendo refeito.
+O texto abaixo é o desenho original, mantido como especificação da regra.
 
 ## Verbo
 

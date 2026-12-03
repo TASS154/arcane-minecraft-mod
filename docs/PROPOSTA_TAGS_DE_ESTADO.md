@@ -1,6 +1,6 @@
 # Proposta: tags de estado e reações num sistema só (Fase G, 25 nov 2026)
 
-Só proposta. **Nada foi implementado.** Escrita a partir do código de 25 nov.
+**Aprovada inteira** por Everton (QA rodada 2 item 25 e rodada 4), inclusive a sincronização com o cliente. **Ainda não implementada**: entra na etapa 8, junto do estilo (`docs/ESTILO_UNICO_DESENHO.md`). Escrita a partir do código de 25 nov.
 
 ## Hoje: quatro sistemas que fazem a mesma coisa
 

@@ -67,7 +67,7 @@ Tudo abaixo está no repositório. As artes e sons são **provisórios de qualid
 
 ### Atualização "design do chat" (6 nov 2026)
 
-O chat de design foi colado e cruzado com o código em [DESIGN_CHAT.md](DESIGN_CHAT.md) (feito × pendente × decisões a confirmar).
+As decisões de design ficam em [DECISIONS.md](DECISIONS.md) e [QA.md](QA.md).
 
 Implementado e testado: limite de 10 glifos com custo exponencial; Grupo/Fim do Grupo, Repetição e Enfraquecer; 22 glifos novos (64 no total) com Marcar/Marcados, Gravidade somável, Atrair, Corte físico, Congelar, formas Onda, Pilar e Barreira, filtros Aliados e Madeira, condições Mana Baixa e Parado; magias reativas (Ao Sofrer Dano); nível e especialidade por glifo e por estrutura (19 estruturas); grimório que sempre cai com todo o conteúdo, recuperação pelo dono, estudo por outros, penalidade de 3 dias; páginas e estágios; copiar magia para pergaminho; selo geométrico das magias.
 

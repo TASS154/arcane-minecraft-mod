@@ -5,7 +5,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Conta, so para a assinatura visual (Fase M), quantas vezes o jogador conjurou cada elemento. Nao da bonus nenhum: o
- * sistema de estilo com bonus de docs/ESTILO_UNICO_DESENHO.md continua esperando aprovacao. Fica nos dados que
+ * sistema de estilo (docs/ESTILO_UNICO_DESENHO.md) foi aprovado, mas ainda nao foi implementado. Fica nos dados que
  * sobrevivem a morte ({@code PlayerPersisted}).
  */
 public final class StyleTally {

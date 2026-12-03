@@ -4,13 +4,11 @@ Modular glyph-based magic system for Minecraft 1.20.1 (NeoForge/Forge).
 
 **Estado atual do mod:** [docs/STATUS.md](docs/STATUS.md): o que existe, o que não foi visto em jogo e testes instáveis. Histórico das rodadas em [docs/CHANGELOG_DEV.md](docs/CHANGELOG_DEV.md).
 
-**Documento antigo (jul/2026, obsoleto, só referência):** [docs/arquivo/DOCUMENTACAO_COMPLETA.md](docs/arquivo/DOCUMENTACAO_COMPLETA.md).
-
 **Guia completo em português:** [docs/COMO_INSTALAR_E_USAR.md](docs/COMO_INSTALAR_E_USAR.md) — instalação, bancada arcana, primeiros passos no jogo.
 
-**Design do chat × estado do mod (feito, pendente, decisões):** [docs/DESIGN_CHAT.md](docs/DESIGN_CHAT.md)
+**Decisões de design:** [docs/DECISIONS.md](docs/DECISIONS.md) e [docs/QA.md](docs/QA.md)
 
-**Todos os glifos (207), com o que cada um faz:** [docs/GLIFOS.md](docs/GLIFOS.md)
+**Todos os glifos, com o que cada um faz:** [docs/GLIFOS.md](docs/GLIFOS.md)
 
 **Checklist de trabalho manual (arte, sons, design):** [docs/TRABALHO_MANUAL.md](docs/TRABALHO_MANUAL.md)
 

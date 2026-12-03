@@ -7,10 +7,8 @@ Minecraft 1.20.1, Forge 47.1.3, Java 17. Responda em português do Brasil.
 1. `docs/STATUS.md`: o que existe, o que NÃO foi visto em jogo e quais testes são instáveis (curto, mantido em dia).
 2. `docs/GLIFOS.md`: todos os glifos. É **gerado**: nunca edite à mão (ver Geradores).
 3. `docs/PERGUNTAS.md`: dúvidas de design em aberto e os padrões adotados.
-4. `docs/DESIGN_CHAT.md`: decisões de design.
+4. `docs/DECISIONS.md` e `docs/QA.md`: decisões de design aprovadas por Everton (em conflito, vale a mais recente).
 5. `docs/CHANGELOG_DEV.md`: log longo de cada rodada (histórico; o STATUS é a fonte do estado atual).
-
-Não use `docs/arquivo/DOCUMENTACAO_COMPLETA.md` como fonte: está obsoleto (jul/2026).
 
 ## Regras
 

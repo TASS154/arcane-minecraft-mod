@@ -8,7 +8,7 @@ Este guia explica como colocar o mod no jogo, o que é a **Bancada Arcana** e o 
 
 Todos os blocos, itens, a GUI da bancada, o grimório, o projétil, o Mago NPC, a armadura e as partículas têm **arte própria** em pixel art (paleta roxa/ciano). Os sons também são próprios (sintetizados).
 
-São artes **provisórias de qualidade**: coerentes entre si e no formato exato do Minecraft. Para trocar qualquer uma, substitua o PNG/OGG mantendo o mesmo caminho e tamanho. Os mais de 40 glifos vêm de uma única tabela (`tools/glyph_table.py`), que gera os JSONs, os textos, os ícones e o `GLIFOS.md`. Os 18 magos são gerados proceduralmente (nenhum arquivo de terceiros). Os geradores ficam em `tools/`:
+São artes **provisórias de qualidade**: coerentes entre si e no formato exato do Minecraft. Para trocar qualquer uma, substitua o PNG/OGG mantendo o mesmo caminho e tamanho. Todos os glifos vêm de uma única tabela (`tools/glyph_table.py`), que gera os JSONs, os textos, os ícones e o `GLIFOS.md`. Os 18 magos são gerados proceduralmente (nenhum arquivo de terceiros). Os geradores ficam em `tools/`:
 
 ```bash
 pip install pillow numpy soundfile

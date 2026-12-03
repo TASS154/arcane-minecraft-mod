@@ -1,30 +1,36 @@
-# Estilo de magia único por jogador: desenho para aprovação
+# Estilo de magia único por jogador
 
-Estado: **só desenho, nada implementado.** Pedido de Everton: "cada jogador tem um estilo de magia único" e "reformular/revisar as interações dos glifos para poder criar um sistema de poder único".
+Estado: **aprovado, ainda não implementado** (etapa 8 da rodada 5). Regras consolidadas das respostas de Everton em
+`docs/QA.md` (rodada 2, item 4; rodada 4, itens 1 e 5). A versão antiga deste documento, com bônus em porcentagem e
+penalidade entre elementos opostos, foi substituída por estas regras.
 
-## Ideia central
-O poder deixa de ser só o custo do glifo. Cada jogador acumula **afinidade** por elementos/escolas (fogo, gelo, raio, vida, vazio, força, terra...) conforme **usa** glifos, e o conjunto das afinidades define o **estilo** dele. O estilo muda as magias dele de formas pequenas e legíveis, não gera números gigantes.
+## Regras aprovadas
 
-## Proposta (a validar)
-1. **Afinidade por elemento (0 a 100):** sobe ao lançar magias daquele elemento (já existe `SpellElement.of(plan)`), com rendimento decrescente. Guardada no grimório do jogador (anexo já existente, sincronizada pelo `S2CGrimoireSyncPacket`).
-2. **Estilo = os dois elementos mais altos** (ex.: Fogo + Vazio = "Brasa Negra"). Dá nome, cor de runas e partículas próprios (o visual novo já tem cor por elemento).
-3. **Bônus do estilo (pequenos e de tipo diferente):**
-   - 1º elemento: +10% a +25% de potência naquele elemento e custo de mana -10%.
-   - 2º elemento: um efeito secundário (ex.: Fogo dominante deixa brasa no alvo; Gelo dominante atrasa o alvo).
-   - Combinação de dois elementos específicos: uma interação única (ex.: Raio + Água = a Cadeia salta mais longe em alvos molhados).
-4. **Custo do especialista:** elementos opostos pesam um contra o outro (fogo alto reduz gelo), para o estilo ser uma escolha e não só acumulação.
-5. **Tudo em config central** (curvas, tetos, tabelas de interação) e aplicado pelo `ModifierPipeline`, igual aos outros modificadores.
+- **Afinidade por uso.** Cada jogador tem uma afinidade de 0 a 100 por elemento. Ela sobe ao conjurar magias daquele
+  elemento (`SpellElement.of(plan)`).
+- **Nunca cai.** Chegou a 100, fica 100. Testar outros elementos não penaliza.
+- **Cada elemento vai a 100 sozinho.** Os parâmetros são separados e não há limite total.
+- **Estilo = os dois elementos mais altos.** Quando outro elemento passa um deles, só o efeito muda; nenhuma afinidade
+  cai.
+- **Sem pares opostos.** A penalidade entre elementos opostos foi **rejeitada** (rodada 4, item 5).
+- **Sinergia por par, escrita à mão.** Cada combinação de dois elementos tem um efeito próprio. Com 16 elementos são
+  **120 pares**, todos escritos e revisados um a um (rodada 4, item 1), sem regra geradora, para nenhum par sair
+  favorecido. Os pares ficam em dados (JSON), com teste de que nenhum repete o efeito de outro.
+- **Desconto pela afinidade** (`docs/DECISIONS.md`, item 13): os dois elementos mais usados custam menos.
+- **Implícito.** Nenhuma mensagem, barra, tela ou aviso. A evolução é silenciosa, para evitar farm; o efeito aparece
+  só no que o jogador conjura.
+- **Magos NPC** recebem um estilo fixo ao nascer (spawn).
+- **Visual:** o grimório do jogador brilha levemente com as cores dos dois elementos dominantes (como em Black Clover).
+  Seguir a skill `arcane-presence`.
 
-## Revisão de interações dos glifos
-Hoje as interações elemento x alvo estão em `ElementInteractions` e `InteractionRules`, e cada efeito aplica a própria regra. Antes do estilo, vale uma auditoria: listar para cada glifo (a) o elemento, (b) de que parâmetro vem o poder, (c) o que já interage com o quê. Saída: uma tabela única (`docs/INTERACOES.md`) e um ponto único de "poder" lido por todos os efeitos.
+## Já existe no código
 
-## Perguntas para Everton (nesta ordem)
-1. A afinidade é por **uso** (cresce lançando magia) ou por **escolha** (o jogador distribui pontos)?
-2. O estilo pode **mudar** com o tempo (decai se parar de usar) ou é permanente?
-3. Deve existir um **limite de afinidade total** (para obrigar a escolher) ou cada elemento vai a 100 sozinho?
-4. Combinações específicas de dois elementos: quer que eu proponha uma lista inicial (uns 8 pares) ou prefere escrever?
-5. Isso deve valer também para magos NPC?
+- `StyleTally` conta quantas vezes o jogador conjurou cada elemento, hoje só para a assinatura visual da Fase M
+  (`CastStyle`). Pode virar a base da afinidade.
 
-## Riscos
-- Poder desbalanceado em PvP: o jogo é principalmente solo, então o risco é baixo; ainda assim os bônus ficam pequenos e configuráveis.
-- Sincronização: afinidade é estado do jogador, vai pelo mesmo pacote de sincronização do grimório.
+## Falta
+
+- Escrever os 120 pares (texto e efeito).
+- Guardar a afinidade de 0 a 100 no jogador e aplicar desconto, sinergia e brilho do grimório.
+- Estilo fixo dos magos NPC no spawn.
+- Tags de estado (`docs/PROPOSTA_TAGS_DE_ESTADO.md`, aprovada inteira), que entram na mesma etapa.

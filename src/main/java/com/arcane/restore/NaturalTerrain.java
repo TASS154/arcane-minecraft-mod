@@ -60,6 +60,10 @@ public final class NaturalTerrain {
     final LinkedBlockingQueue<Long> queue = new LinkedBlockingQueue<>();
     volatile boolean stopping;
     volatile boolean failed;
+    /** Medicao: chunks gerados, tempo total e o mais lento (ms). */
+    final java.util.concurrent.atomic.AtomicLong generated = new java.util.concurrent.atomic.AtomicLong();
+    final java.util.concurrent.atomic.AtomicLong totalMs = new java.util.concurrent.atomic.AtomicLong();
+    volatile long slowestMs;
 
     Worker(ServerLevel real) {
       this.real = real;
@@ -107,7 +111,12 @@ public final class NaturalTerrain {
           int cx = ChunkPos.getX(key), cz = ChunkPos.getZ(key);
           try {
             // roda aqui, na thread do worker: o bloqueio do Minecraft processa as tarefas do proprio worker
+            long t0 = System.nanoTime();
             ChunkAccess chunk = level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, true);
+            long ms = (System.nanoTime() - t0) / 1_000_000;
+            generated.incrementAndGet();
+            totalMs.addAndGet(ms);
+            if (ms > slowestMs) slowestMs = ms;
             if (chunk == null) { requested.remove(key); continue; }
             if (ready.size() >= com.arcane.config.ArcaneConfig.RESTORE_SCRATCH_CHUNKS.get()) {
               // passou do teto: descarta os prontos (serao pedidos de novo quando preciso)
@@ -175,6 +184,14 @@ public final class NaturalTerrain {
   public static int readyChunks(ServerLevel real) {
     Worker w = WORKERS.get(real.dimension());
     return w == null ? 0 : w.ready.size();
+  }
+
+  /** Medicao do nivel reserva desta dimensao: "chunks N, media X ms, mais lento Y ms" (testes e depuracao). */
+  public static String stats(ServerLevel real) {
+    Worker w = WORKERS.get(real.dimension());
+    if (w == null) return "sem nivel reserva";
+    long n = w.generated.get();
+    return "chunks " + n + ", media " + (n == 0 ? 0 : w.totalMs.get() / n) + " ms, mais lento " + w.slowestMs + " ms, prontos " + w.ready.size();
   }
 
   /** Para os niveis reserva e apaga as pastas temporarias (ao parar o servidor). Nao espera a thread terminar. */

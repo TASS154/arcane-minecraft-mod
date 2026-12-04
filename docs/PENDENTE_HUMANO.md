@@ -146,3 +146,12 @@ Visto só nas fotos do roteiro automático (folha de contato em `run/screenshots
 - [ ] Crater grande (raio 16) em terreno que o jogador nunca visitou: volta inteira depois da janela de 120 s? A primeira destruição num chunk novo pode cair no diário (o terreno original carrega em outra thread).
 - [ ] Custo de lag da primeira geração de chunk no nível reserva (não medido em servidor com jogadores).
 - [ ] Ruínas e covis do mod (colocados por código) destruídos por magia: voltam, ou só via diário? Hoje contam como construção de jogador.
+
+## Correções do teste de 30 nov, sessão 1 (4 dez): NÃO visto em jogo
+
+- [ ] **Dispel num desenho de bloco:** Toque + Dissipar numa armadilha com Persistência. O desenho fica cinza e não dispara por 60 s, depois volta. Sem Persistência, some.
+- [ ] **Condutor:** Toque + Condutor numa pedra (ou Eu + Condutor), depois Trovão a até 24 blocos: o raio cai na pedra (ou em você). Dissipar tira o Condutor.
+- [ ] **Carinho:** corações sobre o animal, sem cura.
+- [ ] **Grimório caído:** morra no ar ou largue o grimório. Ele cai fechado e deitado no chão e fica ali, a qualquer distância do dono. Clique para recolher. Outro jogador também recolhe, mas o livro continua sendo seu.
+- [ ] **Bancada:** depois de gravar uma magia, nenhuma sombra solta sobre a bancada.
+- [ ] **Restaurar:** cratera grande (raio 16) longe de onde você já usou o Restaurar, e depois Restaurar no centro (raio 16): ela volta inteira em poucos segundos.

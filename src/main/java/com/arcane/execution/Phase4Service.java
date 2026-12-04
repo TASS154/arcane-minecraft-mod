@@ -303,7 +303,9 @@ public final class Phase4Service {
   @SubscribeEvent
   public static void onJoin(EntityJoinLevelEvent event) {
     if (event.getLevel().isClientSide || CONDUCTORS.isEmpty() || !(event.getEntity() instanceof LightningBolt bolt)) return;
-    if (bolt.getPersistentData().contains(SpellImmunity.BOLT_TAG) || bolt.getPersistentData().getBoolean("arcane_redirected")) return;
+    // Raios de magia (glifo Trovao) tambem sao atraidos: antes eram ignorados, e sem tempestade nao havia como ver o
+    // Condutor funcionar em jogo (teste de 30 nov). O conjurador continua imune ao proprio raio (SpellImmunity).
+    if (bolt.getPersistentData().getBoolean("arcane_redirected")) return;
     ServerLevel level = (ServerLevel) event.getLevel();
     long now = level.getGameTime();
     Vec3 best = null;

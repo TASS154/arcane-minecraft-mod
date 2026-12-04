@@ -66,9 +66,9 @@ public class CastRulesGameTests extends GameTestSupport {
     h.succeed();
   }
 
-  /** Carinho cura animais e nao cura criatura hostil nem jogador. */
+  /** Carinho so mostra coracoes: nao cura o animal (teste em jogo de 30 nov), nem a criatura hostil. */
   @GameTest(template = "empty")
-  public static void petHealsAnimalsOnly(GameTestHelper h) {
+  public static void petShowsHeartsWithoutHealing(GameTestHelper h) {
     floor(h);
     Pig caster = pig(h, 3, 1);
     var cow = h.spawnWithNoFreeWill(EntityType.COW, new BlockPos(3, 1, 3));
@@ -78,7 +78,7 @@ public class CastRulesGameTests extends GameTestSupport {
     float cowBefore = cow.getHealth();
     float zombieBefore = zombie.getHealth();
     cast(h, caster, g("aura", "radius", 4.0), g("pet"));
-    h.assertTrue(Math.abs((cow.getHealth() - cowBefore) - 4.0f) < 0.1f, "o animal ganha 4 HP (2 coracoes): " + (cow.getHealth() - cowBefore));
+    h.assertTrue(Math.abs(cow.getHealth() - cowBefore) < 0.01f, "o Carinho nao cura o animal: " + (cow.getHealth() - cowBefore));
     h.assertTrue(Math.abs(zombie.getHealth() - zombieBefore) < 0.01f, "a criatura hostil nao e curada");
     h.succeed();
   }

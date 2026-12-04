@@ -99,11 +99,32 @@ public class GrimoireEntity extends Entity {
     g.entityData.set(OWNER, java.util.Optional.of(owner));
     g.entityData.set(STAGE, Math.max(1, stage));
     g.entityData.set(FALLEN, true);
+    g.noPhysics = false; // caido: cai ate o chao e para (teste em jogo de 30 nov: ficava no ar onde o dono morreu)
+    g.setYRot(level.getRandom().nextFloat() * 360f);
     g.setPos(pos.x, pos.y, pos.z);
     return g;
   }
 
   public boolean isFallen() { return this.entityData.get(FALLEN); }
+
+  /** Como o cliente desenha o livro. Decidido aqui (lado comum) para os GameTests conferirem. */
+  public enum RenderMode {
+    /** Caido: parado no chao, onde esta a entidade. Nunca segue o dono (antes seguia: "voava" ate ele). */
+    FALLEN,
+    /** Pousado na bancada, aberto sobre o tampo. */
+    DESK,
+    /** Em uso: flutua ao lado do dono. */
+    FOLLOW
+  }
+
+  public RenderMode renderMode() {
+    if (isFallen()) return RenderMode.FALLEN;
+    if (anchor().isPresent()) return RenderMode.DESK;
+    return RenderMode.FOLLOW;
+  }
+
+  /** Aceleracao da queda do grimorio caido, por tick (a mesma de um item). */
+  private static final double FALL_GRAVITY = 0.04;
 
   public ItemStack fallenStack() { return fallenStack; }
 
@@ -142,6 +163,12 @@ public class GrimoireEntity extends Entity {
       if (!level().isClientSide && voidDeadline > 0 && level().getGameTime() >= voidDeadline) {
         voidDeadline = 0;
         if (voidPoint != null) teleportTo(voidPoint.x, voidPoint.y, voidPoint.z);
+      }
+      // Cai ate o chao e fica parado. Preso pela esfera do vazio (ou no ponto marcado nela), nao cai.
+      if (!level().isClientSide && voidPoint == null) {
+        Vec3 v = getDeltaMovement().add(0.0, -FALL_GRAVITY, 0.0);
+        move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0.0, v.y, 0.0));
+        setDeltaMovement(onGround() ? Vec3.ZERO : new Vec3(0.0, v.y * 0.98, 0.0));
       }
       return; // caido: parado, sem dono seguindo
     }
@@ -200,13 +227,39 @@ public class GrimoireEntity extends Entity {
     discard();
   }
 
-  /** Clique do dono: o grimorio caido volta para ele (conteudo intacto). Os outros nao podem pegar. */
+  /**
+   * Clique no grimorio caido. O dono o recupera (conteudo intacto). Outro jogador o recolhe como portador: leva o livro
+   * no inventario (conjura com 60%, estuda na bancada), mas o dono continua o mesmo (o item guarda o dono, e so ele o
+   * recupera de volta). Teste em jogo de 30 nov.
+   */
   @Override
   public InteractionResult interact(Player player, InteractionHand hand) {
     if (!isFallen() || level().isClientSide || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
-    if (ownerId == null || !ownerId.equals(player.getUUID())) return InteractionResult.PASS;
+    if (ownerId == null) return InteractionResult.PASS;
+    if (!ownerId.equals(player.getUUID())) return pickUpAsBearer(sp);
     if (!com.arcane.item.GrimoireItem.isOwnedBy(fallenStack, player.getUUID())) return InteractionResult.PASS;
     com.arcane.grimoire.GrimoireLifecycleHandler.recover(sp, fallenStack);
+    discard();
+    return InteractionResult.SUCCESS;
+  }
+
+  private InteractionResult pickUpAsBearer(ServerPlayer bearer) {
+    if (fallenStack.isEmpty()) return InteractionResult.PASS;
+    ItemStack book = fallenStack.copy();
+    if (!bearer.getInventory().add(book)) {
+      bearer.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.arcane.grimoire.bearer_full")
+          .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+      return InteractionResult.FAIL;
+    }
+    bearer.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.arcane.grimoire.picked_foreign")
+        .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), false);
+    ServerPlayer owner = bearer.server.getPlayerList().getPlayer(ownerId);
+    if (owner != null) {
+      owner.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.arcane.grimoire.stolen_by",
+          bearer.getGameProfile().getName()).withStyle(net.minecraft.ChatFormatting.RED), false);
+    }
+    level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 0.8f);
+    fallenStack = ItemStack.EMPTY;
     discard();
     return InteractionResult.SUCCESS;
   }
@@ -252,6 +305,7 @@ public class GrimoireEntity extends Entity {
     this.entityData.set(STAGE, Math.max(1, tag.getInt("stage")));
     boolean fallenFlag = tag.getBoolean("fallen");
     this.entityData.set(FALLEN, fallenFlag);
+    if (fallenFlag) this.noPhysics = false;
     if (tag.contains("item")) fallenStack = ItemStack.of(tag.getCompound("item"));
     voidDeadline = tag.getLong("vdead");
     if (tag.contains("vpx")) voidPoint = new Vec3(tag.getDouble("vpx"), tag.getDouble("vpy"), tag.getDouble("vpz"));

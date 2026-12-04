@@ -205,6 +205,7 @@ public class InscribingHandler {
     if (anchor.isEmpty()) return;
 
     Inscription inscription = anchor.get().inscription();
+    if (index.isDormant(anchor.get(), event.getLevel().getGameTime())) return; // desarmado pelo Dissipar
     if (InscribingService.TRIGGER_ON_OPEN.equals(anchor.get().triggerType())
         && event.getLevel().getBlockEntity(pos) instanceof ChestBlockEntity
         && player instanceof ServerPlayer serverPlayer) {

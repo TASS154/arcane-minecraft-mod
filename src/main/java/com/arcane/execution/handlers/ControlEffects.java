@@ -286,8 +286,9 @@ public final class ControlEffects {
   /**
    * Dissipar: em outros, tira efeitos benéficos e estados magicos; em voce, tira os nocivos (maldicao, silencio, medo...).
    * Tambem tira o Condutor do alvo e desarma os desenhos das criaturas e dos objetos que ela carrega: os com Persistencia
-   * ficam inativos por um tempo (config {@code dispelDisarmSeconds}) e depois voltam; os sem ela somem. Escrituras no
-   * mundo (inscricoes em blocos) nao sao tocadas: so o po solvente as apaga.
+   * ficam inativos por um tempo (config {@code dispelDisarmSeconds}) e depois voltam; os sem ela somem. O mesmo vale
+   * para os desenhos da Pena no mundo (blocos alvo e pontos no ar, teste de 30 nov): so o po solvente apaga de vez um
+   * desenho com Persistencia.
    */
   public static class Dispel implements EffectHandler {
     @Override
@@ -310,6 +311,10 @@ public final class ControlEffects {
       }
       // Trancas e selos de bancada: o dono tira de graca; os outros precisam de uma magia forte (30+ de mana).
       double power = com.arcane.execution.CreatureLevels.spellMana(context);
+      java.util.Set<net.minecraft.core.BlockPos> touched = new java.util.HashSet<>();
+      for (var b : targets.blocks()) touched.add(b.pos());
+      for (var pt : targets.points()) touched.add(net.minecraft.core.BlockPos.containing(pt));
+      for (net.minecraft.core.BlockPos pos : touched) com.arcane.inscribing.InscribingService.dispel(context.level(), pos, now, disarmTicks);
       for (var b : targets.blocks()) {
         Phase4Service.dispelConductor(context.level(), b.pos());
         if (com.arcane.execution.WorldMarks.unseal(context.level(), b.pos(), context.caster().getUUID(), power)) {

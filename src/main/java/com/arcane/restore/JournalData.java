@@ -20,6 +20,12 @@ public final class JournalData extends SavedData {
   /** Terreno natural destruido por magia (so posicoes; o original vem da seed). Sem teto de quantidade. */
   final NaturalLog natural = new NaturalLog();
 
+  /**
+   * Destruicoes feitas antes de o terreno original do chunk ficar pronto, com o estado de antes. Classificadas a cada
+   * tick ({@link BlockJournal#classify}); ate la contam e sao salvas como entradas do diario.
+   */
+  final it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<BlockJournal.Raw> raw = new it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<>();
+
   /** Quantas posicoes de terreno natural estao guardadas (testes e depuracao). */
   public int naturalCount() { return natural.size(); }
 
@@ -52,6 +58,19 @@ public final class JournalData extends SavedData {
       e.put("a", NbtUtils.writeBlockState(s.value().after()));
       e.putLong("t", s.tick());
       if (s.value().author() != null) e.putUUID("w", s.value().author());
+      list.add(e);
+    }
+    // sem classificar: salvas como entradas do diario (ao carregar, entram no diario como estao)
+    int room = com.arcane.config.ArcaneConfig.RESTORE_JOURNAL_CAP.get() - list.size();
+    for (var en : raw.long2ObjectEntrySet()) {
+      if (room-- <= 0) break; // o teto do diario vale tambem para o que e salvo
+      BlockJournal.Raw r = en.getValue();
+      CompoundTag e = new CompoundTag();
+      e.putLong("p", en.getLongKey());
+      e.put("b", NbtUtils.writeBlockState(r.before()));
+      e.put("a", NbtUtils.writeBlockState(r.after()));
+      e.putLong("t", r.tick());
+      if (r.author() != null) e.putUUID("w", r.author());
       list.add(e);
     }
     tag.put("entries", list);

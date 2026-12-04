@@ -22,7 +22,7 @@ import java.util.WeakHashMap;
 
 /**
  * Inscricoes escritas no mundo com a Pena Arcana.
- * Gatilhos do MVP (docs/arquivo/DOCUMENTACAO_COMPLETA, "Aplicacao em Objetos"):
+ * Gatilhos do MVP:
  *   on_open  - bau: dispara quando alguem abre (InscribingHandler);
  *   on_touch - qualquer outro bloco: dispara quando uma criatura pisa nele.
  */
@@ -85,7 +85,7 @@ public final class InscribingService {
             if (InkRegistry.isInvisible(a.ink()) || list.size() >= 400) return;
             List<ResourceLocation> glyphs = new ArrayList<>();
             for (GlyphInstance g : a.inscription().glyphs()) glyphs.add(g.glyphId());
-            int color = switch (InkRegistry.base(a.ink())) {
+            int color = index.dormantUntil(a.pos(), a.face()) != null ? 0x505860 : switch (InkRegistry.base(a.ink())) {
               case "permanent" -> 0xE8C060;
               case "blood" -> 0xC02020;
               case "prismatic" -> 0xE080FF;
@@ -157,6 +157,7 @@ public final class InscribingService {
         index.remove(pos, anchor.face());
         continue;
       }
+      if (index.isDormant(anchor, now)) continue; // desarmado pelo Dissipar
 
       if (TRIGGER_ON_SIGNAL.equals(anchor.triggerType())) {
         java.util.Set<BlockPos> powered = POWERED.computeIfAbsent(level, l -> new java.util.HashSet<>());
@@ -198,6 +199,32 @@ public final class InscribingService {
       com.arcane.discovery.DiscoveryHooks.trapTriggered(touching.get(0), anchor.inscription(), anchor.ink());
       consumeUnlessPersistent(index, anchor);
     }
+  }
+
+  /**
+   * Dissipar sobre o bloco (ou o ponto no ar, para desenhos da Caneta de Fenix): desenhos com Persistencia ficam
+   * desarmados por {@code ticks} e depois voltam; os sem Persistencia somem. Qualquer tinta (o desenho sem Persistencia
+   * e de uso unico, entao nao concorre com o po solvente, que continua sendo o unico jeito de apagar de vez um desenho
+   * com Persistencia). Devolve quantos desenhos foram afetados.
+   */
+  public static int dispel(ServerLevel level, BlockPos pos, long now, int ticks) {
+    WorldInscriptionIndex index = WorldInscriptionIndex.get(level);
+    int n = 0;
+    for (InscriptionAnchor a : index.at(pos)) {
+      if (com.arcane.execution.Traces.has(a.inscription(), "persistence")) {
+        index.disarm(pos, a.face(), now + ticks);
+      } else {
+        index.remove(pos, a.face());
+      }
+      n++;
+    }
+    if (n > 0) {
+      Map<BlockPos, Long> cooldowns = LAST_TRIGGER.get(level);
+      if (cooldowns != null) cooldowns.remove(pos);
+      level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF,
+          pos.getX() + 0.5, pos.getY() + 1.02, pos.getZ() + 0.5, 12, 0.3, 0.1, 0.3, 0.02);
+    }
+    return n;
   }
 
   /** O desenho se desfaz ao disparar, a menos que leve o glifo Persistencia. */

@@ -30,7 +30,7 @@ public class HybridRestoreGameTests {
   /** Ponto longe das arenas dos outros testes (coordenadas absolutas). */
   private static final int X = 3000, Z = 3000;
   /** Quantos ticks esperar, no maximo, pelos chunks do terreno original. */
-  private static final int TRIES = 200;
+  private static final int TRIES = 1200; // o nivel reserva chegou a levar 26 s num chunk com a suite rodando (medido em 3 dez)
 
   private static ServerLevel lvl(GameTestHelper h) { return h.getLevel(); }
 
@@ -53,7 +53,7 @@ public class HybridRestoreGameTests {
     return null;
   }
 
-  @GameTest(template = "empty", timeoutTicks = 600, batch = "hybrid_restore_1")
+  @GameTest(template = "empty", timeoutTicks = 1500, batch = "hybrid_restore_1")
   public static void regeneratedTerrainMatchesTheWorldWhereUntouched(GameTestHelper h) {
     ServerLevel level = lvl(h);
     // um chunk que nenhum teste mexe: o que a seed cria aqui tem que ser igual ao que o mundo tem
@@ -78,7 +78,7 @@ public class HybridRestoreGameTests {
     }, TRIES);
   }
 
-  @GameTest(template = "empty", timeoutTicks = 600, batch = "hybrid_restore_2")
+  @GameTest(template = "empty", timeoutTicks = 1500, batch = "hybrid_restore_2")
   public static void destroyedNaturalTerrainGoesToTheLogNotTheDiary(GameTestHelper h) {
     ServerLevel level = lvl(h);
     BlockJournal.clear(level);
@@ -100,7 +100,7 @@ public class HybridRestoreGameTests {
     }, TRIES);
   }
 
-  @GameTest(template = "empty", timeoutTicks = 600, batch = "hybrid_restore_3")
+  @GameTest(template = "empty", timeoutTicks = 1500, batch = "hybrid_restore_3")
   public static void playerBuiltBlocksStillGoToTheCappedDiary(GameTestHelper h) {
     ServerLevel level = lvl(h);
     BlockJournal.clear(level);
@@ -119,7 +119,7 @@ public class HybridRestoreGameTests {
     }, TRIES);
   }
 
-  @GameTest(template = "empty", timeoutTicks = 900, batch = "hybrid_restore_4")
+  @GameTest(template = "empty", timeoutTicks = 1500, batch = "hybrid_restore_4")
   public static void bigCraterOfNaturalBlocksComesBackWholeAndSkipsTheCap(GameTestHelper h) {
     ServerLevel level = lvl(h);
     BlockJournal.clear(level);
@@ -152,7 +152,7 @@ public class HybridRestoreGameTests {
     }, TRIES);
   }
 
-  @GameTest(template = "empty", timeoutTicks = 600, batch = "hybrid_restore_5")
+  @GameTest(template = "empty", timeoutTicks = 1500, batch = "hybrid_restore_5")
   public static void restoreNeverOverwritesABuildOnANaturalSpot(GameTestHelper h) {
     ServerLevel level = lvl(h);
     BlockJournal.clear(level);
@@ -170,7 +170,7 @@ public class HybridRestoreGameTests {
     }, TRIES);
   }
 
-  @GameTest(template = "empty", timeoutTicks = 600, batch = "hybrid_restore_6")
+  @GameTest(template = "empty", timeoutTicks = 1500, batch = "hybrid_restore_6")
   public static void naturalLogSurvivesASaveAndLoad(GameTestHelper h) {
     ServerLevel level = lvl(h);
     BlockJournal.clear(level);
@@ -184,5 +184,114 @@ public class HybridRestoreGameTests {
       BlockJournal.clear(level);
       h.succeed();
     }, TRIES);
+  }
+
+  // ------------------------------------------------------------------ teste em jogo de 30 nov: cratera grande
+
+  /** Esfera de raio {@code r} (blocos solidos, sem liquido) em volta de {@code c}, com o estado de agora. */
+  private static java.util.Map<BlockPos, BlockState> sphere(ServerLevel level, BlockPos c, int r) {
+    java.util.Map<BlockPos, BlockState> out = new java.util.LinkedHashMap<>();
+    for (int dx = -r; dx <= r; dx++) for (int dy = -r; dy <= r; dy++) for (int dz = -r; dz <= r; dz++) {
+      if (dx * dx + dy * dy + dz * dz > r * r) continue;
+      BlockPos p = c.offset(dx, dy, dz);
+      BlockState st = level.getBlockState(p);
+      if (st.isAir() || !st.getFluidState().isEmpty()) continue;
+      out.put(p, st);
+    }
+    return out;
+  }
+
+  /** Carrega e prende os chunks (sem jogador perto, eles descarregariam durante a espera; em jogo o jogador os prende). */
+  private static void loadChunks(ServerLevel level, BlockPos c, int r, boolean forced) {
+    for (int cx = (c.getX() - r) >> 4; cx <= (c.getX() + r) >> 4; cx++)
+      for (int cz = (c.getZ() - r) >> 4; cz <= (c.getZ() + r) >> 4; cz++) {
+        level.getChunk(cx, cz);
+        level.setChunkForced(cx, cz, forced);
+      }
+  }
+
+  /** Espera {@code done} ficar verdadeiro (um tick por vez); roda {@code body} com quantos ticks levou. */
+  private static void waitFor(GameTestHelper h, java.util.function.BooleanSupplier done, java.util.function.IntConsumer body, int waited, int left, String what) {
+    if (done.getAsBoolean()) { body.accept(waited); return; }
+    if (left <= 0) { h.fail("esperei demais: " + what); return; }
+    h.runAfterDelay(1, () -> waitFor(h, done, body, waited + 1, left - 1, what));
+  }
+
+  /**
+   * O caso do teste em jogo: cratera de raio 16 em terreno que o Restaurar nunca consultou. Antes, o terreno original
+   * ainda nao estava pronto no momento da explosao, a cratera inteira ia para o diario e so os 4.096 mais novos
+   * voltavam; o Restaurar tambem tinha teto de 1.024 blocos por conjuracao e devolvia 6 blocos por tick. Agora nada vai
+   * para o diario, a cratera volta inteira numa conjuracao, e em poucos segundos.
+   */
+  @GameTest(template = "empty", timeoutTicks = 3000, batch = "hybrid_restore_crater16")
+  public static void radius16CraterInFreshTerrainComesBackWhole(GameTestHelper h) {
+    ServerLevel level = lvl(h);
+    BlockJournal.clear(level);
+    BlockPos c = new BlockPos(X + 500, -30, Z + 500); // chunks que nenhum outro teste usa: terreno original ainda frio
+    loadChunks(level, c, 17, true);
+    var before = sphere(level, c, 16);
+    int count = before.size();
+    h.assertTrue(count > 10_000, "a esfera tem blocos suficientes (" + count + ")");
+    long t0 = System.nanoTime();
+    for (BlockPos p : before.keySet()) BlockJournal.destroy(level, p, null);
+    long destroyMs = (System.nanoTime() - t0) / 1_000_000;
+    int diary = BlockJournal.diarySize(level);
+    h.assertTrue(diary * 100 <= count, "o terreno natural nao vai para o diario com teto (" + diary + " de " + count + ")");
+    h.assertTrue(BlockJournal.unclassified(level) + BlockJournal.naturalSize(level) + diary >= count * 99 / 100,
+        "nenhuma destruicao se perde enquanto o terreno original carrega");
+    waitFor(h, () -> BlockJournal.unclassified(level) == 0, classifyTicks -> {
+      int nat = BlockJournal.naturalSize(level);
+      // diagnostico: onde o terreno original difere do que havia no mundo
+      int unknown = 0, differ = 0;
+      StringBuilder samples = new StringBuilder();
+      for (var e : before.entrySet()) {
+        BlockState orig = NaturalTerrain.original(level, e.getKey());
+        if (orig == null) { unknown++; continue; }
+        if (orig != e.getValue()) {
+          if (differ++ < 6) samples.append(" ").append(e.getKey().toShortString()).append(" mundo=").append(e.getValue()).append(" seed=").append(orig);
+        }
+      }
+      System.out.println("[arcane-medida] cratera raio 16: classificar " + classifyTicks + " ticks; reserva: " + NaturalTerrain.stats(level)
+          + "; desconhecidos " + unknown + ", diferentes " + differ + samples);
+      h.assertTrue(nat * 100 >= count * 98, "quase tudo classificado como natural (" + nat + " de " + count + ")");
+      int[] got = BlockJournal.restoreSplit(level, Vec3.atCenterOf(c), 16.5,
+          com.arcane.config.ArcaneConfig.RESTORE_MAX_BLOCKS.get(), com.arcane.config.ArcaneConfig.RESTORE_NATURAL_MAX_BLOCKS.get());
+      int picked = got[0] + got[1];
+      h.assertTrue(picked * 100 >= count * 99, "uma conjuracao pega a cratera inteira (" + picked + " de " + count + ")");
+      waitFor(h, () -> BlockJournal.pending(level) == 0 && BlockJournal.deferred(level) == 0, placeTicks -> {
+        long back = before.entrySet().stream().filter(e -> level.getBlockState(e.getKey()) == e.getValue()).count();
+        StringBuilder miss = new StringBuilder();
+        before.entrySet().stream().filter(e -> level.getBlockState(e.getKey()) != e.getValue()).limit(8)
+            .forEach(e -> miss.append(" ").append(e.getValue().getBlock()).append("->").append(level.getBlockState(e.getKey()).getBlock()));
+        System.out.println("[arcane-medida] faltaram:" + miss);
+        System.out.println("[arcane-medida] cratera raio 16: " + count + " blocos, destruir " + destroyMs + " ms, classificar "
+            + classifyTicks + " ticks, natural " + nat + ", diario " + BlockJournal.size(level) + ", pegos " + picked
+            + ", recolocar " + placeTicks + " ticks, voltaram " + back);
+        h.assertTrue(back * 100 >= count * 99L, "a cratera voltou inteira (" + back + " de " + count + ")");
+        h.assertTrue(placeTicks <= 400, "voltou em ate 20 s (" + placeTicks + " ticks)");
+        BlockJournal.clear(level);
+        loadChunks(level, c, 17, false);
+        h.succeed();
+      }, 0, 1200, "a fila do Restaurar esvaziar");
+    }, 0, 1500, "o terreno original da cratera ficar pronto");
+  }
+
+  /** Restaurar logo depois da explosao, antes de o terreno original carregar: volta pelo estado de antes. */
+  @GameTest(template = "empty", timeoutTicks = 1500, batch = "hybrid_restore_instant")
+  public static void restoreRightAfterTheBlastBringsBackUnclassifiedBlocks(GameTestHelper h) {
+    ServerLevel level = lvl(h);
+    BlockJournal.clear(level);
+    BlockPos c = new BlockPos(X + 800, -30, Z + 800);
+    loadChunks(level, c, 7, true);
+    var before = sphere(level, c, 6);
+    for (BlockPos p : before.keySet()) BlockJournal.destroy(level, p, null);
+    h.assertTrue(BlockJournal.unclassified(level) > 0, "o terreno original ainda nao estava pronto (" + BlockJournal.unclassified(level) + ")");
+    int n = BlockJournal.restore(level, Vec3.atCenterOf(c), 7, 100_000);
+    BlockJournal.flush(level);
+    long back = before.entrySet().stream().filter(e -> level.getBlockState(e.getKey()) == e.getValue()).count();
+    h.assertTrue(n >= before.size() * 99 / 100 && back * 100 >= before.size() * 99L, "voltou tudo na hora (" + back + " de " + before.size() + ", pegos " + n + ")");
+    BlockJournal.clear(level);
+    loadChunks(level, c, 7, false);
+    h.succeed();
   }
 }

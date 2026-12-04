@@ -9,17 +9,18 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 
 /**
- * Carinho (rodada 5 de QA): cura de corações só em animais. Jogadores e criaturas hostis não são afetados.
- * A quantidade ({@code amount}, em HP; 4 = 2 corações) é provisória e vem do glifo.
+ * Carinho: so mostra coracoes sobre os animais, sem curar (teste em jogo de 30 nov; antes curava 4 HP). Jogadores e
+ * criaturas hostis nao sao afetados.
  */
 public class PetEffectHandler implements EffectHandler {
+    /** Coracoes por animal (visual). */
+    private static final int HEARTS = 5;
+
     @Override
     public void apply(ExecutionContext context, EffectCall call, TargetList targets) {
-        float amount = (float) context.amplify(call.parameters().getOrDefault("amount", 4.0), call.magnitudeKeys(), "amount");
         for (Entity entity : targets.entities()) {
             if (entity instanceof Animal animal && animal.isAlive()) {
-                animal.heal(amount);
-                context.level().sendParticles(ParticleTypes.HEART, animal.getX(), animal.getY() + animal.getBbHeight() + 0.2, animal.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
+                context.level().sendParticles(ParticleTypes.HEART, animal.getX(), animal.getY() + animal.getBbHeight() + 0.2, animal.getZ(), HEARTS, 0.3, 0.2, 0.3, 0.0);
             }
         }
     }

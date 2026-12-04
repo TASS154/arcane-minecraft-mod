@@ -23,6 +23,8 @@ public class WorldInscriptionIndex extends SavedData {
   /** Um desenho por face do bloco. */
   private final Map<BlockPos, java.util.EnumMap<net.minecraft.core.Direction, InscriptionAnchor>> anchors = new HashMap<>();
   private final Map<Long, Set<BlockPos>> byChunk = new HashMap<>();
+  /** Desenhos desarmados pelo Dissipar (com Persistencia): tick de jogo em que voltam a funcionar. */
+  private final Map<BlockPos, java.util.EnumMap<net.minecraft.core.Direction, Long>> dormant = new HashMap<>();
 
   public static WorldInscriptionIndex get(ServerLevel level) {
     return level.getDataStorage().computeIfAbsent(WorldInscriptionIndex::load, WorldInscriptionIndex::new, DATA_NAME);
@@ -44,6 +46,9 @@ public class WorldInscriptionIndex extends SavedData {
               index.anchors.computeIfAbsent(pos, k -> new java.util.EnumMap<>(net.minecraft.core.Direction.class)).put(face,
                   new InscriptionAnchor(pos, inscription, anchorTag.getString("trigger"), new ResourceLocation(anchorTag.getString("ink")), face));
               index.indexChunk(pos);
+              if (anchorTag.contains("dormantUntil")) {
+                index.dormant.computeIfAbsent(pos, k -> new java.util.EnumMap<>(net.minecraft.core.Direction.class)).put(face, anchorTag.getLong("dormantUntil"));
+              }
             });
       }
     }
@@ -59,6 +64,8 @@ public class WorldInscriptionIndex extends SavedData {
       anchorTag.putString("trigger", anchor.triggerType());
       anchorTag.putString("ink", anchor.ink().toString());
       anchorTag.putInt("face", face.get3DDataValue());
+      Long until = dormantUntil(pos, face);
+      if (until != null) anchorTag.putLong("dormantUntil", until);
       Inscription.CODEC.encodeStart(NbtOps.INSTANCE, anchor.inscription())
           .result().ifPresent(encoded -> anchorTag.put("inscription", encoded));
       list.add(anchorTag);
@@ -94,6 +101,8 @@ public class WorldInscriptionIndex extends SavedData {
   public Optional<InscriptionAnchor> remove(BlockPos pos, net.minecraft.core.Direction face) {
     var faces = anchors.get(pos);
     InscriptionAnchor removed = faces == null ? null : faces.remove(face);
+    var sleeping = dormant.get(pos);
+    if (sleeping != null) { sleeping.remove(face); if (sleeping.isEmpty()) dormant.remove(pos); }
     if (removed != null) {
       if (faces.isEmpty()) forget(pos);
       setDirty();
@@ -112,6 +121,7 @@ public class WorldInscriptionIndex extends SavedData {
 
   private void forget(BlockPos pos) {
     anchors.remove(pos);
+    dormant.remove(pos);
     Set<BlockPos> chunk = byChunk.get(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
     if (chunk != null) chunk.remove(pos);
   }
@@ -125,8 +135,40 @@ public class WorldInscriptionIndex extends SavedData {
   /** Apaga todos os desenhos deste mundo (so para os testes automaticos). */
   public void clearAll() {
     anchors.clear();
+    dormant.clear();
     byChunk.clear();
     setDirty();
+  }
+
+  /** Desarma o desenho ate o tick {@code until} (Dissipar sobre desenho com Persistencia). */
+  public void disarm(BlockPos pos, net.minecraft.core.Direction face, long until) {
+    if (get(pos, face).isEmpty()) return;
+    dormant.computeIfAbsent(pos, k -> new java.util.EnumMap<>(net.minecraft.core.Direction.class)).put(face, until);
+    setDirty();
+  }
+
+  /** Tick em que o desenho volta, ou null se ele nao esta desarmado. */
+  public Long dormantUntil(BlockPos pos, net.minecraft.core.Direction face) {
+    var faces = dormant.get(pos);
+    return faces == null ? null : faces.get(face);
+  }
+
+  /** Desarmado agora? Se o tempo ja passou, o desenho volta (e deixa de constar como desarmado). */
+  public boolean isDormant(InscriptionAnchor anchor, long now) {
+    Long until = dormantUntil(anchor.pos(), anchor.face());
+    if (until == null) return false;
+    if (now < until) return true;
+    var faces = dormant.get(anchor.pos());
+    faces.remove(anchor.face());
+    if (faces.isEmpty()) dormant.remove(anchor.pos());
+    setDirty();
+    return false;
+  }
+
+  public int dormantCount() {
+    int n = 0;
+    for (var faces : dormant.values()) n += faces.size();
+    return n;
   }
 
   public boolean isEmpty() {

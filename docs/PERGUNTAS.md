@@ -229,11 +229,11 @@ Números novos (todos em `ArcaneConfig` ou `SpellLimits`, nunca no código):
 - `dispelDisarmSeconds` = 60 s: tempo que um desenho **com Persistência** fica desarmado pelo Dissipar (provisório, QA rodada 5).
 - `powerCostPerAffected` = 1,5: custo da Potência por glifo afetado (aprovado, QA rodada 3, item 6).
 - Condutor: alcance de 24 blocos (já existia) e duração padrão de 200 ticks (10 s), entre 40 e 600 (provisório).
-- Carinho: 4 HP (2 corações) em animais, entre 1 e 12 HP (provisório; o valor vem do glifo).
+- Carinho: ~~4 HP~~ sem cura desde 3 dez (só corações; ver o fim deste arquivo).
 
 Decisões pequenas tomadas nesta etapa (Everton estava fora):
-- **Dissipar e desenhos:** atinge desenhos de criaturas (nbt) e dos objetos que a criatura segura ou veste. Blocos só
-  perdem Condutor e selos de bancada; escrituras no mundo não são tocadas (QA rodada 4, item 7). Vale também em si mesmo.
+- **Dissipar e desenhos:** atinge desenhos de criaturas (nbt), dos objetos que a criatura segura ou veste e, desde 3 dez,
+  os desenhos da Pena nos blocos e pontos alvo (`DECISIONS.md` item 23). Vale também em si mesmo.
 - **Dissipar e o pó solvente:** o solvente apaga também os desenhos desarmados que são de tinta apagável.
 - **Toque sem alvo:** falha antes da mana, sem a exceção de "efeitos independentes" que o Raio tem. Vale mesmo com
   Salto/Bolso etc. na magia (leitura literal de "Toque sem alvo não dispara").
@@ -389,3 +389,17 @@ Decisão grande (regeneração pela seed, nível reserva) em `docs/DECISIONS.md`
 ### Lacunas que não foram verificadas
 - O custo real da primeira geração de um chunk num servidor com jogadores (não medido em carga; só nos GameTests).
 - Se as ruínas e covis que o mod põe por código voltariam iguais: não voltam como natural (ver acima).
+
+## Correções do teste em jogo de 30 nov (sessão 1, 3 dez)
+
+### Números provisórios (em `ArcaneConfig`)
+- `restoreNaturalMaxBlocksPerCast` = 32.768: teto de blocos de terreno natural por conjuração do Restaurar (o de construções continua 1.024).
+- `restoreManaPerNaturalBlock` = 0,01: mana por bloco natural recolocado (construções continuam 0,3). Esfera de raio 16 ≈ 170 de mana.
+- `restoreNaturalBlocksPerTick` = 128: blocos naturais recolocados por tick (construções continuam 6).
+- `restoreUnclassifiedCap` = 262.144: destruições guardadas enquanto o terreno original do chunk carrega.
+
+### Decisões pequenas
+- Carinho: só corações (5 partículas), sem cura; custo 2 mantido. Pergunta: baixar para 1, já que é só visual?
+- Dispel no mundo: pega os blocos e pontos alvo da forma (Toque, Raio, Projétil, Aura, Pilar...). Não pega o bloco sob os pés de uma criatura alvo.
+- Desenho desarmado aparece em cinza (cor do decalque) até voltar.
+- Grimório caído recolhido por outro jogador: inventário cheio recusa (o livro fica no chão). O dono online recebe o aviso "roubado por".

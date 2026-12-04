@@ -734,11 +734,11 @@ _g("conduct", "effect", 3,
    ["....#...", "...##...", "..##....", ".#######", "....##..", "...##...", "..#.....", "..#....."],
    params={"duration": (200.0, 40.0, 600.0, "int")}, magnitude=["duration"])
 # Carinho volta (QA rodada 2, item 24): so o efeito de coracoes, em animais. Nao e mais alias de Cura.
+# Teste em jogo de 30 nov: Carinho so mostra os coracoes, sem curar (Everton).
 _g("pet", "effect", 2,
-   ("Carinho", "Efeito: cura 2 corações (4 HP) em animais. Não afeta jogadores nem criaturas hostis."),
-   ("Pet", "Effect: heals 2 hearts (4 HP) in animals. Does not affect players or hostile creatures."),
-   [".##..##.", "########", "########", "########", ".######.", "..####..", "...##...", "........"],
-   params={"amount": (4.0, 1.0, 12.0, "float")}, magnitude=["amount"])
+   ("Carinho", "Efeito: faz aparecer corações sobre os animais. Só visual: não cura. Não afeta jogadores nem criaturas hostis."),
+   ("Pet", "Effect: makes hearts appear over animals. Visual only: it does not heal. Does not affect players or hostile creatures."),
+   [".##..##.", "########", "########", "########", ".######.", "..####..", "...##...", "........"])
 _g("contagion", "effect", 3,
    ("Contágio", "Efeito: os efeitos nocivos do alvo (e o fogo) passam para as criaturas num raio de 1,5–8, com 60% da duração. Sem efeito nocivo no alvo, nada acontece."),
    ("Contagion", "Effect: the target's harmful effects (and fire) spread to creatures within 1.5-8 blocks, at 60% duration. With no harmful effect on the target, nothing happens."),

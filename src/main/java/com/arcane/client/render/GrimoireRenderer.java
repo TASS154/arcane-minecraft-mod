@@ -42,13 +42,20 @@ public class GrimoireRenderer extends EntityRenderer<GrimoireEntity> {
   public GrimoireRenderer(EntityRendererProvider.Context context) {
     super(context);
     this.book = new BookModel(context.bakeLayer(ModelLayers.BOOK));
-    this.shadowRadius = 0.15f;
+    // Sem sombra: a sombra sai na posicao real da entidade, que em uso fica ao lado do dono e longe do livro desenhado
+    // (era a "sombra estranha acima da bancada" do teste de 30 nov, quando o dono estava junto da bancada).
+    this.shadowRadius = 0.0f;
   }
 
   @Override
   public void render(GrimoireEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
     float time = entity.tickCount + partialTick;
-    if (entity.anchor().isPresent()) {
+    if (entity.renderMode() == GrimoireEntity.RenderMode.FALLEN) {
+      renderFallen(entity, time, pose, buffers, light);
+      super.render(entity, yaw, partialTick, pose, buffers, light);
+      return;
+    }
+    if (entity.renderMode() == GrimoireEntity.RenderMode.DESK) {
       renderOnDesk(entity, time, partialTick, pose, buffers, light);
       super.render(entity, yaw, partialTick, pose, buffers, light);
       return;
@@ -82,6 +89,21 @@ public class GrimoireRenderer extends EntityRenderer<GrimoireEntity> {
     renderOrbit(entity, time, pose, buffers, stage);
     pose.popPose();
     super.render(entity, yaw, partialTick, pose, buffers, light);
+  }
+
+  /** Grimorio caido: livro fechado deitado no chao, parado onde a entidade esta (nunca segue o dono). */
+  private void renderFallen(GrimoireEntity entity, float time, PoseStack pose, MultiBufferSource buffers, int light) {
+    int stage = entity.visualStage();
+    pose.pushPose();
+    pose.mulPose(Axis.YP.rotationDegrees(-entity.getYRot()));
+    pose.translate(0.0, 0.05, 0.0);
+    pose.mulPose(Axis.ZP.rotationDegrees(90.0f));
+    float size = stage <= 1 ? 0.6f : 0.85f;
+    pose.scale(size, size, size);
+    book.setupAnim(time, 0f, 0f, 0f); // fechado
+    VertexConsumer consumer = buffers.getBuffer(book.renderType(cover(Math.min(stage, 4), time)));
+    book.renderToBuffer(pose, consumer, light, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
+    pose.popPose();
   }
 
   /**

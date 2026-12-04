@@ -1,14 +1,15 @@
 # Arcane: status atual
 
-Atualizado em 30 nov 2026. Fonte curta do estado do mod. O histórico de cada rodada está em `docs/CHANGELOG_DEV.md`; a
+Atualizado em 4 dez 2026. Fonte curta do estado do mod. O histórico de cada rodada está em `docs/CHANGELOG_DEV.md`; a
 lista de glifos, em `docs/GLIFOS.md` (gerada). O que precisa de olho, ouvido ou mão humana está em
 `docs/PENDENTE_HUMANO.md`.
+
 
 ## Números
 
 - **209 glifos** (fonte: `tools/glyph_table.py`; 30 nov: +Chuva (forma), +Reanimar Jogador; 29 nov: +Condutor e +Carinho de volta): 12 formas, 15 filtros, 30 condições, 111 efeitos, 37 modificadores e
   1 ativador (26 nov: saíram Planar, Atraso, Ferido, Inverter, o efeito Chuva e Carinho, com aliases). Tiers 1 a 4, mais 7 glifos originais de tier 5 (só ao derrotar uma Hidra).
-- Testes: JUnit (`src/test/java`) e 360 GameTests obrigatórios (`src/main/java/com/arcane/gametest`); 30 nov: 360 verdes (JUnit verde).
+- Testes: JUnit (`src/test/java`) e 381 GameTests obrigatórios (`src/main/java/com/arcane/gametest`); 4 dez: 381 verdes (JUnit verde).
   Comando: `.\gradlew.bat test runGameTestServer --offline` com JDK 17.
 - Até 10 glifos por magia; custo cresce com fator 1,3 a partir do 4º glifo.
 
@@ -33,7 +34,7 @@ lista de glifos, em `docs/GLIFOS.md` (gerada). O que precisa de olho, ouvido ou 
 - **Mundo:** magos NPC (18 variantes, personalidades), cristais de mana, Ruínas Arcanas, covis de Hidra com masmorra
   procedural, Hidras de 14 estágios (seladas, fases por cabeça, fúria, morte por glifo), Golem Rúnico e Lobo Espectral.
 - **Restaurar híbrido** (etapa 7, 30 nov): terreno natural volta pela seed, sem teto; construções de jogador no diário (4.096). Ver `DECISIONS.md` item 22.
-- **Restaurar** (diário de blocos em memória, com teto), Bolso Arcano, Cetro/cajado (6 magias, 48 aparências).
+- Bolso Arcano, Cetro/cajado (6 magias, 48 aparências).
 - **Regras do mundo:** `/arcane rules` com perfis Seguro, Épico e Sem limites; tetos de área, ritual e cristal em config.
 - **Servidor dedicado:** subiu sem erro de classe do cliente (18 nov).
 
@@ -66,7 +67,7 @@ mas ainda não confirmou cada item.
 
 ## Limitações registradas
 
-- O Restaurar híbrido (30 nov) cobre crateras grandes no terreno natural. Limitações: ruínas e covis que o mod põe por código contam como construção de jogador (diário); o terreno original carrega em outra thread, então a primeira destruição num chunk novo pode cair no diário.
+- O Restaurar híbrido cobre crateras grandes no terreno natural. Limitações: ruínas e covis que o mod põe por código contam como construção de jogador (diário); o terreno de reserva leva de 0,4 a 30 s por chunk (medido na suíte), então logo depois da explosão os blocos voltam pelo estado de antes, no ritmo do diário.
 - Roubar o grimório da bancada só funciona com o dono online.
 - `ArmedSpells` ainda não passa pelo barramento `SpellEvents`.
 - "Propriedades de bloco" das canetas de bloco: design não definido.
@@ -79,12 +80,9 @@ mas ainda não confirmou cada item.
 - Toolchain Java 17 (`build.gradle`). O workflow `.github/workflows/build.yml` instala JDK 21 só para rodar o Gradle;
   o toolchain 17 é baixado pelo Gradle. O CI roda `./gradlew build`, que não executa os GameTests.
 
-## Próximas fases (pedido de 25 nov)
-
-A higiene; B auditoria de glifos e aliases; C visual dos elementos; D robustez de servidor; E dividir arquivos grandes;
-F balanço por simulação; G proposta de tags de estado. Andamento por fase no fim deste arquivo.
-
 ## Andamento das fases
+
+- **Correções do teste em jogo de 30 nov, sessão 1 (4 dez): feita.** Dispel desarma (Persistência, 60 s) ou destrói os desenhos da Pena nos blocos e pontos alvo; o Condutor atrai também o raio do glifo Trovão; Carinho só mostra corações; grimório caído cai até o chão e é desenhado parado ali (não segue mais o dono), sem sombra solta, e outro jogador pode recolhê-lo sem virar dono; Restaurar devolve crateras grandes em terreno novo (raio 16: 16.232 de 16.233 blocos em 6,4 s). Testes novos em `DispelWorldGameTests`, `GrimoireFallGameTests` e `HybridRestoreGameTests`. Suíte: 381 GameTests obrigatórios e JUnit verdes. NÃO visto em jogo. Decisões em `docs/DECISIONS.md` (item 23).
 
 - **Rodada 2 item 12 (Restaurar híbrido), etapa 7 (30 nov): feita.** Terreno natural regenerado pela seed num nível reserva (thread própria, nunca bloqueia o servidor), sem teto; construções de jogador no diário (4.096). Suíte: 366 GameTests obrigatórios verdes, incluindo `HybridRestoreGameTests` (6), e JUnit verde (`NaturalLogTest`). NÃO visto em jogo. Decisões em `docs/DECISIONS.md` (item 22) e `docs/PERGUNTAS.md`.
 
@@ -115,8 +113,6 @@ Prompt 3 de 26 nov (formas, Mais Próximo, poda de glifos, contrato de presença
   fuste e o terreno da coluna. **Toque** +25% (config) e alcança o bloco atrás da criatura. Falhas de forma antes da
   mana num lugar só (`CastingService.formFailure`). Presença: feixe que se apaga no ar e estouro do orbe; NÃO vistos.
   306/306.
-- **Parado esperando Everton:** números do Corte (`docs/DECISIONS.md` item 3) e forma Chuva (item 4,
-  `docs/PROPOSTA_FORMA_CHUVA.md`).
 
 Adendo de 25 nov (prompt 2): fases H a N, nesta ordem. Números novos: `docs/PERGUNTAS.md`, "Números provisórios".
 

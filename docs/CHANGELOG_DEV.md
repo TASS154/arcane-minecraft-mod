@@ -881,3 +881,14 @@ Acabamento:
 - Bug achado e corrigido nesta etapa: a primeira versão chamava o carregamento de chunk na thread do servidor e travava a suíte duas vezes. O nível reserva agora roda numa thread própria; a thread do servidor só pede e lê chunks prontos.
 - Testes: `HybridRestoreGameTests` (6) e `NaturalLogTest` (JUnit). Suíte: 366 GameTests obrigatórios verdes; JUnit verde. NÃO visto em jogo.
 - Decisões em `DECISIONS.md` (item 22); números novos em `PERGUNTAS.md`.
+
+---
+
+## Correções do teste em jogo de 30 nov, sessão 1 (3 e 4 dez)
+
+- **Dispel:** `InscribingService.dispel` e o desarme salvo em `WorldInscriptionIndex` (`dormantUntil`); os gatilhos de toque, perto, sinal e baú ignoram o desenho desarmado; decalque cinza. `EffectReach`: dispel alcança blocos e pontos.
+- **Condutor:** `Phase4Service.onJoin` não ignora mais o raio de magia; `ThunderEffectHandler` aplica o bônus de molhado onde o raio caiu.
+- **Carinho:** `PetEffectHandler` só corações; parâmetro `amount` saiu do glifo.
+- **Grimório:** `GrimoireEntity.renderMode`, gravidade do caído, `pickUpAsBearer`; `GrimoireRenderer` desenha o caído no chão e não tem sombra.
+- **Restaurar:** destruições "sem classificar" no `JournalData` (salvas como diário), `BlockJournal.classify` por tick, adiadas (`DEFERRED`), teto, ritmo e preço próprios do terreno natural, recolocação de baixo para cima, medição em `NaturalTerrain.stats`.
+- Testes: `DispelWorldGameTests` (8), `GrimoireFallGameTests` (5), `HybridRestoreGameTests` (+2), `petShowsHeartsWithoutHealing`. Suíte: 381 obrigatórios verdes.

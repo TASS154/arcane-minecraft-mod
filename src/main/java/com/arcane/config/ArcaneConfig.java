@@ -94,6 +94,10 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.IntValue RESTORE_MAX_BLOCKS;
   public static final ForgeConfigSpec.IntValue RESTORE_JOURNAL_CAP;
   public static final ForgeConfigSpec.IntValue RESTORE_SCRATCH_CHUNKS;
+  public static final ForgeConfigSpec.IntValue RESTORE_NATURAL_MAX_BLOCKS;
+  public static final ForgeConfigSpec.IntValue RESTORE_NATURAL_BLOCKS_PER_TICK;
+  public static final ForgeConfigSpec.DoubleValue RESTORE_MANA_PER_NATURAL_BLOCK;
+  public static final ForgeConfigSpec.IntValue RESTORE_UNCLASSIFIED_CAP;
   public static final ForgeConfigSpec.DoubleValue FX_QUALITY;
   public static final ForgeConfigSpec.IntValue SPELL_MAX_DEPTH;
   public static final ForgeConfigSpec.IntValue SPELL_MAX_EXECUTIONS_PER_TICK;
@@ -225,6 +229,10 @@ public class ArcaneConfig {
     HOLD_DRAIN_PER_SECOND = builder.comment("Hold mode: fraction of the spell mana cost drained per second while the key is held (PROVISIONAL)").defineInRange("holdDrainPerSecond", 0.6, 0.0, 10.0);
     RESTORE_JOURNAL_CAP = builder.comment("Max journal entries per dimension (player-built blocks only); the oldest are dropped first").defineInRange("restoreJournalCap", 4096, 64, 65536);
     RESTORE_SCRATCH_CHUNKS = builder.comment("Natural terrain: chunks kept in the reserve level before it is rebuilt from the seed (PROVISIONAL)").defineInRange("restoreScratchChunks", 256, 16, 4096);
+    RESTORE_NATURAL_MAX_BLOCKS = builder.comment("Natural terrain: max blocks one Restore cast recomposes (separate from the player-built cap) (PROVISIONAL)").defineInRange("restoreNaturalMaxBlocksPerCast", 32768, 1, 262144);
+    RESTORE_NATURAL_BLOCKS_PER_TICK = builder.comment("Natural terrain: blocks Restore puts back per tick (PROVISIONAL)").defineInRange("restoreNaturalBlocksPerTick", 128, 1, 4096);
+    RESTORE_MANA_PER_NATURAL_BLOCK = builder.comment("Extra mana per natural-terrain block recomposed by Restore (PROVISIONAL)").defineInRange("restoreManaPerNaturalBlock", 0.01, 0.0, 20.0);
+    RESTORE_UNCLASSIFIED_CAP = builder.comment("Blocks destroyed before the original terrain of their chunk is known, kept with their old state until classified (PROVISIONAL)").defineInRange("restoreUnclassifiedCap", 262144, 1024, 4194304);
     RESTORE_MANA_PER_BLOCK = builder.comment("Extra mana per block actually recomposed by Restore, on top of the glyph cost (PROVISIONAL)").defineInRange("restoreManaPerBlock", 0.3, 0.0, 20.0);
     BLAST_DROPS_LOOT = builder.comment("If true, blocks destroyed by explosions and other destructive spells drop items (Dig always does). Those blocks are then NOT recorded for Restore, to avoid a loot exploit")
         .define("blastDropsLoot", false);

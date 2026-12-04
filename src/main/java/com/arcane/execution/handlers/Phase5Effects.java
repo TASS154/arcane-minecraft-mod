@@ -31,11 +31,24 @@ public final class Phase5Effects {
       }
       double radius = Math.max(2.0, Math.min(16.0, context.amplify(call.parameters().getOrDefault("radius", 10.0), call.magnitudeKeys(), "radius")));
       int cap = com.arcane.config.ArcaneConfig.RESTORE_MAX_BLOCKS.get();
+      int natCap = com.arcane.config.ArcaneConfig.RESTORE_NATURAL_MAX_BLOCKS.get();
       double perBlock = com.arcane.config.ArcaneConfig.RESTORE_MANA_PER_BLOCK.get();
+      double perNatural = com.arcane.config.ArcaneConfig.RESTORE_MANA_PER_NATURAL_BLOCK.get();
       com.arcane.execution.ManaState mana = caster instanceof net.minecraft.world.entity.player.Player pl ? com.arcane.grimoire.GrimoireAttachments.getManaOrCreate(pl) : null;
       if (mana != null && perBlock > 0) cap = Math.min(cap, (int) Math.floor(mana.current() / perBlock));
-      int done = cap <= 0 ? 0 : com.arcane.restore.BlockJournal.restore(context.level(), center, radius, cap);
-      if (mana != null && done > 0) mana.set((float) Math.max(0.0, mana.current() - done * perBlock));
+      // Terreno natural (teste de 30 nov): teto e preco proprios, para uma cratera grande voltar numa conjuracao.
+      // A mana paga as construcoes primeiro; o que sobra paga o terreno.
+      int[] split = com.arcane.restore.BlockJournal.restoreSplit(context.level(), center, radius, Math.max(0, cap),
+          mana != null && perNatural > 0 ? 0 : natCap);
+      double spent = split[0] * perBlock;
+      if (mana != null && perNatural > 0) {
+        int afford = (int) Math.floor(Math.max(0.0, mana.current() - spent) / perNatural);
+        int more = Math.min(natCap, afford);
+        if (more > 0) split[1] += com.arcane.restore.BlockJournal.restoreSplit(context.level(), center, radius, 0, more)[1];
+        spent += split[1] * perNatural;
+      }
+      int done = split[0] + split[1];
+      if (mana != null && spent > 0) mana.set((float) Math.max(0.0, mana.current() - spent));
       if (done > 0) {
         context.level().sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, center.x, center.y + 1.0, center.z, 24, radius * 0.35, 0.8, radius * 0.35, 0.02);
       }

@@ -14,7 +14,14 @@ public final class FxFamilies {
   public static final List<String> SPRITES = List.of(
       "spark", "ember", "frost", "bolt", "venom", "force", "void", "life",
       "soft", "streak", "smoke",
-      "earth", "water", "light", "shadow", "blood", "time", "nature", "sound");
+      "earth", "water", "light", "shadow", "blood", "time", "nature", "sound",
+      "mist");
+
+  /**
+   * Familia da Nuvem de Vapor: bolha macia, branca e cinza. Nao pertence a nenhum elemento (nenhum json de elemento a
+   * usa); {@link Fx#vapor} a pede direto. No cliente tem comportamento proprio (cresce, gira devagar, alpha baixo).
+   */
+  public static final String MIST = "mist";
 
   /** Marcas no bloco atingido. */
   public static final List<String> DECALS = List.of("rune", "scorch", "rime", "crack", "splash", "stain", "scar", "bloom");

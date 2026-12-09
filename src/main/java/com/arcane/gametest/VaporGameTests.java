@@ -125,4 +125,18 @@ public class VaporGameTests extends GameTestSupport {
     ReactionZones.clearAll();
     h.succeed();
   }
+
+  /** As particulas da Nuvem de Vapor usam a familia mist (bolha macia), nao a da agua (gota), e nao somam brilho. */
+  @GameTest(template = "empty", batch = "vapor_4")
+  public static void vaporParticlesUseTheMistFamilyNotWater(GameTestHelper h) {
+    var white = com.arcane.fx.Fx.vaporOptions(3.2f, 0xF2F5F8);
+    var gray = com.arcane.fx.Fx.vaporOptions(2.6f, 0xB4BAC2);
+    var mist = com.arcane.registry.ModParticles.fx(com.arcane.fx.FxFamilies.MIST, false);
+    var water = com.arcane.registry.ModParticles.fx("water", false);
+    h.assertTrue(white.type() == mist && gray.type() == mist, "vapor usa a familia mist");
+    h.assertTrue(white.type() != water, "vapor nao usa mais a familia da agua");
+    h.assertTrue(white.color() == 0xF2F5F8 && gray.color() == 0xB4BAC2, "cores branca e cinza preservadas");
+    h.assertTrue(white.role() == com.arcane.fx.Fx.Role.REACTION.ordinal(), "papel de reacao");
+    h.succeed();
+  }
 }

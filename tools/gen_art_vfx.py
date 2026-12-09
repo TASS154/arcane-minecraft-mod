@@ -717,6 +717,26 @@ def fx_smoke(step, size=32, seed=7):
     return out
 
 
+def fx_mist(step, size=32, seed=21):
+    """Nuvem de Vapor: bolha macia e redonda, sem aresta (o alfa chega a 0 antes do limite do quadro), com ondulacao de
+    ruido de baixa frequencia que muda a cada quadro. Branco de pouco contraste; a cor (branco ou cinza) vem do jogo."""
+    n = _noise(size, seed + step * 17, octaves=2)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    c = (size - 1) / 2
+    for y in range(size):
+        for x in range(size):
+            r0 = math.hypot(x - c, y - c) / (size / 2)
+            # a ondulacao some perto da borda do quadro (nao deixa o alfa chegar ao limite); 0.9 deixa folga
+            r = r0 * (1.0 + (0.5 - n[y][x]) * 0.5 * max(0.0, 1.0 - r0 * r0)) / 0.9
+            t = max(0.0, min(1.0, 1.0 - r))
+            fall = t * t * (3.0 - 2.0 * t)  # smoothstep: borda com inclinacao zero
+            a = int(255 * 0.8 * fall)
+            if a > 2:
+                v = int(238 + 17 * (n[y][x] - 0.5))  # leve variacao interna, tudo claro
+                out.putpixel((x, y), (v, v, v, a))
+    return out
+
+
 def fx_shape(kind, step, size=16, seed=0):
     """Familias dos elementos novos, 4 quadros (0 a 3) que encolhem e se desfazem."""
     m = _canvas(size)
@@ -859,7 +879,7 @@ def element_fx_assets():
     """Sprites e particles/fx_*.json das particulas de elemento (ver com.arcane.fx.FxFamilies)."""
     for fam, old in OLD_FAMILIES.items():  # reaproveitam os sprites antigos (ja coloridos)
         write_json(f"particles/fx_{fam}.json", {"textures": [f"arcane:{old}_{i}" for i in range(4)]})
-    gens = {"soft": fx_soft, "streak": fx_streak, "smoke": fx_smoke}
+    gens = {"soft": fx_soft, "streak": fx_streak, "smoke": fx_smoke, "mist": fx_mist}
     for fam, fn in gens.items():
         frames = []
         for i in range(4):

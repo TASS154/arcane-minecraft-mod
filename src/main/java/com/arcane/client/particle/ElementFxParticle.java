@@ -34,8 +34,23 @@ import org.joml.Vector3f;
  * json do elemento; o papel ajusta: rastro dura menos e e menor, impacto e maior, decal fica deitado no bloco atingido
  * e esmaece, reacao sobe devagar. Sprites em tons de cinza levam a cor do elemento (ou a cor pedida); os antigos ja sao
  * coloridos.
+ *
+ * <p>A familia {@link FxFamilies#MIST} (Nuvem de Vapor) tem comportamento proprio: vida longa, cresce, gira devagar,
+ * alpha baixo (aparece e some devagar) e nunca e aditiva (branco aditivo estoura em clarao).
  */
 public class ElementFxParticle extends TextureSheetParticle {
+  // ---- Nuvem de Vapor (mist): numeros provisorios de aparencia, NAO vistos em jogo
+  /** Vida em ticks (min inclusivo, max inclusivo): longa, a nuvem demora a dissipar. */
+  static final int MIST_MIN_LIFE = 70, MIST_MAX_LIFE = 110;
+  /** Tamanho inicial relativo ao tamanho do movimento x escala pedida; e quanto ele cresce ate o fim (multiplicador). */
+  static final float MIST_SIZE_BOOST = 1.6f, MIST_GROW_FROM = 0.6f, MIST_GROW_TO = 1.7f;
+  /** Giro lento, em radianos por tick (o sinal e sorteado por particula). */
+  static final float MIST_ROLL_MIN = 0.004f, MIST_ROLL_MAX = 0.014f;
+  /** Alpha no pico (baixo, para as nuvens somarem sem virar parede), e fracoes da vida de aparecer e de sumir. */
+  static final float MIST_ALPHA = 0.32f, MIST_FADE_IN = 0.18f, MIST_FADE_OUT = 0.5f;
+  /** Atrito por tick e subida lenta (negativo = sobe). */
+  static final float MIST_FRICTION = 0.94f, MIST_GRAVITY = -0.0008f;
+
   /** Brilho somado: luz, raio e auras. Sem escrever profundidade, como as particulas translucidas. */
   public static final ParticleRenderType ADDITIVE = new ParticleRenderType() {
     @Override
@@ -65,6 +80,9 @@ public class ElementFxParticle extends TextureSheetParticle {
   private final int light;
   private final float baseAlpha;
   private final Direction face;
+  private final boolean mist;
+  private final float mistSize;
+  private final float rollSpeed;
 
   protected ElementFxParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz,
                               SpriteSet sprites, String family, ElementFxOptions o) {
@@ -75,7 +93,8 @@ public class ElementFxParticle extends TextureSheetParticle {
     Fx.Role[] roles = Fx.Role.values();
     this.role = roles[Math.floorMod(o.role(), roles.length)];
     this.motion = visual.motion();
-    this.additive = visual.additive() && role != Fx.Role.DECAL;
+    this.mist = FxFamilies.MIST.equals(family);
+    this.additive = visual.additive() && role != Fx.Role.DECAL && !mist;
     this.light = visual.light();
     this.face = Direction.from3DDataValue(o.face());
 
@@ -93,18 +112,32 @@ public class ElementFxParticle extends TextureSheetParticle {
       case REACTION -> { life = (int) (life * 1.4f) + 8; size *= 1.4f; gravity = -0.01f; }
       default -> { }
     }
+    float friction = role == Fx.Role.DECAL ? 0f : motion.friction();
+    if (mist) { // nuvem: vida longa, quase parada, sobe de leve; o tamanho vem do cliente (cresce em getQuadSize)
+      life = MIST_MIN_LIFE + random.nextInt(MIST_MAX_LIFE - MIST_MIN_LIFE + 1);
+      size = motion.size() * o.scale() * MIST_SIZE_BOOST * (0.8f + random.nextFloat() * 0.4f);
+      gravity = MIST_GRAVITY;
+      friction = MIST_FRICTION;
+      xd = dx + (random.nextDouble() - 0.5) * 0.004;
+      yd = dy + (random.nextDouble() - 0.5) * 0.004;
+      zd = dz + (random.nextDouble() - 0.5) * 0.004;
+    }
     this.lifetime = life;
     this.quadSize = size;
+    this.mistSize = size;
     this.gravity = gravity;
-    this.friction = role == Fx.Role.DECAL ? 0f : motion.friction();
+    this.friction = friction;
     this.hasPhysics = false;
+    float spin = MIST_ROLL_MIN + random.nextFloat() * (MIST_ROLL_MAX - MIST_ROLL_MIN);
+    this.rollSpeed = mist ? (random.nextBoolean() ? spin : -spin) : 0f;
 
     int rgb = o.color() >= 0 ? o.color() : visual.color();
     if (o.color() >= 0 || !FxFamilies.PRECOLORED.contains(family)) {
       setColor(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
     }
-    this.baseAlpha = role == Fx.Role.DECAL ? 0.85f : additive ? 0.7f : 1f; // aditivo mais fraco: sem clarão
-    this.alpha = baseAlpha;
+    this.baseAlpha = mist ? MIST_ALPHA : role == Fx.Role.DECAL ? 0.85f : additive ? 0.7f : 1f; // aditivo mais fraco: sem clarao
+    this.alpha = mist ? 0f : baseAlpha; // a nuvem aparece devagar (ver tickMist)
+    if (mist) this.roll = this.oRoll = random.nextFloat() * Mth.TWO_PI;
     if (role == Fx.Role.DECAL) this.roll = this.oRoll = random.nextFloat() * Mth.TWO_PI;
     setSpriteFromAge(sprites);
   }
@@ -113,6 +146,10 @@ public class ElementFxParticle extends TextureSheetParticle {
   public void tick() {
     super.tick();
     if (removed) return;
+    if (mist) {
+      tickMist();
+      return;
+    }
     setSpriteFromAge(sprites);
     if (motion.spiral() != 0f && role != Fx.Role.DECAL) {
       double c = Math.cos(motion.spiral()), s = Math.sin(motion.spiral());
@@ -124,6 +161,35 @@ public class ElementFxParticle extends TextureSheetParticle {
     float fade = role == Fx.Role.DECAL ? (t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f) : 1f - t * 0.6f;
     float flick = motion.flicker() > 0f ? 1f - motion.flicker() * random.nextFloat() : 1f;
     this.alpha = baseAlpha * fade * flick;
+  }
+
+  /** Nuvem: gira devagar, troca de quadro e aparece/some devagar (o tamanho cresce em {@link #getQuadSize}). */
+  private void tickMist() {
+    setSpriteFromAge(sprites);
+    oRoll = roll;
+    roll += rollSpeed;
+    this.alpha = baseAlpha * mistFade((float) age / lifetime);
+  }
+
+  /** Curva de aparecer e sumir da nuvem: 0 no nascimento, 1 no meio, 0 no fim. */
+  static float mistFade(float t) {
+    float in = Mth.clamp(t / MIST_FADE_IN, 0f, 1f);
+    float out = Mth.clamp((1f - t) / MIST_FADE_OUT, 0f, 1f);
+    float a = Math.min(in, out);
+    return a * a * (3f - 2f * a); // smoothstep
+  }
+
+  /** Multiplicador de tamanho da nuvem ao longo da vida (t de 0 a 1): cresce, rapido no inicio e devagar no fim. */
+  static float mistGrowth(float t) {
+    float c = Mth.clamp(t, 0f, 1f);
+    float e = 1f - (1f - c) * (1f - c);
+    return MIST_GROW_FROM + (MIST_GROW_TO - MIST_GROW_FROM) * e;
+  }
+
+  @Override
+  public float getQuadSize(float partial) {
+    if (!mist) return super.getQuadSize(partial);
+    return mistSize * mistGrowth((age + partial) / lifetime);
   }
 
   @Override

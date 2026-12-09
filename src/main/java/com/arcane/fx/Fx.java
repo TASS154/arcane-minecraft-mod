@@ -84,6 +84,11 @@ public final class Fx {
     return new ElementFxOptions(ModParticles.fx(family, decal), e.ordinal(), role.ordinal(), scale, color, Direction.UP.get3DDataValue());
   }
 
+  /** Opcoes de uma familia de sprites pedida direto (sem passar pelo sprite do elemento), com a cor sobrescrita. */
+  public static ElementFxOptions options(String family, SpellElement e, Role role, float scale, int color) {
+    return new ElementFxOptions(ModParticles.fx(family, false), e.ordinal(), role.ordinal(), scale, color, Direction.UP.get3DDataValue());
+  }
+
   /** Nuvem de particulas do elemento; devolve quantas foram mandadas. */
   public static int burst(ServerLevel level, Entity source, Vec3 at, SpellElement e, Role role, int count, double spread, double speed) {
     return burst(level, source, at, e, role, count, spread, speed, 1f, -1);
@@ -164,10 +169,24 @@ public final class Fx {
     if (n <= 0) return 0;
     int white = n / 2 + n % 2, gray = n / 2;
     double spread = Math.max(0.5, radius * 0.55);
-    level.sendParticles(options(SpellElement.WATER, Role.REACTION, 3.2f, 0xF2F5F8), center.x, center.y, center.z, white, spread, spread * 0.45, spread, 0.004);
-    if (gray > 0) level.sendParticles(options(SpellElement.WATER, Role.REACTION, 2.6f, 0xB4BAC2), center.x, center.y, center.z, gray, spread, spread * 0.45, spread, 0.004);
+    level.sendParticles(vaporOptions(VAPOR_WHITE_SCALE, VAPOR_WHITE), center.x, center.y, center.z, white, spread, spread * VAPOR_FLATTEN, spread, VAPOR_SPEED);
+    if (gray > 0) level.sendParticles(vaporOptions(VAPOR_GRAY_SCALE, VAPOR_GRAY), center.x, center.y, center.z, gray, spread, spread * VAPOR_FLATTEN, spread, VAPOR_SPEED);
     return n;
   }
+
+  /** Opcoes das particulas da Nuvem de Vapor: familia {@link FxFamilies#MIST} (nao a da agua), papel de reacao. */
+  public static ElementFxOptions vaporOptions(float scale, int color) {
+    return options(FxFamilies.MIST, SpellElement.WATER, Role.REACTION, scale, color);
+  }
+
+  // Nuvem de Vapor: tamanhos (multiplicam o tamanho do movimento; a particula cresce no cliente), cores e espalhamento.
+  private static final float VAPOR_WHITE_SCALE = 3.2f;
+  private static final float VAPOR_GRAY_SCALE = 2.6f;
+  private static final int VAPOR_WHITE = 0xF2F5F8;
+  private static final int VAPOR_GRAY = 0xB4BAC2;
+  /** Achatamento vertical da nuvem (a altura e uma fracao do espalhamento horizontal). */
+  private static final double VAPOR_FLATTEN = 0.45;
+  private static final double VAPOR_SPEED = 0.004;
 
   public static void affinity(ServerLevel level, Entity target, SpellElement e, double multiplier) {
     Vec3 at = target.position().add(0, target.getBbHeight() * 0.5, 0);

@@ -76,6 +76,8 @@ public class HydraEntity extends Monster {
   static final UUID HEALTH_ID = UUID.fromString("6b1c33a1-6f0a-4c39-9c51-1f2d8d4e6a01");
   static final UUID DAMAGE_ID = UUID.fromString("6b1c33a1-6f0a-4c39-9c51-1f2d8d4e6a02");
 
+  /** Maximo de cabecas (o estagio 14 tem 9). */
+  public static final int MAX_HEADS = 9;
   public static final int BREATH = 1, SWEEP = 2, ROAR = 3, STORM = 4, METEOR = 5, CATACLYSM = 6, DEVASTATE = 7;
   /** A partir deste estagio a Hidra destroi o terreno. */
   public static final int DEVASTATION_STAGE = 5;

@@ -35,15 +35,13 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
   private static final ResourceLocation TEXTURE = new ResourceLocation("arcane", "textures/entity/hydra/hydra.png");
   private static final ResourceLocation EYES = new ResourceLocation("arcane", "textures/entity/hydra/hydra_eyes.png");
 
-  /** Camadas de modelo, uma por indice de {@link HydraLooks#modelIndex}; novos exports entram aqui (ver HydraLooks). */
-  public static final ModelLayerLocation[] LAYERS = {LAYER};
-  private final HydraModel[] models;
+  private final EntityRendererProvider.Context ctx;
+  /** Renderers dos modelos do Blockbench (um por modelo, criados na primeira vez que aparecem). */
+  private final java.util.Map<String, HydraGeoRenderer> geoRenderers = new java.util.HashMap<>();
 
   public HydraRenderer(EntityRendererProvider.Context context) {
     super(context, new HydraModel(context.bakeLayer(LAYER)), 1.2f);
-    models = new HydraModel[Math.min(LAYERS.length, HydraLooks.MODEL_COUNT)];
-    models[0] = this.model;
-    for (int i = 1; i < models.length; i++) models[i] = new HydraModel(context.bakeLayer(LAYERS[i]));
+    this.ctx = context;
     addLayer(new Veins(this));
   }
 
@@ -70,7 +68,9 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
     sy[1] = now;
     if (Math.abs(ey - sy[0]) > 12) sy[0] = ey; // teleporte: nao suaviza
     sy[0] += (ey - sy[0]) * (1 - Math.exp(-dt / 0.35));
-    this.model = models[Math.min(models.length - 1, HydraLooks.modelIndex(HydraLooks.seedOf(e.getUUID()), e.variant()))];
+    // Hidra de glifo: modelo do Blockbench (com as animacoes do export); sem glifo, o modelo procedural
+    String geoName = HydraLooks.modelName(HydraLooks.seedOf(e.getUUID()), e.variant());
+    HydraGeoRenderer geo = geoName == null ? null : geoRenderers.computeIfAbsent(geoName, n -> new HydraGeoRenderer(ctx, n));
     // apoios das patas: o corpo acompanha a media da altura deles (nao fica flutuando sobre um ponto so)
     HydraStance stance = STANCE.computeIfAbsent(e.getId(), id -> new HydraStance());
     if (STANCE.size() > 32) STANCE.keySet().removeIf(id -> e.level().getEntity(id) == null);
@@ -79,14 +79,15 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
     double dTicks = prevAge == null ? 0 : Math.max(0, Math.min(5, nowAge - prevAge));
     double scaleNow = HydraEntity.scaleFor(e.stage());
     var pos0 = e.getPosition(partial);
-    if (!e.sealed()) {
+    if (!e.sealed() && geo == null) {
       stance.update(pos0.x, pos0.y, pos0.z, net.minecraft.util.Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot), scaleNow, dTicks, HydraStance.Params.fromConfig(),
           (x, z, y) -> HydraModel.groundAt(e.level(), x, y, z, Math.max(2, scaleNow * 1.2)));
     }
-    double follow = e.sealed() ? 0 : stance.bodyOffset(pos0.y);
+    double follow = (e.sealed() || geo != null) ? 0 : stance.bodyOffset(pos0.y);
     pose.pushPose();
     pose.translate(0, (sy[0] - ey) + follow, 0);
-    super.render(e, yaw, partial, pose, buffers, light);
+    if (geo != null) geo.render(e, yaw, partial, pose, buffers, light);
+    else super.render(e, yaw, partial, pose, buffers, light);
     pose.popPose();
     float age = e.tickCount + partial;
     VertexConsumer c = buffers.getBuffer(RenderType.lightning());

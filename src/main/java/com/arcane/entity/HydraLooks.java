@@ -7,20 +7,34 @@ import java.util.UUID;
  * UUID, que nao muda) e do GLIFO que ela guarda (0..6, ou -1 sem glifo): a mesma Hidra parece sempre igual, e duas
  * Hidras do mesmo glifo podem diferir.
  *
- * <p>Ponto de extensao: {@link #MODEL_COUNT} e {@link #GLYPH_MODEL}. Hoje existe so o modelo procedural (indice 0).
- * Quando os exports de {@code tools/blockbench/models/export} (hydra_tempo, hydra_colapso...) forem convertidos para
- * camadas de modelo, basta registrar a camada nova em {@code HydraRenderer.LAYERS}, aumentar {@link #MODEL_COUNT} e,
- * se o modelo for exclusivo de um glifo, apontar o glifo em {@link #GLYPH_MODEL}. Os modelos genericos (sem glifo
- * exclusivo) sao sorteados pela semente.
+ * <p>Ponto de extensao: {@link #GLYPH_MODELS}. Cada glifo tem o seu modelo do Blockbench (mais variantes sorteadas pela
+ * semente); sem glifo vale o modelo procedural. Para um modelo novo, importe-o com {@code tools/import_blockbench.py} e
+ * liste o nome aqui. A paleta (multiplicador de cor) tambem sai da semente e do glifo.
  */
 public final class HydraLooks {
   private HydraLooks() {}
 
-  /** Quantos modelos existem (indice 0 = procedural atual). */
-  public static final int MODEL_COUNT = 1;
+  /**
+   * Modelos do Blockbench de cada glifo (0..6, a ordem de {@code HydraLairs.ORIGINALS}: time_stop, rewind, space_collapse,
+   * annihilate, eclipse, genesis, gravity_inversion): o primeiro e o modelo base do glifo, os seguintes sao variantes
+   * (exemplos de traços sorteados). Quem nao tem glifo (variante -1) usa o modelo procedural. Os arquivos estao em
+   * {@code assets/arcane/geo} (ver {@code tools/import_blockbench.py}).
+   */
+  public static final String[][] GLYPH_MODELS = {
+      {"hydra_tempo", "hydra_ex_tempo_3"},
+      {"hydra_retroceder", "hydra_ex_retroceder_21"},
+      {"hydra_colapso"},
+      {"hydra_aniquilacao", "hydra_ex_aniquilacao_5"},
+      {"hydra_eclipse", "hydra_ex_eclipse_8"},
+      {"hydra_genese", "hydra_ex_genese_14"},
+      {"hydra_inversao_gravidade", "hydra_ex_inversao_gravidade_40"}};
 
-  /** Modelo exclusivo de cada glifo (0..6, ordem de HydraLairs.ORIGINALS); 0 = usa o sorteio por semente. */
-  static final int[] GLYPH_MODEL = {0, 0, 0, 0, 0, 0, 0};
+  /** Todos os nomes de modelo de Hidra (para registrar as camadas). */
+  public static java.util.List<String> allModelNames() {
+    java.util.List<String> all = new java.util.ArrayList<>();
+    for (String[] g : GLYPH_MODELS) all.addAll(java.util.Arrays.asList(g));
+    return all;
+  }
 
   /** Paletas (multiplicadores RGB sobre o tom do estagio e do glifo): couro neutro, gelido, quente, musgo, ametista, ferrugem. */
   public static final float[][] PALETTES = {
@@ -36,10 +50,14 @@ public final class HydraLooks {
     return z ^ (z >>> 31);
   }
 
-  /** Modelo da Hidra: o exclusivo do glifo, se houver; senao um dos modelos genericos, pela semente. */
-  public static int modelIndex(long seed, int glyph) {
-    if (glyph >= 0 && glyph < GLYPH_MODEL.length && GLYPH_MODEL[glyph] > 0 && GLYPH_MODEL[glyph] < MODEL_COUNT) return GLYPH_MODEL[glyph];
-    return (int) Math.floorMod(mix(seed, 0, 1), (long) MODEL_COUNT);
+  /**
+   * Modelo da Hidra pelo glifo e pela semente: o do glifo (base ou uma variante, sorteada pela semente), ou {@code null}
+   * para o modelo procedural (sem glifo).
+   */
+  public static String modelName(long seed, int glyph) {
+    if (glyph < 0 || glyph >= GLYPH_MODELS.length) return null;
+    String[] list = GLYPH_MODELS[glyph];
+    return list[(int) Math.floorMod(mix(seed, 0, 1), (long) list.length)];
   }
 
   /** Paleta da Hidra: depende da semente e do glifo (o glifo desloca o sorteio). */

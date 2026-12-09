@@ -48,6 +48,10 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.arcane.entity.RuinGuardianEntity>> RUIN_GUARDIAN = ENTITIES.register("ruin_guardian",
             () -> EntityType.Builder.<com.arcane.entity.RuinGuardianEntity>of(com.arcane.entity.RuinGuardianEntity::new, MobCategory.MONSTER)
                     .sized(0.7f, 2.1f).clientTrackingRange(10).build("ruin_guardian"));
+    /** Rastejador de Pedra: guardiao novo (so pelo comando /arcane crawler; sem nascer natural). */
+    public static final RegistryObject<EntityType<com.arcane.entity.StoneCrawlerEntity>> STONE_CRAWLER = ENTITIES.register("stone_crawler",
+            () -> EntityType.Builder.<com.arcane.entity.StoneCrawlerEntity>of(com.arcane.entity.StoneCrawlerEntity::new, MobCategory.MONSTER)
+                    .sized(com.arcane.entity.StoneCrawlers.WIDTH, com.arcane.entity.StoneCrawlers.HEIGHT).clientTrackingRange(10).build("stone_crawler"));
     public static final RegistryObject<EntityType<com.arcane.entity.ArcaneDummyEntity>> TRAINING_DUMMY = ENTITIES.register("training_dummy",
             () -> EntityType.Builder.<com.arcane.entity.ArcaneDummyEntity>of(com.arcane.entity.ArcaneDummyEntity::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f).clientTrackingRange(10).build("training_dummy"));

@@ -56,7 +56,10 @@ class HydraNeckTest {
     for (int glyph = -1; glyph < 7; glyph++) {
       assertEquals(HydraLooks.paletteIndex(seed, glyph), HydraLooks.paletteIndex(seed, glyph));
       assertTrue(HydraLooks.paletteIndex(seed, glyph) >= 0 && HydraLooks.paletteIndex(seed, glyph) < HydraLooks.PALETTES.length);
-      assertTrue(HydraLooks.modelIndex(seed, glyph) >= 0 && HydraLooks.modelIndex(seed, glyph) < HydraLooks.MODEL_COUNT);
+      String model = HydraLooks.modelName(seed, glyph);
+      assertEquals(model, HydraLooks.modelName(seed, glyph));
+      if (glyph < 0) assertTrue(model == null, "sem glifo vale o modelo procedural");
+      else assertTrue(java.util.Arrays.asList(HydraLooks.GLYPH_MODELS[glyph]).contains(model), "o modelo e do glifo " + glyph);
     }
     // sementes e glifos diferentes cobrem varias paletas
     java.util.Set<Integer> seen = new java.util.HashSet<>();

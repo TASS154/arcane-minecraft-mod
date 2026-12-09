@@ -78,11 +78,18 @@ public class ClientSetup {
     event.registerEntityRenderer(ModEntities.ARCANE_PROJECTILE.get(), ArcaneProjectileRenderer::new);
     event.registerEntityRenderer(ModEntities.NPC_MAGE.get(), NPCMageRenderer::new);
     event.registerEntityRenderer(ModEntities.HYDRA.get(), com.arcane.client.render.HydraRenderer::new);
+    event.registerEntityRenderer(ModEntities.STONE_CRAWLER.get(),
+        ctx -> new com.arcane.client.render.GeoMobRenderer<>(ctx, com.arcane.client.render.GeoModels.STONE_CRAWLER, com.arcane.client.render.GeoAnimators::crawler));
     event.registerEntityRenderer(ModEntities.ILLUSION.get(), com.arcane.client.render.IllusionRenderer::new);
-    event.registerEntityRenderer(ModEntities.SPECTRAL_WOLF.get(), com.arcane.client.render.SummonRenderers.Wolf::new);
+    event.registerEntityRenderer(ModEntities.SPECTRAL_WOLF.get(),
+        ctx -> new com.arcane.client.render.GeoMobRenderer<>(ctx, com.arcane.client.render.GeoModels.SPECTRAL_WOLF, com.arcane.client.render.GeoAnimators::wolf,
+            w -> w.visualScale()));
     event.registerEntityRenderer(ModEntities.TRAINING_DUMMY.get(), com.arcane.client.render.ArcaneDummyRenderer::new);
-    event.registerEntityRenderer(ModEntities.RUIN_GUARDIAN.get(), com.arcane.client.render.RuinGuardianRenderer::new);
-    event.registerEntityRenderer(ModEntities.ARCANE_GOLEM.get(), com.arcane.client.render.SummonRenderers.Golem::new);
+    event.registerEntityRenderer(ModEntities.RUIN_GUARDIAN.get(),
+        ctx -> new com.arcane.client.render.GeoMobRenderer<>(ctx, com.arcane.client.render.GeoModels.RUIN_GUARDIAN, com.arcane.client.render.GeoAnimators::guardian));
+    event.registerEntityRenderer(ModEntities.ARCANE_GOLEM.get(),
+        ctx -> new com.arcane.client.render.GeoMobRenderer<>(ctx, com.arcane.client.render.GeoModels.ARCANE_GOLEM, com.arcane.client.render.GeoAnimators::golem,
+            g -> g.visualScale()));
   }
 
   /** Petrificar: toda criatura e a skin do jogador ganham a camada que desenha o modelo em pedra quando petrificadas. */
@@ -106,10 +113,11 @@ public class ClientSetup {
 
   @SubscribeEvent
   public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-    event.registerLayerDefinition(com.arcane.client.model.SummonModels.WOLF_LAYER, com.arcane.client.model.SummonLayers::wolf);
     event.registerLayerDefinition(com.arcane.client.render.HydraRenderer.LAYER, com.arcane.client.render.HydraRenderer.HydraModel::createLayer);
-    event.registerLayerDefinition(com.arcane.client.render.RuinGuardianRenderer.LAYER, com.arcane.client.render.RuinGuardianGeo::createLayer);
-    event.registerLayerDefinition(com.arcane.client.model.SummonModels.GOLEM_LAYER, com.arcane.client.model.SummonLayers::golem);
+    // Criaturas do Blockbench (guardioes, lobo, golem, hidras): o modelo e lido do JSON do classpath (este evento roda antes dos recursos)
+    for (String name : com.arcane.client.render.GeoModels.allNames()) {
+      event.registerLayerDefinition(com.arcane.client.render.GeoModels.layer(name), () -> com.arcane.client.model.BedrockGeo.layer(name));
+    }
     // Sombra Brincalhona: o modelo vem do JSON Bedrock do Blockbench (lido do classpath: este evento roda antes dos recursos).
     event.registerLayerDefinition(com.arcane.client.render.model.PlayfulShadowModel.LAYER,
         () -> com.arcane.client.render.model.BedrockModelLoader.load("playful_shadow"));

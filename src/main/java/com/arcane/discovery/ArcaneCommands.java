@@ -67,6 +67,18 @@ public class ArcaneCommands {
               src.sendSuccess(() -> Component.translatable("message.arcane.guardian.spawned"), false);
               return 1;
             }))
+        .then(Commands.literal("crawler")
+            .requires(src -> src.hasPermission(2))
+            .executes(ctx -> {
+              var src = ctx.getSource();
+              var c = com.arcane.registry.ModEntities.STONE_CRAWLER.get().create(src.getLevel());
+              if (c == null) return 0;
+              var at = src.getPosition();
+              c.moveTo(at.x, at.y, at.z, 0f, 0f);
+              src.getLevel().addFreshEntity(c);
+              src.sendSuccess(() -> Component.translatable("message.arcane.crawler.spawned"), false);
+              return 1;
+            }))
         .then(Commands.literal("voice")
             .then(Commands.literal("debug").executes(ctx -> {
               ServerPlayer player = ctx.getSource().getPlayerOrException();

@@ -935,3 +935,10 @@ Acabamento:
   (limitada por `hydraBodyFollow`), em vez de flutuar sobre um ponto. Parada, a animação das patas é a de sempre; só o peso
   desloca o corpo. Config central em `ArcaneConfig` (`hydraFootRadius`, `hydraStepLimit`, `hydraStepTicks`,
   `hydraStepLift`, `hydraBodyFollow`). Testes: `HydraStanceGameTests` (3). NÃO visto em jogo.
+
+## Modelos do Blockbench no jogo (9 dez 2026, branch hidra-mira-pescocos-guardiao)
+- Carregador em tempo de execução (`client/model/BedrockGeo`, `BedrockAnim`, `GeoModel`) para os exports geo/animation do Blockbench, com animações próprias (nada do vanilla). `GeoModels` guarda escalas e camadas; `GeoAnimators` escolhe os clipes por criatura; `GeoGlowLayer` é a camada luminosa.
+- Hidras: um modelo por glifo (`HydraLooks.GLYPH_MODELS`, base mais variantes `ex` sorteadas pela semente) em `HydraGeoRenderer`, usado por dentro do `HydraRenderer`; sem glifo vale o modelo procedural.
+- Guardião de Ruína, Lobo Espectral e Golem Arcano passam a usar o `GeoMobRenderer` (saíram `RuinGuardianRenderer`, `RuinGuardianGeo`, `SummonRenderers`, `SummonModels`, `SummonLayers`). Novo guardião: `StoneCrawlerEntity` (`/arcane crawler`).
+- Blocos (altar, bancada, lâmpada, cristal, selo) e itens (12 penas, 7 tintas) com os modelos do Blockbench; tijolos só com textura nova. `tools/import_blockbench.py` faz a cópia.
+- Testes: `GeoModelsTest` (JUnit), `GeoModelGameTests` (4 GameTests). Lacunas em `docs/PENDENTE_HUMANO.md`; o que conferir em `docs/LISTA_CONFERENCIA_MODELOS.md`.

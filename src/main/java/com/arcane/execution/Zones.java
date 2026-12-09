@@ -287,6 +287,7 @@ public final class Zones {
   private static void finish(Zone zone) {
     forget(zone);
     shatter(zone);
+    com.arcane.execution.handlers.RainfallFormHandler.sendCloudEnd(zone.context.level(), zone.context.plan(), zone.context.caster().getUUID(), zone.position);
     SpellEvents.emit(new SpellEvents.Event(zone.endKey(), zone.context.level(), zone.position));
   }
 

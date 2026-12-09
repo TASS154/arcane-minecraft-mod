@@ -6,9 +6,11 @@ import com.arcane.execution.ExecutionResult;
 import com.arcane.execution.ReactionZones;
 import com.arcane.execution.Wetness;
 import com.arcane.execution.Zones;
+import com.arcane.execution.handlers.RainfallFormHandler;
 import com.arcane.inscription.GlyphInstance;
 import com.arcane.inscription.Inscription;
 import com.arcane.inscription.InscriptionCompiler;
+import com.arcane.network.ModNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -189,6 +191,46 @@ public class RainfallGameTests extends GameTestSupport {
     int diff = aura.baseManaCost() - rain.baseManaCost();
     h.assertTrue(rain.baseManaCost() > 0, "a Chuva tem custo");
     h.assertTrue(diff >= 1 && diff <= 2, "Chuva deve custar 1 a 2 de mana a menos que Aura + Zona (" + rain.baseManaCost() + " x " + aura.baseManaCost() + ")");
+    h.succeed();
+  }
+
+  /**
+   * A nuvem e desenhada no cliente: cada conjuracao manda UM inicio (nao um por pulso) e, quando a zona acaba, UM fim.
+   * Os pulsos de 1 s continuam (3 pulsos ate o tick 45) e nao mandam nem anel nem pacote. Lote proprio: o contador e global.
+   */
+  @GameTest(template = "empty", batch = "rainfall_cloud_packet", timeoutTicks = 200)
+  public static void rainfallSendsOneCloudStartPerCast(GameTestHelper h) {
+    floor(h);
+    ReactionZones.clearAll();
+    var p = looker(h, 3, 3, 90f, "rainfall", "damage");
+    var pig = rainPig(h, 3, 6);
+    float before = pig.getHealth();
+    int starts = ModNetwork.rainCloudStarts(), ends = ModNetwork.rainCloudEnds();
+    var r = castAt(h, p, 90f, g("rainfall"), g("damage", "amount", 1.0));
+    h.assertTrue(r.success(), "conjurou: " + r.message());
+    h.assertTrue(ModNetwork.rainCloudStarts() == starts + 1, "um inicio de nuvem na conjuracao (" + (ModNetwork.rainCloudStarts() - starts) + ")");
+    h.assertTrue(ModNetwork.rainCloudEnds() == ends, "o fim so vem quando a zona acaba");
+    h.runAfterDelay(45, () -> {
+      h.assertTrue(pig.getHealth() == before - 3, "os 3 pulsos continuam (vida " + pig.getHealth() + ")");
+      h.assertTrue(ModNetwork.rainCloudStarts() == starts + 1, "os pulsos nao mandam outro inicio (" + (ModNetwork.rainCloudStarts() - starts) + ")");
+      h.assertTrue(ModNetwork.rainCloudEnds() == ends, "ainda chovendo, sem fim");
+    });
+    h.runAfterDelay(140, () -> {
+      h.assertTrue(Zones.activeFor(p.getUUID()) == 0, "a zona acabou");
+      h.assertTrue(ModNetwork.rainCloudStarts() == starts + 1, "um inicio no total (" + (ModNetwork.rainCloudStarts() - starts) + ")");
+      h.assertTrue(ModNetwork.rainCloudEnds() == ends + 1, "um fim quando a zona acaba (" + (ModNetwork.rainCloudEnds() - ends) + ")");
+      h.succeed();
+    });
+  }
+
+  /** O id da nuvem e o mesmo na conjuracao e no fim da zona, e muda com o conjurador e com o lugar. */
+  @GameTest(template = "empty")
+  public static void rainCloudIdMatchesBetweenStartAndEnd(GameTestHelper h) {
+    var who = java.util.UUID.randomUUID();
+    var at = new net.minecraft.world.phys.Vec3(10.25, 64.0, -3.5);
+    h.assertTrue(RainfallFormHandler.cloudId(who, at) == RainfallFormHandler.cloudId(who, new net.minecraft.world.phys.Vec3(10.25, 64.0, -3.5)), "mesmo id para a mesma zona");
+    h.assertTrue(RainfallFormHandler.cloudId(who, at) != RainfallFormHandler.cloudId(who, at.add(5, 0, 0)), "outro lugar, outro id");
+    h.assertTrue(RainfallFormHandler.cloudId(who, at) != RainfallFormHandler.cloudId(java.util.UUID.randomUUID(), at), "outro conjurador, outro id");
     h.succeed();
   }
 

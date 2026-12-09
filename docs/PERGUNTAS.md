@@ -412,6 +412,8 @@ Decisões pequenas do corte (análise Opus). Números provisórios, em `ArcaneCo
 - Pulso: cresce em cerca de 1,2 s e apaga em cerca de 1,5 s; cor do elemento do Eco; orçamento de 1.500 arestas por quadro.
 - Vapor: família `mist` nova em vez de recolorir a água.
 - Chuva: riscos de chuva gerados no cliente (sem custo de rede por gota); o servidor manda só início e fim.
+- Chuva (F4), números provisórios em `RainCloudShape` (todos NÃO vistos em jogo): nuvem forma em 20 ticks e dissolve em 24; puffs de névoa (`mist`) 2 por bloco de raio (4 a 48, pela qualidade), renascem a cada 40 ticks e param 40 ticks antes do fim, escala 1,3 por bloco de raio (4 a 14); riscos de chuva 0,45 por bloco² por tick (teto 48 e `fxMaxParticlesPerCast / 8`), queda de 0,85 a 1,25 blocos/tick, comprimento de 0,9 a 1,6, largura 0,05; respingo em 30% dos riscos que tocam o chão; disco escuro na base (alfa 0,26 no centro, 0 na borda). Até 4 nuvens por cliente, nenhuma gerada a mais de 96 blocos.
+- Chuva (F4): o início sai na conjuração (gatilho que não é `zone_tick` nem `zone_end`); o fim sai de `Zones.finish` para todos da dimensão; o cliente já dissolve sozinho pela duração. Quem entra no alcance depois do início não vê a nuvem (aceito). O som `rainfall_drop` por pulso continua; sem som novo nesta fase (chuva contínua fica pendente).
 - Fragmento: textura própria, cobertura de 40 a 55% (ficou em 44%); o modelo `item/generated` fica.
 - "Reduzir clarões" corta o post do pulso pela metade e tira o flash da cutscene.
 - Em terceira pessoa, o pulso mede a distância da câmera (erro aceito).

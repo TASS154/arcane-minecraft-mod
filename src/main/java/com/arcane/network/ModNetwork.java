@@ -127,6 +127,32 @@ public final class ModNetwork {
     CHANNEL.messageBuilder(C2SJournalNotePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
         .encoder(C2SJournalNotePacket::encode).decoder(C2SJournalNotePacket::decode)
         .consumerMainThread(C2SJournalNotePacket::handle).add();
+    CHANNEL.messageBuilder(com.arcane.network.packet.S2CRainCloudPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(com.arcane.network.packet.S2CRainCloudPacket::encode).decoder(com.arcane.network.packet.S2CRainCloudPacket::decode)
+        .consumerMainThread(com.arcane.network.packet.S2CRainCloudPacket::handle).add();
+  }
+
+  private static final java.util.concurrent.atomic.AtomicInteger RAIN_CLOUD_STARTS = new java.util.concurrent.atomic.AtomicInteger();
+  private static final java.util.concurrent.atomic.AtomicInteger RAIN_CLOUD_ENDS = new java.util.concurrent.atomic.AtomicInteger();
+
+  /** Quantos inicios de nuvem de chuva o servidor ja mandou (so para testes medirem a diferenca). */
+  public static int rainCloudStarts() { return RAIN_CLOUD_STARTS.get(); }
+
+  /** Quantos fins de nuvem de chuva o servidor ja mandou (so para testes). */
+  public static int rainCloudEnds() { return RAIN_CLOUD_ENDS.get(); }
+
+  /** Inicio da nuvem da forma Chuva, para quem estiver a ate 96 blocos do centro. */
+  public static void sendRainCloudStart(net.minecraft.server.level.ServerLevel level, int cloudId, net.minecraft.world.phys.Vec3 center,
+                                        float cloudHeight, float radius, int ticks, int rgb, int element) {
+    RAIN_CLOUD_STARTS.incrementAndGet();
+    CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(center.x, center.y, center.z, 96.0, level.dimension())),
+        com.arcane.network.packet.S2CRainCloudPacket.start(cloudId, center, cloudHeight, radius, ticks, rgb, element));
+  }
+
+  /** Fim da nuvem (a zona acabou antes da hora ou no tempo certo): vai a todos da dimensao, o cliente ignora id que nao conhece. */
+  public static void sendRainCloudEnd(net.minecraft.server.level.ServerLevel level, int cloudId) {
+    RAIN_CLOUD_ENDS.incrementAndGet();
+    CHANNEL.send(PacketDistributor.DIMENSION.with(level::dimension), com.arcane.network.packet.S2CRainCloudPacket.end(cloudId));
   }
 
   /** Nuvem de Vapor: o jogador esta dentro (o cliente desenha o veu). */

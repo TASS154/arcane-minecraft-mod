@@ -403,3 +403,17 @@ Decisão grande (regeneração pela seed, nível reserva) em `docs/DECISIONS.md`
 - Dispel no mundo: pega os blocos e pontos alvo da forma (Toque, Raio, Projétil, Aura, Pilar...). Não pega o bloco sob os pés de uma criatura alvo.
 - Desenho desarmado aparece em cinza (cor do decalque) até voltar.
 - Grimório caído recolhido por outro jogador: inventário cheio recusa (o livro fica no chão). O dono online recebe o aviso "roubado por".
+
+## Revamp visual (8 dez 2026)
+
+Decisões pequenas do corte (análise Opus). Números provisórios, em `ArcaneConfig` ou constantes nomeadas.
+- Regra `cutscenes` ligada por padrão, fora dos 3 perfis; opção do cliente `cutscenes` também ligada.
+- Cutscene: até 2,5 s, sem travar a entrada; cancela com movimento ou dano; não toca em quem não conjurou nem em espectador.
+- Pulso: cresce em cerca de 1,2 s e apaga em cerca de 1,5 s; cor do elemento do Eco; orçamento de 1.500 arestas por quadro.
+- Vapor: família `mist` nova em vez de recolorir a água.
+- Chuva: riscos de chuva gerados no cliente (sem custo de rede por gota); o servidor manda só início e fim.
+- Fragmento: textura própria, cobertura de 40 a 55% (ficou em 44%); o modelo `item/generated` fica.
+- "Reduzir clarões" corta o post do pulso pela metade e tira o flash da cutscene.
+- Em terceira pessoa, o pulso mede a distância da câmera (erro aceito).
+
+**Perguntas abertas ao Everton:** (a) pode usar access transformer para mover a câmera na cutscene? (b) pode baixar Embeddium e Oculus só para teste em dev? (c) o pulso deve valer também para Sentir e Revelar? (d) estética final do boneco de treino (poste com saco, alvo ou pilar rúnico)?

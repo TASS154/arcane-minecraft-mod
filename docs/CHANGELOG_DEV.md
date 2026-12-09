@@ -892,3 +892,7 @@ Acabamento:
 - **Grimório:** `GrimoireEntity.renderMode`, gravidade do caído, `pickUpAsBearer`; `GrimoireRenderer` desenha o caído no chão e não tem sombra.
 - **Restaurar:** destruições "sem classificar" no `JournalData` (salvas como diário), `BlockJournal.classify` por tick, adiadas (`DEFERRED`), teto, ritmo e preço próprios do terreno natural, recolocação de baixo para cima, medição em `NaturalTerrain.stats`.
 - Testes: `DispelWorldGameTests` (8), `GrimoireFallGameTests` (5), `HybridRestoreGameTests` (+2), `petShowsHeartsWithoutHealing`. Suíte: 381 obrigatórios verdes.
+
+## Revamp visual, 8 dez 2026 (madrugada)
+
+- **F1 (fragmento de cristal), feita:** `tools/gen_art_vfx.py` ganhou `crystal_fragment()`; a textura do item deixou de ser cópia da do bloco. Teste `CrystalFragmentTextureTest` (3). NÃO visto em jogo. Análise e decisões: `docs/REVAMP_ANALISE_OPUS.md` e `docs/DECISIONS.md` (item 24).

@@ -82,6 +82,8 @@ mas ainda não confirmou cada item.
 
 ## Andamento das fases
 
+- **Revamp visual, F1 (fragmento de cristal), 8 dez: feita.** Textura do item própria (lasca, 44% de cobertura), antes cópia do bloco. Suíte: 381 GameTests obrigatórios verdes e JUnit verde (`CrystalFragmentTextureTest`). NÃO visto em jogo. Plano e fases: `docs/REVAMP_ANALISE_OPUS.md` (seção E). Decisões: `docs/DECISIONS.md` (item 24).
+
 - **Correções do teste em jogo de 30 nov, sessão 1 (4 dez): feita.** Dispel desarma (Persistência, 60 s) ou destrói os desenhos da Pena nos blocos e pontos alvo; o Condutor atrai também o raio do glifo Trovão; Carinho só mostra corações; grimório caído cai até o chão e é desenhado parado ali (não segue mais o dono), sem sombra solta, e outro jogador pode recolhê-lo sem virar dono; Restaurar devolve crateras grandes em terreno novo (raio 16: 16.232 de 16.233 blocos em 6,4 s). Testes novos em `DispelWorldGameTests`, `GrimoireFallGameTests` e `HybridRestoreGameTests`. Suíte: 381 GameTests obrigatórios e JUnit verdes. NÃO visto em jogo. Decisões em `docs/DECISIONS.md` (item 23).
 
 - **Rodada 2 item 12 (Restaurar híbrido), etapa 7 (30 nov): feita.** Terreno natural regenerado pela seed num nível reserva (thread própria, nunca bloqueia o servidor), sem teto; construções de jogador no diário (4.096). Suíte: 366 GameTests obrigatórios verdes, incluindo `HybridRestoreGameTests` (6), e JUnit verde (`NaturalLogTest`). NÃO visto em jogo. Decisões em `docs/DECISIONS.md` (item 22) e `docs/PERGUNTAS.md`.

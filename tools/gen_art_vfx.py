@@ -323,6 +323,50 @@ def crystal_animated():
         json.dumps({"animation": {"frametime": 6, "interpolate": True}}, indent=2) + "\n", encoding="utf-8")
 
 
+CRYSTAL_BAND = [CD, C, C, CD, (30, 110, 160, 255), CD]
+CRYSTAL_PULSE = (0.92, 1.0, 1.12, 1.0)
+# lasca do fragmento: poligono diagonal 16x16 (cerca de 45% de cobertura)
+FRAGMENT_SHARD = [(1, 14), (3, 8), (8, 2), (12, 1), (14, 4), (13, 8), (8, 13), (3, 15)]
+
+
+def crystal_fragment():
+    """Fragmento de cristal: lasca diagonal sobre fundo transparente, com a paleta e o pulso de 4 quadros do bloco
+    (mana_crystal). Item 'item/generated', textura 16x64 + mcmeta igual ao do bloco."""
+    mask = Image.new("L", (16, 16), 0)
+    ImageDraw.Draw(mask).polygon(FRAGMENT_SHARD, fill=255)
+    inside = {(x, y) for y in range(16) for x in range(16) if mask.getpixel((x, y)) > 127}
+
+    def edge(x, y):  # pixel da lasca encostado no vazio
+        return any((x + dx, y + dy) not in inside for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+    frames = []
+    for i, pulse in enumerate(CRYSTAL_PULSE):
+        img = Image.new("RGBA", (16, 16), T)
+        rnd = random.Random(11)
+        for (x, y) in sorted(inside):
+            base = CRYSTAL_BAND[(x + y) % 6]
+            col = shade(base, (1 + rnd.uniform(-0.06, 0.06)) * pulse)
+            if edge(x, y):
+                # luz no canto superior esquerdo: borda clara em cima/esquerda, escura embaixo/direita
+                lit = (x - 1, y) not in inside or (x, y - 1) not in inside
+                col = shade(C if lit else CD, (1.0 if lit else 0.55) * pulse)
+            img.putpixel((x, y), col)
+        for j, (x, y) in enumerate([(6, 6), (9, 4), (5, 9), (10, 7), (3, 12)]):
+            if (x, y) in inside and (j + i) % 2 == 0:
+                img.putpixel((x, y), W)
+        for x, y in [(8, 7), (11, 3)]:
+            if (x, y) in inside:
+                img.putpixel((x, y), shade(L, pulse))
+        frames.append(img)
+    strip = Image.new("RGBA", (16, 64), T)
+    for i, f in enumerate(frames):
+        strip.paste(f, (0, 16 * i))
+    save(strip, "item/mana_crystal_fragment.png")
+    (TEX / "item" / "mana_crystal_fragment.png.mcmeta").write_text(
+        json.dumps({"animation": {"frametime": 6, "interpolate": True}}, indent=2) + "\n", encoding="utf-8")
+    return len(inside) / 256.0
+
+
 # ================================================================== interfaces ornamentadas
 def filigree(d, x, y, flip_x=False, flip_y=False, color=G):
     """Ornamento de canto 7x7."""
@@ -839,6 +883,7 @@ def generate():
     grimoire_assets()
     workbench_assets()
     crystal_animated()
+    crystal_fragment()
     save(workbench_gui(), "gui/arcane_workbench.png")
     save(grimoire_gui(), "gui/grimoire.png")
     save(mana_bar(), "gui/mana_bar.png")

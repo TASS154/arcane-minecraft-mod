@@ -155,3 +155,7 @@ Visto só nas fotos do roteiro automático (folha de contato em `run/screenshots
 - [ ] **Grimório caído:** morra no ar ou largue o grimório. Ele cai fechado e deitado no chão e fica ali, a qualquer distância do dono. Clique para recolher. Outro jogador também recolhe, mas o livro continua sendo seu.
 - [ ] **Bancada:** depois de gravar uma magia, nenhuma sombra solta sobre a bancada.
 - [ ] **Restaurar:** cratera grande (raio 16) longe de onde você já usou o Restaurar, e depois Restaurar no centro (raio 16): ela volta inteira em poucos segundos.
+
+## Revamp visual (8 dez 2026)
+
+- [ ] **Fragmento de cristal (F1):** NÃO visto em jogo. A textura de item agora é uma lasca com fundo transparente (cerca de 44% de cobertura), não o quadrado do bloco. Confira no inventário e na mão.

@@ -928,3 +928,10 @@ Acabamento:
   `RuinGuardianRenderer` usa o modelo próprio (escala 0,75), com a casca nas bones `shell_*`. Textura copiada do Blockbench.
   As animações do `.animation.json` ainda não tocam (andar, golpe e respirar são procedurais).
 - **Testes:** `HydraAimGameTests` (3 guinadas e a escolha por hitbox), `HydraNeckTest` (JUnit). NÃO visto em jogo.
+
+- **Patas da Hidra (9 dez):** `HydraStance` (lógica pura) dá a cada pata um apoio no chão; ela só troca de apoio quando
+  o apoio passa de `hydraStepLimit` escalas do ponto de descanso, com troca interpolada (sobe, avança, desce) e no máximo
+  uma pata no ar por vez (até 3 se uma estiver muito atrás). O corpo inteiro acompanha a média da altura dos apoios
+  (limitada por `hydraBodyFollow`), em vez de flutuar sobre um ponto. Parada, a animação das patas é a de sempre; só o peso
+  desloca o corpo. Config central em `ArcaneConfig` (`hydraFootRadius`, `hydraStepLimit`, `hydraStepTicks`,
+  `hydraStepLift`, `hydraBodyFollow`). Testes: `HydraStanceGameTests` (3). NÃO visto em jogo.

@@ -28,6 +28,7 @@ Correção de mira, pescoços e modelo, feita sem teste visual. Só a lógica do
 - [ ] **Pescoços sem atravessar** (estágio 14, 9 cabeças): conferir se os desvios (`clearNecks`) parecem naturais e não tremem; os dois primeiros gomos não são checados (nascem juntos).
 - [ ] **Variação**: paleta por semente e glifo (6 paletas); só 1 modelo por enquanto (`HydraLooks.MODEL_COUNT`).
 - [ ] **Guardião** com o modelo novo (`RuinGuardianGeo`, gerado do export): escala 0,75, casca de gelo nos ombros/peito/coroa, andar e golpe; a hitbox continua 0,7 x 2,1 (decisão: aumentar?). Conferir orientação esquerda/direita e a textura.
+- [ ] **Patas e corpo da Hidra grande** (apoios por pata, corpo pela média): conferir em terreno irregular se o corpo não flutua, se a troca de passo parece natural (valores em `ArcaneConfig`: `hydraStepLimit`, `hydraStepTicks`, `hydraStepLift`, `hydraFootRadius`, `hydraBodyFollow`) e se a perna não se deforma com degraus grandes.
 
 ## P1b: adendo de 25 nov (Fases H a N), NÃO visto nem ouvido em jogo
 

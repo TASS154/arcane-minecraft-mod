@@ -42,6 +42,7 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.BooleanValue CUTSCENES;
   public static final ForgeConfigSpec.DoubleValue CONTROL_MANA_PER_LEVEL;
   public static final ForgeConfigSpec.IntValue HYDRA_BREAKOUT_SECONDS;
+  public static final ForgeConfigSpec.DoubleValue HYDRA_FOOT_RADIUS, HYDRA_STEP_LIMIT, HYDRA_STEP_TICKS, HYDRA_STEP_LIFT, HYDRA_BODY_FOLLOW;
   public static final ForgeConfigSpec.IntValue CRATER_MAX_RADIUS;
   public static final ForgeConfigSpec.IntValue CRATER_BLOCKS_PER_TICK;
   public static final ForgeConfigSpec.DoubleValue CRATER_SPREAD_SPEED;
@@ -180,6 +181,16 @@ public class ArcaneConfig {
         .define("cutscenes", true);
     HYDRA_BREAKOUT_SECONDS = builder.comment("Seconds an awake Hydra of stage 5+ stays in its lair before it digs its way to the surface (it leaves sooner if nobody fights it for a third of this time)")
         .defineInRange("hydraBreakoutSeconds", 180, 10, 36000);
+    HYDRA_FOOT_RADIUS = builder.comment("Hydra legs (visual): multiplier of how far apart the resting footholds are (1 = the model's legs)")
+        .defineInRange("hydraFootRadius", 1.0, 0.5, 2.0);
+    HYDRA_STEP_LIMIT = builder.comment("Hydra legs (visual): a foot only steps to a new foothold when its planted point is farther than this from its resting point, in Hydra scales (the stage scale)")
+        .defineInRange("hydraStepLimit", 0.45, 0.1, 2.0);
+    HYDRA_STEP_TICKS = builder.comment("Hydra legs (visual): ticks a step takes (the foot lifts, moves and lands, interpolated)")
+        .defineInRange("hydraStepTicks", 8.0, 2.0, 40.0);
+    HYDRA_STEP_LIFT = builder.comment("Hydra legs (visual): how high the foot rises during a step, in Hydra scales")
+        .defineInRange("hydraStepLift", 0.12, 0.0, 1.0);
+    HYDRA_BODY_FOLLOW = builder.comment("Hydra body (visual): the most the body rises or sinks to follow the average height of its footholds, in Hydra scales")
+        .defineInRange("hydraBodyFollow", 0.8, 0.0, 3.0);
     AREA_HARD_CAPS = builder.comment("Keep the fixed maximum radius of area spells/forms (24 to 64 blocks). false = no fixed maximum, only the crystal and charge limits apply")
         .define("areaHardCaps", true);
     RITUAL_MIN_COMPLETENESS = builder.comment("Fraction of the circle's traces that must be drawn for a ritual to work")

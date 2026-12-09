@@ -3,6 +3,7 @@ package com.arcane.client.render;
 import com.arcane.entity.HydraEntity;
 import com.arcane.entity.HydraLooks;
 import com.arcane.entity.HydraNeck;
+import com.arcane.entity.HydraStance;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HierarchicalModel;
@@ -55,6 +56,9 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
    */
   /** Altura suavizada de cada Hidra (cliente): o corpo sobe e desce devagar quando ela pisa num degrau grande. */
   private static final java.util.Map<Integer, double[]> SMOOTH_Y = new java.util.HashMap<>();
+  /** Apoios das patas de cada Hidra (cliente) e o tick do ultimo quadro. */
+  static final java.util.Map<Integer, HydraStance> STANCE = new java.util.HashMap<>();
+  private static final java.util.Map<Integer, Float> STANCE_AGE = new java.util.HashMap<>();
 
   @Override
   public void render(HydraEntity e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
@@ -67,8 +71,21 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
     if (Math.abs(ey - sy[0]) > 12) sy[0] = ey; // teleporte: nao suaviza
     sy[0] += (ey - sy[0]) * (1 - Math.exp(-dt / 0.35));
     this.model = models[Math.min(models.length - 1, HydraLooks.modelIndex(HydraLooks.seedOf(e.getUUID()), e.variant()))];
+    // apoios das patas: o corpo acompanha a media da altura deles (nao fica flutuando sobre um ponto so)
+    HydraStance stance = STANCE.computeIfAbsent(e.getId(), id -> new HydraStance());
+    if (STANCE.size() > 32) STANCE.keySet().removeIf(id -> e.level().getEntity(id) == null);
+    float nowAge = e.tickCount + partial;
+    Float prevAge = STANCE_AGE.put(e.getId(), nowAge);
+    double dTicks = prevAge == null ? 0 : Math.max(0, Math.min(5, nowAge - prevAge));
+    double scaleNow = HydraEntity.scaleFor(e.stage());
+    var pos0 = e.getPosition(partial);
+    if (!e.sealed()) {
+      stance.update(pos0.x, pos0.y, pos0.z, net.minecraft.util.Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot), scaleNow, dTicks, HydraStance.Params.fromConfig(),
+          (x, z, y) -> HydraModel.groundAt(e.level(), x, y, z, Math.max(2, scaleNow * 1.2)));
+    }
+    double follow = e.sealed() ? 0 : stance.bodyOffset(pos0.y);
     pose.pushPose();
-    pose.translate(0, sy[0] - ey, 0);
+    pose.translate(0, (sy[0] - ey) + follow, 0);
     super.render(e, yaw, partial, pose, buffers, light);
     pose.popPose();
     float age = e.tickCount + partial;
@@ -179,7 +196,7 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
     private final ModelPart root, body, chest, spikes, fins, crystals;
     /** Inclinacao do tronco: as patas da frente sao mais altas, o peito sobe e as ancas descem. */
     private static final float BODY_TILT = -0.22f;
-    private static final int[][] LEG_POS = {{-11, -20}, {11, -20}, {-8, 19}, {8, 19}};
+    private static final int[][] LEG_POS = HydraStance.LEG_POS;
     private final ModelPart[] tail = new ModelPart[TAIL];
     private final ModelPart[] thigh = new ModelPart[4], shin = new ModelPart[4], meta = new ModelPart[4], foot = new ModelPart[4];
     private final ModelPart[][] neck = new ModelPart[NECKS][SEG];
@@ -593,34 +610,36 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
       }
     }
 
-    /** Pes no chao: cada pata procura o chao embaixo dela; o corpo inclina e as patas esticam ou dobram. */
+    /**
+     * Pes nos apoios: cada pata alcanca o seu ponto de apoio (planta no chao, sobe e avanca so quando troca de apoio). O
+     * corpo inteiro ja foi deslocado pela media dos apoios (ver render), entao aqui so entra a diferenca de cada pata
+     * em relacao a media, o deslocamento do pe em relacao ao descanso e a inclinacao do tronco. Parada, a pata mantem a
+     * animacao de sempre: so o peso desloca o corpo.
+     */
     private void feetOnGround(HydraEntity e) {
-      var level = e.level();
-      if (level == null || e.isPassenger()) return;
+      HydraStance st = STANCE.get(e.getId());
+      if (st == null || e.isPassenger() || e.sealed()) return;
       double scale = HydraEntity.scaleFor(e.stage());
-      double yaw = Math.toRadians(e.yBodyRot);
-      double cos = Math.cos(yaw), sin = Math.sin(yaw);
+      double avg = st.averageGround();
       float[] off = new float[4];
-      int[][] legPos = LEG_POS;
       for (int i = 0; i < 4; i++) {
-        // posicao do pe no mundo (modelo: -Z e a frente; o renderer gira 180 - yaw)
-        double lx = -legPos[i][0] * scale / 16.0, lz = -legPos[i][1] * scale / 16.0;
-        double wx = e.getX() + lx * cos - lz * sin, wz = e.getZ() + lx * sin + lz * cos;
-        double ground = groundAt(level, wx, e.getY(), wz, Math.max(2, scale * 1.2));
-        off[i] = (float) Mth.clamp((ground - e.getY()) * 16.0 / scale, -9, 9); // em pixels do modelo
+        double lift = st.foot(i).y - avg; // inclui o arco do passo
+        off[i] = (float) Mth.clamp(lift * 16.0 / scale, -14, 14); // em pixels do modelo (+ = pe acima da media)
       }
       for (int i = 0; i < 4; i++) {
         thigh[i].y -= off[i];
         shin[i].xRot += Math.min(0f, off[i]) * 0.04f;
+        // pe atras ou adiante do descanso: a perna acompanha (o apoio fica no chao enquanto o corpo anda)
+        double ahead = st.aheadOfRest(i, e.yBodyRot);
+        thigh[i].xRot -= (float) Mth.clamp(ahead / (scale * 1.4), -0.5, 0.5) * 0.6f;
       }
       float front = (off[0] + off[1]) / 2f, back = (off[2] + off[3]) / 2f, left = (off[0] + off[2]) / 2f, right = (off[1] + off[3]) / 2f;
       body.xRot += (float) Math.atan2(front - back, 39) * 0.8f;
       body.zRot += (float) Math.atan2(right - left, 20) * 0.6f;
-      body.y -= (front + back) / 2f * 0.5f;
     }
 
     /** Altura do chao numa coluna (o primeiro bloco solido descendo de cima do corpo). */
-    private static double groundAt(net.minecraft.world.level.Level level, double x, double y, double z, double range) {
+    static double groundAt(net.minecraft.world.level.Level level, double x, double y, double z, double range) {
       var p = new net.minecraft.core.BlockPos.MutableBlockPos();
       int top = (int) Math.floor(y + range), bottom = (int) Math.floor(y - range);
       for (int yy = top; yy >= bottom; yy--) {

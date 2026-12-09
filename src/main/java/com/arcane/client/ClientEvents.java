@@ -70,6 +70,7 @@ public class ClientEvents {
     }
     if (event.phase != TickEvent.Phase.END) return;
     ClientCasting.tick();
+    com.arcane.client.compat.RenderCompat.tick();
     var mc = net.minecraft.client.Minecraft.getInstance();
     if (mc.player == null || mc.level == null || mc.level.getGameTime() % 4 != 0) return;
     ItemStack held = mc.player.getMainHandItem().getItem() instanceof com.arcane.item.ArcaneCompassItem ? mc.player.getMainHandItem()

@@ -39,6 +39,7 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.IntValue INK_UNITS_PER_GLYPH;
   public static final ForgeConfigSpec.BooleanValue AIR_DRAWINGS_NEVER_FADE;
   public static final ForgeConfigSpec.BooleanValue HYDRA_DEVASTATION;
+  public static final ForgeConfigSpec.BooleanValue CUTSCENES;
   public static final ForgeConfigSpec.DoubleValue CONTROL_MANA_PER_LEVEL;
   public static final ForgeConfigSpec.IntValue HYDRA_BREAKOUT_SECONDS;
   public static final ForgeConfigSpec.IntValue CRATER_MAX_RADIUS;
@@ -175,6 +176,8 @@ public class ArcaneConfig {
         .defineInRange("controlManaPerLevel", 1.0, 0.0, 10.0);
     HYDRA_DEVASTATION = builder.comment("true = awake Hydras of stage 5 or more destroy the terrain (craters, fire, storms) and can burst out of their lair. Also needs the mobGriefing game rule")
         .define("hydraDevastation", true);
+    CUTSCENES = builder.comment("true = casting an original glyph (Stop Time, Rewind, Spatial Collapse...) sends the caster a short cutscene (black bars, FOV). The client option 'cutscenes' can still turn it off per player")
+        .define("cutscenes", true);
     HYDRA_BREAKOUT_SECONDS = builder.comment("Seconds an awake Hydra of stage 5+ stays in its lair before it digs its way to the surface (it leaves sooner if nobody fights it for a third of this time)")
         .defineInRange("hydraBreakoutSeconds", 180, 10, 36000);
     AREA_HARD_CAPS = builder.comment("Keep the fixed maximum radius of area spells/forms (24 to 64 blocks). false = no fixed maximum, only the crystal and charge limits apply")

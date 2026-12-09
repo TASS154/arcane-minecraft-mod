@@ -48,6 +48,7 @@ public class ClientSetup {
   @SubscribeEvent
   public static void onClientSetup(FMLClientSetupEvent event) {
     event.enqueueWork(() -> MenuScreens.register(ModMenuTypes.ARCANE_WORKBENCH.get(), ArcaneWorkbenchScreen::new));
+    event.enqueueWork(com.arcane.client.compat.RenderCompat::init);
     // Cetro: a ponta e a haste escolhem o modelo (ver models/item/scepter.json).
     event.enqueueWork(() -> {
       net.minecraft.client.renderer.item.ItemProperties.register(com.arcane.registry.ModItems.MANA_COMPASS.get(), new net.minecraft.resources.ResourceLocation("arcane", "angle"),

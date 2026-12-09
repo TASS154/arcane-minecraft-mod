@@ -898,3 +898,5 @@ Acabamento:
 - **F1 (fragmento de cristal), feita:** `tools/gen_art_vfx.py` ganhou `crystal_fragment()`; a textura do item deixou de ser cópia da do bloco. Teste `CrystalFragmentTextureTest` (3). NÃO visto em jogo. Análise e decisões: `docs/REVAMP_ANALISE_OPUS.md` e `docs/DECISIONS.md` (item 24).
 
 - **F2 (Nuvem de Vapor com família `mist`), feita:** sprite macio de 4 quadros (`fx_mist_*`), `ElementFxParticle` com comportamento próprio, `Fx.vapor` deixa a água. Testes: `MistFamilyTest`, `MistCurvesTest`, GameTest `vaporParticlesUseTheMistFamilyNotWater`. Suíte: 382 GameTests obrigatórios verdes. NÃO visto em jogo.
+
+- **F3 (base de compatibilidade e regra `cutscenes`), feita:** `RenderCompat` detecta Embeddium/Rubidium e Oculus por ModList e reflexão (sem dependência de build); opções `postEffects`, `edgePulse`, `cutscenes` (ligadas); regra `cutscenes` em `WorldRules.ALL` fora dos perfis. Testes: `RenderCompatTest` (JUnit), `CutsceneRuleGameTests` (2). Suíte: 384 GameTests obrigatórios verdes. NÃO visto em jogo (layout da tela de opções e botão da regra). Embeddium e Oculus reais NÃO testados (pergunta (b) aberta).

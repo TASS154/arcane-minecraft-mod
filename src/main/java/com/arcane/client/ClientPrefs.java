@@ -20,6 +20,9 @@ public final class ClientPrefs {
   public static final ForgeConfigSpec.BooleanValue VOICE_HOVER;
   public static final ForgeConfigSpec.BooleanValue SIGNATURE_OWN;
   public static final ForgeConfigSpec.BooleanValue SIGNATURE_OTHERS;
+  public static final ForgeConfigSpec.BooleanValue POST_EFFECTS;
+  public static final ForgeConfigSpec.BooleanValue EDGE_PULSE;
+  public static final ForgeConfigSpec.BooleanValue CUTSCENES;
 
   static {
     ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -34,6 +37,9 @@ public final class ClientPrefs {
     VOICE_HOVER = b.comment("Play a glyph's note when hovering it in the grimoire").define("spellVoiceHover", false);
     SIGNATURE_OWN = b.comment("Show your own spell signature (a small accent and motif on your casts)").define("signatureOwn", true);
     SIGNATURE_OTHERS = b.comment("Show other players' spell signatures").define("signatureOthers", true);
+    POST_EFFECTS = b.comment("Own post-processing passes (blur, grey, edge outline). Off or with an active Oculus shader pack = every effect falls back to plain geometry").define("postEffects", true);
+    EDGE_PULSE = b.comment("Show the Echo edge pulse (a ring that outlines the world around you)").define("edgePulse", true);
+    CUTSCENES = b.comment("Short camera framing (black bars, FOV) when you cast an original glyph. The world rule 'cutscenes' also has to be on").define("cutscenes", true);
     SPEC = b.build();
   }
 
@@ -56,6 +62,12 @@ public final class ClientPrefs {
   public static boolean signatureOwn() { return SIGNATURE_OWN.get(); }
 
   public static boolean signatureOthers() { return SIGNATURE_OTHERS.get(); }
+
+  public static boolean postEffects() { return POST_EFFECTS.get(); }
+
+  public static boolean edgePulse() { return EDGE_PULSE.get(); }
+
+  public static boolean cutscenes() { return CUTSCENES.get(); }
 
   /** Volume da voz em passos de 25% (0 volta ao 100%). */
   public static void cycleVoiceVolume() {

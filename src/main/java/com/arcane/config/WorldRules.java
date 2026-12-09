@@ -34,6 +34,8 @@ public final class WorldRules {
       new Rule("ritual_cap", RITUAL_CAPS, ArcaneConfig.RITUAL_MAX_PERCENT::get, v -> ArcaneConfig.RITUAL_MAX_PERCENT.set((int) v)),
       flag("unique_break", ArcaneConfig.UNIQUE_OFFERINGS_BREAK_CAP),
       flag("hydra_devastation", ArcaneConfig.HYDRA_DEVASTATION),
+      // Fora dos PROFILES de proposito: ligar ou desligar a cutscene nao muda o perfil detectado.
+      flag("cutscenes", ArcaneConfig.CUTSCENES),
       new Rule("profile", new double[] {1, 2, 3}, WorldRules::profile, v -> applyProfile((int) v)));
 
   /**

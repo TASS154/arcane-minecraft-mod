@@ -51,6 +51,7 @@ public class WorldRulesScreen extends Screen {
     for (int i = 0; i < NUMBERS.length; i++) add(right, y + i * 24, NUMBERS[i]);
     add(right, y + NUMBERS.length * 24, UNIQUE);
     add(left, y + FLAGS.length * 24, "hydra_devastation");
+    add(right, y + (NUMBERS.length + 1) * 24, "cutscenes");
     add(width / 2 - 90, y - 28, "profile");
     addRenderableWidget(Button.builder(Component.translatable("gui.arcane.grimoire.close"), b -> onClose())
         .bounds(width / 2 - 50, y + 150, 100, 20).build());
@@ -67,7 +68,7 @@ public class WorldRulesScreen extends Screen {
     double v = values.getOrDefault(key, 0.0);
     String name = "gui.arcane.rule." + key;
     if (key.equals("profile")) return Component.translatable(name, Component.translatable("gui.arcane.rule.profile." + (int) v));
-    if (key.equals("hydra_devastation")) return Component.translatable(name, Component.translatable(v > 0.5 ? "gui.arcane.on" : "gui.arcane.off"));
+    if (key.equals("hydra_devastation") || key.equals("cutscenes")) return Component.translatable(name, Component.translatable(v > 0.5 ? "gui.arcane.on" : "gui.arcane.off"));
     for (String f : FLAGS) if (f.equals(key)) return Component.translatable(name, Component.translatable(v > 0.5 ? "gui.arcane.on" : "gui.arcane.off"));
     if (key.equals(UNIQUE)) return Component.translatable(name, Component.translatable(v > 0.5 ? "gui.arcane.on" : "gui.arcane.off"));
     if (v <= 0) return Component.translatable(name, Component.translatable("gui.arcane.rule.unlimited"));

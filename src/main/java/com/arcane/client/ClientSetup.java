@@ -112,6 +112,9 @@ public class ClientSetup {
     // Sombra Brincalhona: o modelo vem do JSON Bedrock do Blockbench (lido do classpath: este evento roda antes dos recursos).
     event.registerLayerDefinition(com.arcane.client.render.model.PlayfulShadowModel.LAYER,
         () -> com.arcane.client.render.model.BedrockModelLoader.load("playful_shadow"));
+    // Boneco de Treino: poste do Blockbench (mesmo carregador).
+    event.registerLayerDefinition(com.arcane.client.render.model.TrainingPostModel.LAYER,
+        () -> com.arcane.client.render.model.BedrockModelLoader.load("training_post"));
   }
 
   @SubscribeEvent

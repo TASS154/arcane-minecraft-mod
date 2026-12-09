@@ -1,0 +1,314 @@
+[
+ {
+  "id": "tp01",
+  "action": "new_model",
+  "format": "bedrock",
+  "name": "training_post",
+  "texture_size": [
+   64,
+   64
+  ]
+ },
+ {
+  "id": "tp02",
+  "action": "add_group",
+  "name": "base",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "tp03",
+  "action": "add_group",
+  "name": "post",
+  "origin": [
+   0,
+   2,
+   0
+  ]
+ },
+ {
+  "id": "tp04",
+  "action": "add_group",
+  "name": "crossbar",
+  "origin": [
+   0,
+   18.5,
+   0
+  ]
+ },
+ {
+  "id": "tp05",
+  "action": "add_group",
+  "name": "head",
+  "origin": [
+   0,
+   22,
+   0
+  ]
+ },
+ {
+  "id": "tp06",
+  "action": "add_group",
+  "name": "plate_chest",
+  "origin": [
+   0,
+   13,
+   -2
+  ]
+ },
+ {
+  "id": "tp07",
+  "action": "add_group",
+  "name": "plate_shoulders",
+  "origin": [
+   0,
+   18.5,
+   0
+  ]
+ },
+ {
+  "id": "tp08",
+  "action": "add_group",
+  "name": "plate_helm",
+  "origin": [
+   0,
+   26,
+   -5
+  ]
+ },
+ {
+  "id": "tp09",
+  "action": "add_cube",
+  "name": "base",
+  "group": "base",
+  "from": [
+   -5,
+   0,
+   -5
+  ],
+  "to": [
+   5,
+   2,
+   5
+  ],
+  "uv_offset": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "tp10",
+  "action": "add_cube",
+  "name": "post",
+  "group": "post",
+  "from": [
+   -2,
+   2,
+   -2
+  ],
+  "to": [
+   2,
+   22,
+   2
+  ],
+  "uv_offset": [
+   40,
+   0
+  ]
+ },
+ {
+  "id": "tp11",
+  "action": "add_cube",
+  "name": "crossbar",
+  "group": "crossbar",
+  "from": [
+   -8,
+   17,
+   -1.5
+  ],
+  "to": [
+   8,
+   20,
+   1.5
+  ],
+  "uv_offset": [
+   0,
+   12
+  ]
+ },
+ {
+  "id": "tp12",
+  "action": "add_cube",
+  "name": "head",
+  "group": "head",
+  "from": [
+   -4,
+   22,
+   -4
+  ],
+  "to": [
+   4,
+   29,
+   4
+  ],
+  "uv_offset": [
+   0,
+   18
+  ]
+ },
+ {
+  "id": "tp13",
+  "action": "add_cube",
+  "name": "head_cap",
+  "group": "head",
+  "from": [
+   -3,
+   29,
+   -3
+  ],
+  "to": [
+   3,
+   30,
+   3
+  ],
+  "uv_offset": [
+   32,
+   24
+  ]
+ },
+ {
+  "id": "tp14",
+  "action": "add_cube",
+  "name": "head_round_x",
+  "group": "head",
+  "from": [
+   -5,
+   23,
+   -3
+  ],
+  "to": [
+   5,
+   28,
+   3
+  ],
+  "uv_offset": [
+   0,
+   33
+  ]
+ },
+ {
+  "id": "tp15",
+  "action": "add_cube",
+  "name": "head_round_z",
+  "group": "head",
+  "from": [
+   -3,
+   23.5,
+   -5
+  ],
+  "to": [
+   3,
+   27.5,
+   5
+  ],
+  "uv_offset": [
+   0,
+   44
+  ]
+ },
+ {
+  "id": "tp16",
+  "action": "add_cube",
+  "name": "plate_chest",
+  "group": "plate_chest",
+  "from": [
+   -3,
+   10,
+   -3
+  ],
+  "to": [
+   3,
+   16,
+   -2
+  ],
+  "uv_offset": [
+   32,
+   33
+  ]
+ },
+ {
+  "id": "tp17",
+  "action": "add_cube",
+  "name": "shoulder_right",
+  "group": "plate_shoulders",
+  "from": [
+   -8,
+   16,
+   -2.5
+  ],
+  "to": [
+   -4,
+   21,
+   2.5
+  ],
+  "uv_offset": [
+   46,
+   33
+  ],
+  "inflate": 0.2
+ },
+ {
+  "id": "tp18",
+  "action": "add_cube",
+  "name": "shoulder_left",
+  "group": "plate_shoulders",
+  "from": [
+   4,
+   16,
+   -2.5
+  ],
+  "to": [
+   8,
+   21,
+   2.5
+  ],
+  "uv_offset": [
+   46,
+   43
+  ],
+  "inflate": 0.2
+ },
+ {
+  "id": "tp19",
+  "action": "add_cube",
+  "name": "plate_helm",
+  "group": "plate_helm",
+  "from": [
+   -4,
+   25,
+   -6
+  ],
+  "to": [
+   4,
+   27,
+   -5
+  ],
+  "uv_offset": [
+   32,
+   59
+  ],
+  "inflate": 0.1
+ },
+ {
+  "id": "tp20",
+  "action": "status"
+ },
+ {
+  "id": "tp21",
+  "action": "export",
+  "path": "C:/Users/Thiago/Downloads/arcane-minecraft-mod/src/main/resources/assets/arcane/models/entity/training_post.json"
+ }
+]

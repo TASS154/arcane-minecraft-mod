@@ -23,9 +23,28 @@ class BedrockModelBakeTest {
   }
 
   @Test
+  void loaderBuildsTheTrainingPostAndTheTierTogglesThePlates() {
+    var root = BedrockModelLoader.load("training_post").bakeRoot();
+    for (String bone : TrainingPostModel.BONES) assertTrue(root.hasChild(bone), "falta o osso " + bone);
+    var model = new TrainingPostModel(root);
+    int[][] shown = {{}, {0}, {0, 1}, {0, 1, 2}};
+    var plates = TrainingPlates.Plate.values();
+    for (int tier = 0; tier < shown.length; tier++) {
+      model.applyTier(tier);
+      for (var plate : plates) {
+        boolean expected = false;
+        for (int i : shown[tier]) if (i == plate.ordinal()) expected = true;
+        assertEquals(expected, model.plateVisible(plate), "nivel " + tier + ", placa " + plate);
+      }
+    }
+  }
+
+  @Test
   void loaderTextMatchesTheFileOnDisk() throws IOException {
     String disk = Files.readString(Path.of("src/main/resources/assets/arcane/models/entity/playful_shadow.json"), StandardCharsets.UTF_8);
     assertEquals(disk, BedrockModelLoader.read("playful_shadow"));
+    String post = Files.readString(Path.of("src/main/resources/assets/arcane/models/entity/training_post.json"), StandardCharsets.UTF_8);
+    assertEquals(post, BedrockModelLoader.read("training_post"));
   }
 
   @Test

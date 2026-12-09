@@ -5,12 +5,12 @@ import com.arcane.training.HeartText;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayers;
+import com.arcane.client.render.model.TrainingPlates;
+import com.arcane.client.render.model.TrainingPostModel;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
-import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
@@ -20,18 +20,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Boneco de Treino: corpo humanoide com armadura e um letreiro sobre a cabeca (barra de coracoes, ultimo golpe em
- * coracoes, media por segundo, tags de estado, mana da ultima conjuracao, armadura e perfil). NAO visto em jogo.
+ * Boneco de Treino: um OBJETO (poste de madeira com cabeca redonda e barra transversal, {@link TrainingPostModel}), nao
+ * um corpo humanoide. O nivel de armadura aparece como placas cumulativas tingidas. Sobre a cabeca fica o letreiro
+ * (barra de coracoes, ultimo golpe em coracoes, media por segundo, tags de estado, mana da ultima conjuracao, armadura
+ * e perfil). NAO visto em jogo.
  */
-public class ArcaneDummyRenderer extends HumanoidMobRenderer<ArcaneDummyEntity, HumanoidModel<ArcaneDummyEntity>> {
-  private static final ResourceLocation TEXTURE = new ResourceLocation("arcane", "textures/entity/training_dummy.png");
+public class ArcaneDummyRenderer extends MobRenderer<ArcaneDummyEntity, TrainingPostModel> {
+  private static final ResourceLocation TEXTURE = TrainingPostModel.TEXTURE;
+  /** Raio da sombra no chao (provisorio). */
+  private static final float SHADOW_RADIUS = 0.45f;
   private static final int RED = 0xFF3A3A, HALF = 0xFF9A9A, EMPTY = 0x4A4A4A;
   private static final int[] TAG_COLORS = {0x4AA8FF, 0xFF8C28, 0xA8E4FF, 0xE0B0FF, 0x78EB46, 0xB0B0B0};
 
   public ArcaneDummyRenderer(EntityRendererProvider.Context ctx) {
-    super(ctx, new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE)), 0.5f);
-    addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
-        new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR)), ctx.getModelManager()));
+    super(ctx, new TrainingPostModel(ctx.bakeLayer(TrainingPostModel.LAYER)), SHADOW_RADIUS);
+  }
+
+  /** Balanca no pe do poste ao apanhar (sem a pose de morte de criatura: o boneco nunca morre). */
+  @Override
+  protected void setupRotations(ArcaneDummyEntity dummy, PoseStack pose, float bob, float bodyYaw, float partial) {
+    super.setupRotations(dummy, pose, bob, bodyYaw, partial);
+    float wobble = TrainingPlates.hurtWobble(dummy.hurtTime, dummy.hurtDuration);
+    if (wobble != 0f) pose.mulPose(Axis.ZP.rotationDegrees(wobble));
   }
 
   @Override

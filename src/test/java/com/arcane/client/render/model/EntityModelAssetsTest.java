@@ -123,4 +123,89 @@ class EntityModelAssetsTest {
       }
     }
   }
+
+  // --- training_post (boneco de treino): poste, barra, cabeca e tres placas por nivel de armadura ---
+
+  @Test
+  void trainingPostModelIsValidWithTheExpectedBonesAndCubes() throws IOException {
+    var g = load("training_post");
+    assertEquals("geometry.training_post", g.identifier());
+    assertEquals(64, g.texW());
+    assertEquals(64, g.texH());
+    assertEquals(Set.copyOf(TrainingPostModel.BONES), Set.copyOf(g.bones().stream().map(BedrockGeometry.Bone::name).toList()), "ossos");
+    assertEquals(TrainingPostModel.BONES.size(), g.bones().size(), "sem osso repetido");
+    for (var bone : g.bones()) assertNull(bone.parent(), bone.name() + ": todos os ossos na raiz");
+    assertUvBoxesFit(g);
+
+    // osso, pivo, from, to (Blockbench), UV. A faixa Z da cabeca (head_round_z) tem 23,5..27,5 em Y (e nao 23..28 da analise)
+    // para nao brigar de profundidade (z-fighting) com o topo e o fundo da faixa X, que ocupa a mesma area.
+    Object[][] expected = {
+        {"base", new float[] {0, 0, 0}, new float[] {-5, 0, -5}, new float[] {5, 2, 5}, 0, 0},
+        {"post", new float[] {0, 2, 0}, new float[] {-2, 2, -2}, new float[] {2, 22, 2}, 40, 0},
+        {"crossbar", new float[] {0, 18.5f, 0}, new float[] {-8, 17, -1.5f}, new float[] {8, 20, 1.5f}, 0, 12},
+        {"head", new float[] {0, 22, 0}, new float[] {-4, 22, -4}, new float[] {4, 29, 4}, 0, 18},
+        {"head", new float[] {0, 22, 0}, new float[] {-3, 29, -3}, new float[] {3, 30, 3}, 32, 24},
+        {"head", new float[] {0, 22, 0}, new float[] {-5, 23, -3}, new float[] {5, 28, 3}, 0, 33},
+        {"head", new float[] {0, 22, 0}, new float[] {-3, 23.5f, -5}, new float[] {3, 27.5f, 5}, 0, 44},
+        {"plate_chest", new float[] {0, 13, -2}, new float[] {-3, 10, -3}, new float[] {3, 16, -2}, 32, 33},
+        {"plate_shoulders", new float[] {0, 18.5f, 0}, new float[] {-8, 16, -2.5f}, new float[] {-4, 21, 2.5f}, 46, 33},
+        {"plate_shoulders", new float[] {0, 18.5f, 0}, new float[] {4, 16, -2.5f}, new float[] {8, 21, 2.5f}, 46, 43},
+        {"plate_helm", new float[] {0, 26, -5}, new float[] {-4, 25, -6}, new float[] {4, 27, -5}, 32, 59},
+    };
+    for (Object[] e : expected) {
+      var bone = g.bone((String) e[0]);
+      assertNotNull(bone, (String) e[0]);
+      float[] pivot = (float[]) e[1], from = (float[]) e[2], to = (float[]) e[3];
+      assertArrayEquals(new float[] {pivot[0], 24 - pivot[1], pivot[2]}, bone.offset(), 1e-4f, e[0] + ": offset");
+      boolean found = false;
+      for (var box : bone.boxes()) {
+        float[] min = {from[0] - pivot[0], pivot[1] - to[1], from[2] - pivot[2]};
+        float[] size = {to[0] - from[0], to[1] - from[1], to[2] - from[2]};
+        if (box.u() == (int) e[4] && box.v() == (int) e[5] && close(box.min(), min) && close(box.size(), size)) found = true;
+      }
+      assertTrue(found, "falta o cubo de " + e[0] + " em " + java.util.Arrays.toString(from) + " ate " + java.util.Arrays.toString(to));
+    }
+    assertEquals(expected.length, g.bones().stream().mapToInt(b -> b.boxes().size()).sum(), "numero de cubos");
+
+    // cabe na hitbox (1,95 bloco = 31,2 px) e e um objeto, nao uma figura humana: mais largo (barra de 16 px) que a hitbox (9,6 px)
+    float top = 0, widest = 0;
+    for (var bone : g.bones()) {
+      for (var box : bone.boxes()) {
+        float yTop = 24 - bone.offset()[1] - box.min()[1];
+        top = Math.max(top, yTop);
+        widest = Math.max(widest, box.size()[0]);
+      }
+    }
+    assertTrue(top <= 31f, "altura " + top + " px passa da hitbox de 1,95 bloco");
+    assertEquals(30f, top, 1e-4f, "a cabeca fecha em 30 px");
+    assertTrue(widest >= 16f, "a barra transversal deve ser a peca mais larga");
+  }
+
+  @Test
+  void trainingPostTextureMatchesTheModelCanvasAndThePlatesAreNeutralGray() throws IOException {
+    var g = load("training_post");
+    Path png = TEXTURES.resolve("training_post.png");
+    assertTrue(Files.isRegularFile(png), "falta a textura " + png);
+    BufferedImage img = ImageIO.read(png.toFile());
+    assertNotNull(img, "PNG ilegivel");
+    assertEquals(g.texW(), img.getWidth());
+    assertEquals(g.texH(), img.getHeight());
+    for (var bone : g.bones()) {
+      boolean plate = bone.name().startsWith("plate_");
+      for (var box : bone.boxes()) {
+        int w = Math.round(box.size()[0]), h = Math.round(box.size()[1]), d = Math.round(box.size()[2]);
+        assertEquals(255, img.getRGB(box.u() + d + w / 2, box.v() + d + h / 2) >>> 24, bone.name() + ": a face da frente nao foi pintada");
+        if (!plate) continue;
+        // a cor do nivel multiplica a textura: a placa precisa ser cinza neutro e claro, senao a tinta sai errada
+        for (int x = box.u() + d; x < box.u() + d + w; x++) {
+          for (int y = box.v() + d; y < box.v() + d + h; y++) {
+            int rgb = img.getRGB(x, y);
+            int r = (rgb >> 16) & 0xFF, gg = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+            assertTrue(Math.abs(r - gg) <= 12 && Math.abs(gg - b) <= 12, bone.name() + ": placa nao neutra em " + x + "," + y);
+            assertTrue(r >= 120, bone.name() + ": placa escura demais para receber tinta em " + x + "," + y);
+          }
+        }
+      }
+    }
+  }
 }

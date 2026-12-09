@@ -29,3 +29,5 @@ repo
 # execucao local
 logs/
 run/
+tools/blockbench/bridge/result.json
+tools/blockbench/bridge/command.json

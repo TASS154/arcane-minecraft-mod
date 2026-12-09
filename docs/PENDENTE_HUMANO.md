@@ -26,8 +26,8 @@ Correção de mira, pescoços e modelo, feita sem teste visual. Só a lógica do
 - [ ] **Cabeça ociosa x travada**: só a ociosa sobe e desce; travada no alvo fica parada; ao soltar o alvo, a cabeça volta suave (sem teleporte).
 - [ ] **De cima**: fora do alcance de mordida a cabeça encara o alvo no alto e o pescoço alonga um pouco; só desce ao morder. Magia sai de cabeça erguida.
 - [ ] **Pescoços sem atravessar** (estágio 14, 9 cabeças): conferir se os desvios (`clearNecks`) parecem naturais e não tremem; os dois primeiros gomos não são checados (nascem juntos).
-- [ ] **Variação**: paleta por semente e glifo (6 paletas); só 1 modelo por enquanto (`HydraLooks.MODEL_COUNT`).
-- [ ] **Guardião** com o modelo novo (`RuinGuardianGeo`, gerado do export): escala 0,75, casca de gelo nos ombros/peito/coroa, andar e golpe; a hitbox continua 0,7 x 2,1 (decisão: aumentar?). Conferir orientação esquerda/direita e a textura.
+- [ ] **Variação**: (atualizado 9 dez) cada glifo tem o seu modelo do Blockbench e variantes sorteadas pela semente (`HydraLooks.GLYPH_MODELS`); a paleta por semente só vale no modelo procedural (sem glifo).
+- [ ] **Guardião** com o modelo novo (lido do JSON do export, `GeoModels.RUIN_GUARDIAN`): escala 0,75, casca de gelo nos ombros/peito/coroa, andar e golpe; a hitbox continua 0,7 x 2,1 (decisão: aumentar?). Conferir orientação esquerda/direita e a textura.
 - [ ] **Patas e corpo da Hidra grande** (apoios por pata, corpo pela média): conferir em terreno irregular se o corpo não flutua, se a troca de passo parece natural (valores em `ArcaneConfig`: `hydraStepLimit`, `hydraStepTicks`, `hydraStepLift`, `hydraFootRadius`, `hydraBodyFollow`) e se a perna não se deforma com degraus grandes.
 
 ## P1b: adendo de 25 nov (Fases H a N), NÃO visto nem ouvido em jogo
@@ -201,3 +201,10 @@ Lista do que olhar, com comandos e blocos: `docs/LISTA_CONFERENCIA_MODELOS.md`. 
 - **Barreira Arcana:** sem export do Blockbench, continua com o cubo antigo.
 - **Cristal de Mana e Selo da Hidra** perderam a textura animada (`.mcmeta` antigo fica sem uso); os modelos novos são estáticos.
 - `tools/gen_geo_model.py` e o `RuinGuardianGeo.java` gerado saíram (o carregador lê o JSON). `tools/gen_summon_models.py` ficou sem efeito (os modelos procedurais do lobo e do golem saíram).
+
+## Hidra dos modelos do Blockbench: rugido e caminhada (9 dez): NÃO visto em jogo
+- [ ] **Rugido** (`/summon arcane:hydra ~ ~ ~ {HydraVariant:0,HydraStage:7}` e provoque o rugido, ou deixe-a acordar): os pescoços **sobem** de forma contínua (cerca de 0,5 s), cabeças erguidas, boca aberta; ao fim descem suave, sem teleporte.
+- [ ] **Pose parada e atacando:** pescoço em curva para cima (não pendurado); a mordida mostra o `attack` sobre o idle sem pular.
+- [ ] **Caminhada:** a Hidra anda com passo em diagonal das 4 patas, joelhos dobram no ar, corpo balança; os pés **não patinam** muito (se patinarem, ajuste `hydraWalkStride`); de perto e de longe, em estágios baixos e altos.
+- [ ] **Se aparecer espelhado ou torto** (esquerda e direita, ou algum pescoço virando para fora): me diga qual modelo; a convenção de sinal é o suspeito (`BedrockGeo`).
+- Números: `ArcaneConfig` (`hydraWalkSwing`, `hydraWalkLift`, `hydraWalkStride`, `hydraRoarLift`, `hydraPoseRate`) e `HydraGait` (corpo, cauda, boca).

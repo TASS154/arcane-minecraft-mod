@@ -43,6 +43,7 @@ public class ArcaneConfig {
   public static final ForgeConfigSpec.DoubleValue CONTROL_MANA_PER_LEVEL;
   public static final ForgeConfigSpec.IntValue HYDRA_BREAKOUT_SECONDS;
   public static final ForgeConfigSpec.DoubleValue HYDRA_FOOT_RADIUS, HYDRA_STEP_LIMIT, HYDRA_STEP_TICKS, HYDRA_STEP_LIFT, HYDRA_BODY_FOLLOW;
+  public static final ForgeConfigSpec.DoubleValue HYDRA_WALK_SWING, HYDRA_WALK_LIFT, HYDRA_WALK_STRIDE, HYDRA_ROAR_LIFT, HYDRA_POSE_RATE;
   public static final ForgeConfigSpec.IntValue CRATER_MAX_RADIUS;
   public static final ForgeConfigSpec.IntValue CRATER_BLOCKS_PER_TICK;
   public static final ForgeConfigSpec.DoubleValue CRATER_SPREAD_SPEED;
@@ -191,6 +192,16 @@ public class ArcaneConfig {
         .defineInRange("hydraStepLift", 0.12, 0.0, 1.0);
     HYDRA_BODY_FOLLOW = builder.comment("Hydra body (visual): the most the body rises or sinks to follow the average height of its footholds, in Hydra scales")
         .defineInRange("hydraBodyFollow", 0.8, 0.0, 3.0);
+    HYDRA_WALK_SWING = builder.comment("Hydra walk (visual, Blockbench models): how far each thigh swings forward and back, in degrees")
+        .defineInRange("hydraWalkSwing", 24.0, 0.0, 60.0);
+    HYDRA_WALK_LIFT = builder.comment("Hydra walk (visual, Blockbench models): how much the knee folds while the foot is carried forward, in degrees")
+        .defineInRange("hydraWalkLift", 32.0, 0.0, 80.0);
+    HYDRA_WALK_STRIDE = builder.comment("Hydra walk (visual, Blockbench models): blocks walked per full step cycle, in leg lengths (larger = slower steps)")
+        .defineInRange("hydraWalkStride", 1.3, 0.3, 4.0);
+    HYDRA_ROAR_LIFT = builder.comment("Hydra roar (visual, Blockbench models): how far the necks rise over the whole neck while roaring, in degrees")
+        .defineInRange("hydraRoarLift", 40.0, 0.0, 90.0);
+    HYDRA_POSE_RATE = builder.comment("Hydra poses (visual, Blockbench models): how fast roar, bite and walk blend in and out (fraction of the gap closed per tick, 0.05 = slow, 0.5 = fast)")
+        .defineInRange("hydraPoseRate", 0.18, 0.02, 1.0);
     AREA_HARD_CAPS = builder.comment("Keep the fixed maximum radius of area spells/forms (24 to 64 blocks). false = no fixed maximum, only the crystal and charge limits apply")
         .define("areaHardCaps", true);
     RITUAL_MIN_COMPLETENESS = builder.comment("Fraction of the circle's traces that must be drawn for a ritual to work")

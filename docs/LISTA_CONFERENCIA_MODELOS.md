@@ -12,7 +12,7 @@ Tamanhos e escalas ficam em `client/render/GeoModels` (escala visual, sombra e a
 ## Se algo aparecer errado em TODOS os modelos
 - **Bichos de cabeça para baixo, de costas ou espelhados (esquerda e direita trocadas):** é a conversão de eixos em `BedrockGeo.parse`. Avise qual deles.
 - **Roxo e preto:** textura faltando em `assets/arcane/textures/entity/geo/`. Avise o nome.
-- **Animação girando para o lado errado:** é o sinal da rotação (`GeoModel.mix`). Avise qual bone.
+- **Animação girando para o lado errado:** é o sinal da rotação (`BedrockGeo`/`GeoModel.mix`; corrigido em 9 dez: o Bedrock já usa a convenção do Java). Avise qual bone.
 
 ## 1. Hidras (um modelo por glifo, mais uma variante sorteada pela semente)
 Como ver: `/summon arcane:hydra ~ ~ ~ {HydraVariant:N,HydraStage:7}` (N = 0 a 6, na ordem abaixo; o comando `/arcane hydra <estágio>`
@@ -32,6 +32,7 @@ Para cada uma, confira:
 - O corpo é o do glifo (cada um tem forma e cor diferentes) e as olhos/veias brilham no escuro (camada `_glow`).
 - **Parada:** respira e mexe os pescoços (animação `idle`). **Atacando** (morder alguém): `attack`. **Selada ou fraca:** `stunned`. **Morrendo:** `death`.
 - Tamanho: a Hidra deve ter mais ou menos o tamanho do modelo antigo no mesmo estágio (a conta usa `GeoModels.HYDRA_BODY_REF_BLOCKS`; se vier grande ou pequena demais, é esse número).
+- **Rugido** (poder Rugido, despertar ou rugido ocioso): os pescoços sobem de forma contínua, a cabeça se ergue e a boca abre; ao fim descem sem pular. **Mordida:** o clipe `attack` do export toca uma vez por mordida, sobre o idle. **Caminhada** (própria, procedural): passo em diagonal das 4 patas, joelho dobra no ar, corpo e cauda balançam; o ciclo anda com a distância, então não patina muito.
 - Os pescoços viram para o alvo (limitado a cerca de 50 graus). Hidra de estágio baixo mostra menos cabeças que o modelo tem pescoços (as que faltam somem); cabeça arrancada some.
 - Petrificada (efeito Petrificado): fica de pedra.
 - Spawne duas Hidras do mesmo glifo com sementes diferentes (`/summon` várias vezes): algumas devem sair com a variante `ex`.

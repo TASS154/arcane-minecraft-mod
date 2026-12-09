@@ -110,6 +110,23 @@ public class GeoModelGameTests extends GameTestSupport {
     h.succeed();
   }
 
+  /** Andar e rugir das Hidras do Blockbench vem da config central, dentro dos limites, e a conta do passo e continua e sem saltos. */
+  @GameTest(template = "empty", batch = "geo_models_5")
+  public static void hydraGaitComesFromCentralConfig(GameTestHelper h) {
+    var p = com.arcane.entity.HydraGait.Params.fromConfig();
+    h.assertTrue(p.swingDeg() >= 0 && p.swingDeg() <= 60 && p.liftDeg() >= 0 && p.liftDeg() <= 80, "balanco e dobra dentro dos limites");
+    h.assertTrue(p.strideLegLengths() >= 0.3 && p.roarNeckDeg() >= 0 && p.roarNeckDeg() <= 90, "passo e rugido dentro dos limites");
+    h.assertTrue(p.poseRate() > 0 && p.poseRate() <= 1, "taxa de transicao valida");
+    double prev = com.arcane.entity.HydraGait.thigh(0, 0, 1, p);
+    for (double c = 0.01; c <= 1.0001; c += 0.01) {
+      double t = com.arcane.entity.HydraGait.thigh(0, c, 1, p);
+      h.assertTrue(Math.abs(t - prev) < 0.12 * p.swingDeg(), "sem salto no passo (c=" + c + ")");
+      prev = t;
+    }
+    h.assertTrue(com.arcane.entity.HydraGait.approach(0, 1, 1, p.poseRate()) < 1.0, "a transicao e gradual, nao um pulo");
+    h.succeed();
+  }
+
   private static boolean hasResource(String path) { return GeoAssets.exists(path); }
 
   private static boolean modelHasElements(String path) {

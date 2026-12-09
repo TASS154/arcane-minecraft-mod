@@ -83,4 +83,40 @@ class GeoModelsTest {
       }
     }
   }
+
+  /**
+   * Convencao de rotacao (o erro que fazia o pescoco descer): o Bedrock ja usa os sinais do Java. Com xRot positivo a frente desce,
+   * entao no repouso o pescoco da Hidra (que no Blockbench sobe) tem de ter a cabeca ACIMA da base, e as patas abrem para fora.
+   */
+  @Test
+  void hydraNeckRisesAndLegsSplayOutward() {
+    for (String name : hydraModels()) {
+      var root = BedrockGeo.layer(name).bakeRoot();
+      var bones = BedrockGeo.index(name, root);
+      // cinematica 2D (y para baixo, z para tras) ao longo do pescoco 0 ate a cabeca
+      double y = 0, z = 0, angle = 0;
+      double baseY = 0;
+      java.util.List<String> chain = new ArrayList<>();
+      for (int k = 0; bones.containsKey("neck0_" + k); k++) chain.add("neck0_" + k);
+      chain.add("head0");
+      boolean first = true;
+      for (String c : chain) {
+        var pose = bones.get(c).getInitialPose();
+        // o offset do filho e relativo ao pai e gira com ele
+        double oy = pose.y, oz = pose.z;
+        if (first) { y = oy; z = oz; baseY = y; first = false; }
+        else {
+          double cy = Math.cos(angle), sy = Math.sin(angle);
+          y += oy * cy - oz * sy;
+          z += oy * sy + oz * cy;
+        }
+        angle += pose.xRot;
+      }
+      assertTrue(y < baseY - 8, name + ": a cabeca fica acima da base do pescoco (y Java para baixo: " + y + " vs " + baseY + ")");
+      assertTrue(bones.get("neck0_0").getInitialPose().xRot < 0, name + ": a base do pescoco levanta");
+      var leg = bones.get("leg0").getInitialPose();
+      // pata do lado +x (esquerda do bicho): o pe abre para o lado de dentro de x positivo, ou seja, zRot negativo
+      assertEquals(Math.signum(leg.x), -Math.signum(leg.zRot), name + ": a pata abre para fora");
+    }
+  }
 }

@@ -27,7 +27,9 @@ import java.util.Map;
  *
  * <p>Conversao (Bedrock -> Java): o Bedrock cresce para cima em y e o Java para baixo, com o chao em y = 24; entao
  * pivo_java = (x, 24 - y, z) e cada caixa vira addBox(ox - px, py - oy - sy, oz - pz, sx, sy, sz). A rotacao de uma bone
- * troca o sinal de x e z (reflexo em y). Os UVs de caixa (texOffs) sao os mesmos. Cada bone vira um PartDefinition filho
+ * NAO troca de sinal: a rotacao do Bedrock ja segue a convencao do Java (x positivo inclina a frente para baixo, y positivo vira
+ * para a direita do bicho, z positivo...), igual a da cabeca nos modelos do vanilla; conferido contra o .bbmodel (o Blockbench
+ * guarda x e y com o sinal trocado em relacao ao export) e pelo desenho (pescoco sobe, patas abrem para fora). Os UVs de caixa (texOffs) sao os mesmos. Cada bone vira um PartDefinition filho
  * do seu pai. A frente do modelo e -Z nos dois.
  */
 public final class BedrockGeo {
@@ -37,7 +39,13 @@ public final class BedrockGeo {
   public record Bone(String name, String parent) {}
 
   /** Modelo lido: a camada, a hierarquia de bones e o topo do tronco (blocos), usado para dimensionar o modelo. */
-  public record Model(LayerDefinition layer, List<Bone> bones, float bodyTopBlocks, float heightBlocks) {}
+  public record Model(LayerDefinition layer, List<Bone> bones, float bodyTopBlocks, float heightBlocks, Map<String, float[]> pivots) {
+    /** Altura (blocos) do pivo de uma bone no modelo em repouso (0 se nao existe): ex. o quadril de uma pata. */
+    public float pivotHeightBlocks(String bone) {
+      float[] p = pivots.get(bone);
+      return p == null ? 0f : p[1] / 16f;
+    }
+  }
 
   private static final Map<String, Model> CACHE = new HashMap<>();
 
@@ -88,11 +96,13 @@ public final class BedrockGeo {
     Map<String, PartDefinition> defs = new HashMap<>();
     List<Bone> list = new ArrayList<>();
     float bodyTop = 0, top = 0;
+    Map<String, float[]> pivots = new HashMap<>();
     for (JsonObject b : order) {
       String name = b.get("name").getAsString();
       String parent = b.has("parent") ? b.get("parent").getAsString() : null;
       JsonArray pv = b.has("pivot") ? b.getAsJsonArray("pivot") : null;
       float px = pv == null ? 0 : f(pv, 0), py = pv == null ? 0 : f(pv, 1), pz = pv == null ? 0 : f(pv, 2);
+      pivots.put(name, new float[] {px, py, pz});
       float jx = px, jy = 24 - py, jz = pz;
       float ox = jx, oy = jy, oz = jz;
       PartDefinition parentDef = mesh.getRoot();
@@ -118,13 +128,13 @@ public final class BedrockGeo {
       PartPose pose = PartPose.offset(ox, oy, oz);
       if (b.has("rotation")) {
         JsonArray r = b.getAsJsonArray("rotation");
-        pose = PartPose.offsetAndRotation(ox, oy, oz, (float) -Math.toRadians(f(r, 0)), (float) Math.toRadians(f(r, 1)), (float) -Math.toRadians(f(r, 2)));
+        pose = PartPose.offsetAndRotation(ox, oy, oz, (float) Math.toRadians(f(r, 0)), (float) Math.toRadians(f(r, 1)), (float) Math.toRadians(f(r, 2)));
       }
       defs.put(name, parentDef.addOrReplaceChild(name, cubes, pose));
       list.add(new Bone(name, parent));
     }
     if (bodyTop <= 0) bodyTop = top;
-    return new Model(LayerDefinition.create(mesh, tw, th), List.copyOf(list), bodyTop / 16f, top / 16f);
+    return new Model(LayerDefinition.create(mesh, tw, th), List.copyOf(list), bodyTop / 16f, top / 16f, Map.copyOf(pivots));
   }
 
   private static void visit(JsonObject b, Map<String, JsonObject> byName, java.util.Set<String> done, List<JsonObject> order) {

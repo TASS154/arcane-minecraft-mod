@@ -430,3 +430,5 @@ Decisões pequenas do corte (análise Opus). Números provisórios, em `ArcaneCo
 
 - Sentinela de Cristal: o modelo e as animações do Blockbench (`crystal_sentinel`: idle, cast, shield, death) já estão importados, mas **não existe criatura**. Quer um guardião novo com ela (conjura e tem escudo)? Sem a resposta, só o modelo fica pronto. Rastejador de Pedra (aprovado): vida 30, dano 4, velocidade 0,3, armadura 4, hitbox 1,2 x 0,9 em `StoneCrawlers` (provisórios, a confirmar); não nasce sozinho nas ruínas ainda.
 - Hitbox do Guardião de Ruína: o modelo novo tem cerca de 3,3 blocos de altura na escala atual e a hitbox continua 0,7 x 2,1 (não mexi: regra de jogo). Quer aumentar a hitbox para acompanhar o modelo?
+
+- Revisão das decisões (9 dez): as perguntas abertas que o Everton ainda não respondeu estão numa tabela única em `docs/REVISAO_DECISOES_9DEZ.md` (Chuva lendário 60 s, som da Chuva, afinidades da Hidra por cabeça, câmera da cutscene, pulso em Sentir/Revelar, jars do Embeddium/Oculus, conhecimento no jogador, mensagem do círculo pequeno, Corte A/B/C, hitbox do Guardião, Sentinela e Rastejador).

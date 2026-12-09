@@ -70,3 +70,29 @@ Para ver o visual: `.\gradlew.bat runClient --offline -PquickPlay=ArcaneTest` e 
 3. Responder as perguntas abertas em `docs/PERGUNTAS.md` (seção "Revamp visual"): (a) access transformer; (b) jars de
    Embeddium e Oculus para teste de dev; (c) pulso também em Sentir e Revelar; (d) estética do boneco de treino.
 4. Confirmar o download e a origem do Blockbench para o plugin (se quiser que a próxima rodada faça a sombra e o boneco).
+
+## Adendo (9 dez): sombra e boneco de treino
+
+Os itens que estavam pendentes foram feitos, em dois commits, com a suíte verde:
+
+- **Sombra brincalhona** (`3fc8fa7`): modelo `bedrock` (`geometry.playful_shadow`) exportado pelo plugin do Blockbench
+  (`arcane_bridge`), em `models/entity/playful_shadow.json` (1493 bytes; corrigido à mão em 3 campos porque o plugin
+  carregado era a 0.1.0). Visual só no cliente (`PlayfulShadowRenderer`), sem entidade no servidor; o pacote vai com
+  `TRACKING_ENTITY_AND_SELF`. Sai a partícula `SQUID_INK`. Suíte: 399 GameTests verdes.
+- **Boneco de treino** (`f86c146`): poste de madeira (`geometry.training_post`, 64x64) como objeto; placas cumulativas
+  por nível de armadura; `MobRenderer` sem camada humanoide. Hitbox e letreiro iguais. Suíte: 401 GameTests verdes e
+  JUnit (311) verde. A textura antiga `training_dummy.png` foi removida.
+- **Testes do modelo:** JUnit (`BedrockGeometryTest`, `EntityModelAssetsTest`, `BedrockModelBakeTest`, `TrainingPlatesTest`,
+  `ShadowMotionTest`, `S2CPlayfulShadowPacketTest`) e GameTests `PlayfulShadowGameTests` e `TrainingPostGameTests`.
+
+**NÃO visto em jogo:** orientação e escala dos dois modelos, cores e textura, olhos emissivos, balanço do poste, se o
+conjurador vê a própria sombra. Lista em `docs/PENDENTE_HUMANO.md`.
+
+**Plugin do Blockbench:** a cópia 0.2.0 está em `%APPDATA%\Blockbench\plugins\arcane_bridge.js`, mas só vale depois de
+recarregar o plugin no Blockbench. Até lá, o JSON sai com `identifier` "geometry.unknown" e textura 16x16.
+
+**Fora dos commits (não são desta rodada):** `docs/LICENCA_RASCUNHO.md`, `.mcp.json`,
+`tools/blockbench/models/teste_mcp.bbmodel` e uma alteração no `.gitignore` que adiciona entradas de um clone de MCP de
+terceiros (GPL-3.0). Confira antes de commitar.
+
+**Decisão pendente de design:** poste (provisório), alvo ou pilar rúnico, pergunta (d) em `docs/PERGUNTAS.md`.

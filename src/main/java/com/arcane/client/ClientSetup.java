@@ -109,6 +109,9 @@ public class ClientSetup {
     event.registerLayerDefinition(com.arcane.client.model.SummonModels.WOLF_LAYER, com.arcane.client.model.SummonLayers::wolf);
     event.registerLayerDefinition(com.arcane.client.render.HydraRenderer.LAYER, com.arcane.client.render.HydraRenderer.HydraModel::createLayer);
     event.registerLayerDefinition(com.arcane.client.model.SummonModels.GOLEM_LAYER, com.arcane.client.model.SummonLayers::golem);
+    // Sombra Brincalhona: o modelo vem do JSON Bedrock do Blockbench (lido do classpath: este evento roda antes dos recursos).
+    event.registerLayerDefinition(com.arcane.client.render.model.PlayfulShadowModel.LAYER,
+        () -> com.arcane.client.render.model.BedrockModelLoader.load("playful_shadow"));
   }
 
   @SubscribeEvent

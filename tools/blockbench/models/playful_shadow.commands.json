@@ -1,0 +1,271 @@
+[
+ {
+  "id": "ps01",
+  "action": "new_model",
+  "format": "bedrock",
+  "name": "playful_shadow",
+  "texture_size": [
+   32,
+   32
+  ]
+ },
+ {
+  "id": "ps02",
+  "action": "add_group",
+  "name": "body",
+  "origin": [
+   0,
+   1,
+   0
+  ]
+ },
+ {
+  "id": "ps03",
+  "action": "add_group",
+  "name": "eyes",
+  "origin": [
+   0,
+   4,
+   -3
+  ]
+ },
+ {
+  "id": "ps04",
+  "action": "add_group",
+  "name": "ear_left",
+  "origin": [
+   2,
+   7,
+   0
+  ]
+ },
+ {
+  "id": "ps05",
+  "action": "add_group",
+  "name": "ear_right",
+  "origin": [
+   -2,
+   7,
+   0
+  ]
+ },
+ {
+  "id": "ps06",
+  "action": "add_group",
+  "name": "foot_left",
+  "origin": [
+   2,
+   1,
+   0
+  ]
+ },
+ {
+  "id": "ps07",
+  "action": "add_group",
+  "name": "foot_right",
+  "origin": [
+   -2,
+   1,
+   0
+  ]
+ },
+ {
+  "id": "ps08",
+  "action": "add_group",
+  "name": "tail",
+  "origin": [
+   0,
+   3,
+   3
+  ]
+ },
+ {
+  "id": "ps09",
+  "action": "add_cube",
+  "name": "body",
+  "group": "body",
+  "from": [
+   -3,
+   1,
+   -3
+  ],
+  "to": [
+   3,
+   6,
+   3
+  ],
+  "uv_offset": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "ps10",
+  "action": "add_cube",
+  "name": "cap",
+  "group": "body",
+  "from": [
+   -2,
+   6,
+   -2
+  ],
+  "to": [
+   2,
+   8,
+   2
+  ],
+  "uv_offset": [
+   0,
+   12
+  ]
+ },
+ {
+  "id": "ps11",
+  "action": "add_cube",
+  "name": "eye_left",
+  "group": "eyes",
+  "from": [
+   1,
+   3,
+   -3.5
+  ],
+  "to": [
+   2,
+   5,
+   -2.5
+  ],
+  "uv_offset": [
+   16,
+   12
+  ]
+ },
+ {
+  "id": "ps12",
+  "action": "add_cube",
+  "name": "eye_right",
+  "group": "eyes",
+  "from": [
+   -2,
+   3,
+   -3.5
+  ],
+  "to": [
+   -1,
+   5,
+   -2.5
+  ],
+  "uv_offset": [
+   20,
+   12
+  ]
+ },
+ {
+  "id": "ps13",
+  "action": "add_cube",
+  "name": "ear_left",
+  "group": "ear_left",
+  "from": [
+   1,
+   7,
+   -1
+  ],
+  "to": [
+   3,
+   10,
+   0
+  ],
+  "uv_offset": [
+   0,
+   18
+  ]
+ },
+ {
+  "id": "ps14",
+  "action": "add_cube",
+  "name": "ear_right",
+  "group": "ear_right",
+  "from": [
+   -3,
+   7,
+   -1
+  ],
+  "to": [
+   -1,
+   9,
+   0
+  ],
+  "uv_offset": [
+   6,
+   18
+  ]
+ },
+ {
+  "id": "ps15",
+  "action": "add_cube",
+  "name": "foot_left",
+  "group": "foot_left",
+  "from": [
+   1,
+   0,
+   -2
+  ],
+  "to": [
+   3,
+   1,
+   1
+  ],
+  "uv_offset": [
+   12,
+   18
+  ]
+ },
+ {
+  "id": "ps16",
+  "action": "add_cube",
+  "name": "foot_right",
+  "group": "foot_right",
+  "from": [
+   -3,
+   0,
+   -2
+  ],
+  "to": [
+   -1,
+   1,
+   1
+  ],
+  "uv_offset": [
+   12,
+   22
+  ]
+ },
+ {
+  "id": "ps17",
+  "action": "add_cube",
+  "name": "tail",
+  "group": "tail",
+  "from": [
+   -1,
+   2,
+   3
+  ],
+  "to": [
+   1,
+   4,
+   6
+  ],
+  "uv_offset": [
+   0,
+   22
+  ]
+ },
+ {
+  "id": "ps18",
+  "action": "status"
+ },
+ {
+  "id": "ps19",
+  "action": "export",
+  "path": "C:/Users/Thiago/Downloads/arcane-minecraft-mod/src/main/resources/assets/arcane/models/entity/playful_shadow.json"
+ }
+]

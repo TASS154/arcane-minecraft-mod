@@ -136,6 +136,33 @@ public final class ModNetwork {
     CHANNEL.messageBuilder(com.arcane.network.packet.S2CCutscenePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
         .encoder(com.arcane.network.packet.S2CCutscenePacket::encode).decoder(com.arcane.network.packet.S2CCutscenePacket::decode)
         .consumerMainThread(com.arcane.network.packet.S2CCutscenePacket::handle).add();
+    CHANNEL.messageBuilder(com.arcane.network.packet.S2CPlayfulShadowPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(com.arcane.network.packet.S2CPlayfulShadowPacket::encode).decoder(com.arcane.network.packet.S2CPlayfulShadowPacket::decode)
+        .consumerMainThread(com.arcane.network.packet.S2CPlayfulShadowPacket::handle).add();
+  }
+
+  private static final java.util.concurrent.atomic.AtomicInteger PLAYFUL_SHADOW_SENDS = new java.util.concurrent.atomic.AtomicInteger();
+  private static volatile java.util.UUID lastPlayfulShadowTarget;
+  private static volatile com.arcane.network.packet.S2CPlayfulShadowPacket lastPlayfulShadow;
+
+  /** Quantos pacotes de Sombra Brincalhona o servidor ja mandou (so para testes). */
+  public static int playfulShadowSends() { return PLAYFUL_SHADOW_SENDS.get(); }
+
+  /** Alvo do ultimo pacote de Sombra Brincalhona (so para testes). */
+  public static java.util.UUID lastPlayfulShadowTarget() { return lastPlayfulShadowTarget; }
+
+  /** O ultimo pacote de Sombra Brincalhona mandado (so para testes). */
+  public static com.arcane.network.packet.S2CPlayfulShadowPacket lastPlayfulShadow() { return lastPlayfulShadow; }
+
+  /**
+   * Sombra Brincalhona: vai a quem rastreia o alvo E ao proprio alvo (o conjurador tambem ve a sombra; {@code TRACKING_ENTITY}
+   * sozinho exclui o jogador).
+   */
+  public static void sendPlayfulShadow(net.minecraft.world.entity.LivingEntity target, com.arcane.network.packet.S2CPlayfulShadowPacket packet) {
+    PLAYFUL_SHADOW_SENDS.incrementAndGet();
+    lastPlayfulShadowTarget = target.getUUID();
+    lastPlayfulShadow = packet;
+    CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> target), packet);
   }
 
   private static final java.util.concurrent.atomic.AtomicInteger EDGE_PULSE_SENDS = new java.util.concurrent.atomic.AtomicInteger();

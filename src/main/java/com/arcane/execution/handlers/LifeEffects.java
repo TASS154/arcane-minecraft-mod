@@ -446,8 +446,10 @@ public final class LifeEffects {
     final int defTicks;
     Charm(int defTicks) { this.defTicks = defTicks; }
     abstract void each(ServerLevel level, LivingEntity target, long tick, ExecutionContext c);
+    /** Duracao do charme em ticks: o parametro {@code duration} (com amplificacao), no maximo 2400. */
+    int ticks(ExecutionContext c, EffectCall call) { return (int) Math.min(2400, p(c, call, "duration", defTicks)); }
     @Override public void apply(ExecutionContext c, EffectCall call, TargetList t) {
-      int ticks = (int) Math.min(2400, p(c, call, "duration", defTicks));
+      int ticks = ticks(c, call);
       for (LivingEntity l : living(t)) Timed.start(c.level(), ticks, now -> { if (l.isAlive()) each(c.level(), l, now, c); }, null);
     }
   }
@@ -501,13 +503,44 @@ public final class LifeEffects {
     }
   }
 
+  /** Renovar a sombra so vale se o novo fim passa o atual em tanto (ticks); recast com duracao parecida nao reenvia. */
+  public static final int PLAYFUL_SHADOW_RENEW_TICKS = 20;
+
+  /**
+   * Sombra Brincalhona: um bichinho de sombra pula em volta de cada alvo vivo, desenhado so no cliente
+   * ({@link com.arcane.network.packet.S2CPlayfulShadowPacket}); nao ha entidade no servidor nem particula. Roda UMA vez por
+   * execucao (nao agenda {@link Timed}). Um mapa UUID -> fim (tempo de jogo) evita reenviar enquanto a sombra esta ativa:
+   * so manda se nao ha sombra ou se o novo fim passa o atual em {@link #PLAYFUL_SHADOW_RENEW_TICKS} ticks ou mais.
+   */
   public static class PlayfulShadow extends Charm {
+    private static final Map<java.util.UUID, Long> ACTIVE_UNTIL = new java.util.HashMap<>();
+
     public PlayfulShadow() { super(600); }
-    @Override void each(ServerLevel level, LivingEntity l, long tick, ExecutionContext c) {
-      if (tick % 2 != 0) return;
-      double a = tick * 0.15, hop = Math.abs(Math.sin(tick * 0.3)) * 0.4;
-      level.sendParticles(ParticleTypes.SQUID_INK, l.getX() + Math.cos(a) * 0.9, l.getY() + 0.1 + hop, l.getZ() + Math.sin(a) * 0.9, 1, 0.05, 0.02, 0.05, 0.0);
+
+    /** Cor da sombra: o elemento da magia; sem elemento proprio, Vazio. */
+    static com.arcane.execution.SpellElement element(ExecutionContext c) {
+      var e = com.arcane.execution.SpellElement.of(c.plan());
+      return e == com.arcane.execution.SpellElement.ARCANE ? com.arcane.execution.SpellElement.VOID : e;
     }
+
+    @Override void each(ServerLevel level, LivingEntity target, long tick, ExecutionContext c) {}
+
+    @Override public void apply(ExecutionContext c, EffectCall call, TargetList t) {
+      int ticks = Math.max(1, ticks(c, call));
+      long now = c.level().getGameTime();
+      ACTIVE_UNTIL.values().removeIf(end -> end <= now);
+      int rgb = element(c).color();
+      for (LivingEntity l : living(t)) {
+        long end = now + ticks;
+        Long current = ACTIVE_UNTIL.get(l.getUUID());
+        if (current != null && end < current + PLAYFUL_SHADOW_RENEW_TICKS) continue;
+        ACTIVE_UNTIL.put(l.getUUID(), end);
+        com.arcane.network.ModNetwork.sendPlayfulShadow(l, new com.arcane.network.packet.S2CPlayfulShadowPacket(l.getId(), ticks, rgb));
+      }
+    }
+
+    /** Esquece as sombras ativas (so para testes). */
+    public static void clearActive() { ACTIVE_UNTIL.clear(); }
   }
 
   public static class StarrySky extends Charm {

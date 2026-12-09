@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pulso de bordas do glifo Eco, a parte geometrica (o contorno por post fica para a F6). Tudo vem de
+ * Pulso de bordas do glifo Eco, a parte geometrica (o contorno do que se ve, por post, fica em {@code client/post/ArcanePost}). Tudo vem de
  * {@link S2CEdgePulsePacket}, so para quem conjurou. Tres fases:
  * <ol>
  *   <li><b>Cresce:</b> em cerca de 1,2 s o anel (faixa de torus com um nucleo mais fino e claro) vai de 0 ao raio final, com um
@@ -82,6 +82,16 @@ public final class EdgePulseRenderer {
     if (mc.level == null || !ClientPrefs.edgePulse()) return;
     PULSES.add(new Pulse(p));
     while (PULSES.size() > MAX_PULSES) PULSES.remove(0);
+  }
+
+  /** Estado de um pulso para o contorno por post ({@code ArcanePost}): origem, raio final, cor e idade em ticks (com o parcial). */
+  public record PulseView(Vec3 origin, float radius, int rgb, float age) {}
+
+  /** O pulso mais recente (o post desenha so um), ou {@code null} sem pulso vivo. */
+  public static PulseView latestView(float partial) {
+    if (PULSES.isEmpty()) return null;
+    Pulse p = PULSES.get(PULSES.size() - 1);
+    return new PulseView(p.origin, p.radius, p.rgb, p.age + partial);
   }
 
   /** Quantos pulsos estao vivos (diagnostico). */
@@ -190,7 +200,7 @@ public final class EdgePulseRenderer {
   }
 
   private static float rowGlow(float dist, float ring, float trail, float half) {
-    return Math.min(1f, PulseMath.trailGlow(ring - dist, trail) * 0.7f + PulseMath.bandStrength(dist, ring, half) * 0.5f);
+    return PulseMath.ringMask(dist, ring, half, trail);
   }
 
   /**

@@ -27,6 +27,8 @@ public final class PulseMath {
   public static final double MIN_QUALITY = 0.25;
   /** Segmentos do anel em volta e do tubo do torus, pela qualidade. */
   public static final int RING_SEGMENTS = 48, RING_MIN_SEGMENTS = 24, RING_MAX_SEGMENTS = 72, TUBE_SEGMENTS = 6;
+  /** Peso do rastro e da faixa no brilho do disco (e do contorno por post, que usa os mesmos: ver {@link #ringMask}). */
+  public static final float TRAIL_WEIGHT = 0.7f, BAND_WEIGHT = 0.5f;
   /** Intensidade com "reduzir clarões" ligado. */
   public static final float REDUCED_FLASH_INTENSITY = 0.5f;
 
@@ -64,6 +66,14 @@ public final class PulseMath {
   public static float trailGlow(float behind, float trailLength) {
     if (behind < 0f) return 0f;
     return (float) Math.exp(-behind / Math.max(1e-3f, trailLength));
+  }
+
+  /**
+   * Mascara do anel (0 a 1) a {@code dist} do centro: rastro atras da frente mais a faixa em volta dela. E o brilho do disco da
+   * geometria e a mascara do contorno por post (o shader de {@code ArcanePost} faz a mesma conta com as mesmas constantes).
+   */
+  public static float ringMask(float dist, float ringRadius, float halfWidth, float trailLength) {
+    return Math.min(1f, trailGlow(ringRadius - dist, trailLength) * TRAIL_WEIGHT + bandStrength(dist, ringRadius, halfWidth) * BAND_WEIGHT);
   }
 
   /**

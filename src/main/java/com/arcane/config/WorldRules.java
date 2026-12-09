@@ -65,6 +65,11 @@ public final class WorldRules {
     return Double.NaN;
   }
 
+  /** A regra booleana {@code key} esta ligada? Chave que nao existe conta como desligada. */
+  public static boolean enabled(String key) {
+    return value(key) > 0.5;
+  }
+
   /** Aplica um perfil inteiro (cada valor e salvo no arquivo de config do servidor). */
   public static void applyProfile(int profile) {
     if (profile < 1 || profile > PROFILES.length) return;

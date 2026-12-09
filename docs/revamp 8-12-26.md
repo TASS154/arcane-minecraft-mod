@@ -16,6 +16,7 @@ Arquivo de acompanhamento. Tudo que o Everton mandar sobre este revamp entra aqu
 3. Baixar e assistir aos vídeos dos dois mods para entender por que são tão bons.
 4. **Cutscene:** só os efeitos **originais do Arcane** têm cutscene, **opcional e só para o conjurador**. Pode ser desligada nas regras do mundo (`WorldRules`). Os outros efeitos não têm cutscene.
 5. Gravar o plano aqui e planejar antes de executar.
+6. **Lista exata da cutscene (F7, confirmada pelo registro de glifos em 8 dez):** a família `original` (campo `families` dos JSON gerados por `tools/glyph_table.py`, todos de tier 5) tem exatamente 7 glifos, e é a lista que o código lê (`execution/Cutscenes`): **Parar o Tempo** (`arcane:time_stop`), **Retroceder** (`arcane:rewind`), **Colapso Espacial** (`arcane:space_collapse`), **Aniquilação** (`arcane:annihilate`), **Eclipse** (`arcane:eclipse`), **Gênese** (`arcane:genesis`), **Inversão da Gravidade** (`arcane:gravity_inversion`). Fora: Black Flash (não existe no código), Domínio (`arcane:domain`), Corte (`arcane:cut`) e Hidra. Só o conjurador, desligável pela regra `cutscenes` (WorldRules) e pela opção `cutscenes` do cliente. Sem movimento de câmera (access transformer pendente). NÃO visto em jogo.
 
 ## Material já levantado (8 dez)
 

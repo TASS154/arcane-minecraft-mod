@@ -133,6 +133,9 @@ public final class ModNetwork {
     CHANNEL.messageBuilder(com.arcane.network.packet.S2CEdgePulsePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
         .encoder(com.arcane.network.packet.S2CEdgePulsePacket::encode).decoder(com.arcane.network.packet.S2CEdgePulsePacket::decode)
         .consumerMainThread(com.arcane.network.packet.S2CEdgePulsePacket::handle).add();
+    CHANNEL.messageBuilder(com.arcane.network.packet.S2CCutscenePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(com.arcane.network.packet.S2CCutscenePacket::encode).decoder(com.arcane.network.packet.S2CCutscenePacket::decode)
+        .consumerMainThread(com.arcane.network.packet.S2CCutscenePacket::handle).add();
   }
 
   private static final java.util.concurrent.atomic.AtomicInteger EDGE_PULSE_SENDS = new java.util.concurrent.atomic.AtomicInteger();
@@ -153,6 +156,27 @@ public final class ModNetwork {
     EDGE_PULSE_SENDS.incrementAndGet();
     lastEdgePulseTarget = player.getUUID();
     lastEdgePulse = packet;
+    CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+  }
+
+  private static final java.util.concurrent.atomic.AtomicInteger CUTSCENE_SENDS = new java.util.concurrent.atomic.AtomicInteger();
+  private static volatile java.util.UUID lastCutsceneTarget;
+  private static volatile com.arcane.network.packet.S2CCutscenePacket lastCutscene;
+
+  /** Quantas cutscenes de glifo original o servidor ja mandou (so para testes). */
+  public static int cutsceneSends() { return CUTSCENE_SENDS.get(); }
+
+  /** Para quem foi a ultima cutscene (so para testes). */
+  public static java.util.UUID lastCutsceneTarget() { return lastCutsceneTarget; }
+
+  /** A ultima cutscene mandada (so para testes). */
+  public static com.arcane.network.packet.S2CCutscenePacket lastCutscene() { return lastCutscene; }
+
+  /** Cutscene de glifo original: so o conjurador recebe (ver {@code execution.Cutscenes}, que decide se manda). */
+  public static void sendCutscene(ServerPlayer player, com.arcane.network.packet.S2CCutscenePacket packet) {
+    CUTSCENE_SENDS.incrementAndGet();
+    lastCutsceneTarget = player.getUUID();
+    lastCutscene = packet;
     CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
   }
 

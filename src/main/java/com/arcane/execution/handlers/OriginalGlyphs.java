@@ -58,6 +58,15 @@ public final class OriginalGlyphs {
     com.arcane.network.ModNetwork.sendShape(level, com.arcane.network.packet.S2CShapeFxPacket.ORIGINAL, pos, dir, (float) radius, 0xFFFFFF, kind, ticks);
   }
 
+  /**
+   * Visual do glifo original e, para o CONJURADOR, a cutscene (revamp F7): {@link com.arcane.execution.Cutscenes} decide se
+   * manda (jogador, glifo da familia original, regra {@code cutscenes} ligada). A mecanica nao muda.
+   */
+  static void fx(ExecutionContext ctx, EffectCall call, int kind, Vec3 pos, Vec3 dir, double radius, int ticks) {
+    fx(ctx.level(), kind, pos, dir, radius, ticks);
+    com.arcane.execution.Cutscenes.maybeSend(ctx.caster(), call.glyphId());
+  }
+
   static List<LivingEntity> living(ServerLevel level, Vec3 c, double r, Entity except) {
     return level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r),
         e -> e != except && e.isAlive() && e.position().distanceToSqr(c) <= r * r && !(e instanceof Player p && (p.isCreative() || p.isSpectator())));
@@ -83,7 +92,7 @@ public final class OriginalGlyphs {
         if (e instanceof Mob m) m.setNoAi(true);
         e.setNoGravity(true);
       }
-      fx(level, com.arcane.network.packet.S2CShapeFxPacket.FX_TIME_STOP, c, Vec3.ZERO, r, ticks);
+      fx(ctx, call, com.arcane.network.packet.S2CShapeFxPacket.FX_TIME_STOP, c, Vec3.ZERO, r, ticks);
       level.playSound(null, c.x, c.y, c.z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 3f, 0.5f);
     }
   }
@@ -101,6 +110,7 @@ public final class OriginalGlyphs {
     public void apply(ExecutionContext ctx, EffectCall call, TargetList targets) {
       int seconds = (int) Math.max(1, Math.min(10, Math.round(call.parameters().getOrDefault("seconds", 10.0))));
       List<Entity> who = targets.entities().isEmpty() ? List.of(ctx.caster()) : targets.entities();
+      boolean cutscene = true;
       for (Entity e : who) {
         if (!(e instanceof LivingEntity le)) continue;
         ArrayDeque<Snapshot> h = HISTORY.get(le.getUUID());
@@ -109,7 +119,10 @@ public final class OriginalGlyphs {
         int k = 0;
         for (Iterator<Snapshot> it = h.descendingIterator(); it.hasNext() && k < seconds; k++) s = it.next();
         if (s == null) continue;
-        fx(ctx.level(), com.arcane.network.packet.S2CShapeFxPacket.FX_REWIND, s.pos, le.position(), 1, 30);
+        // A cutscene e do conjurador e sai uma vez so, mesmo que o Retroceder alcance varias criaturas.
+        if (cutscene) fx(ctx, call, com.arcane.network.packet.S2CShapeFxPacket.FX_REWIND, s.pos, le.position(), 1, 30);
+        else fx(ctx.level(), com.arcane.network.packet.S2CShapeFxPacket.FX_REWIND, s.pos, le.position(), 1, 30);
+        cutscene = false;
         le.teleportTo(s.pos.x, s.pos.y, s.pos.z);
         le.setHealth(Math.max(le.getHealth(), s.health));
         le.clearFire();
@@ -144,7 +157,7 @@ public final class OriginalGlyphs {
           g -> g.isFallen() && g.position().distanceTo(c) <= r)) {
         grimoire.captureByVoid(c, level.getGameTime(), com.arcane.config.ArcaneConfig.VOID_SINK_SECONDS.get());
       }
-      fx(level, com.arcane.network.packet.S2CShapeFxPacket.FX_SPACE_COLLAPSE, c, Vec3.ZERO, r, 44);
+      fx(ctx, call, com.arcane.network.packet.S2CShapeFxPacket.FX_SPACE_COLLAPSE, c, Vec3.ZERO, r, 44);
       level.playSound(null, c.x, c.y, c.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3f, 0.4f);
     }
   }
@@ -172,7 +185,7 @@ public final class OriginalGlyphs {
         }
         com.arcane.execution.CraterQueue.submit(level, list, c);
       }
-      fx(level, com.arcane.network.packet.S2CShapeFxPacket.FX_ANNIHILATE, c, Vec3.ZERO, r, 40);
+      fx(ctx, call, com.arcane.network.packet.S2CShapeFxPacket.FX_ANNIHILATE, c, Vec3.ZERO, r, 40);
       level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 6f, 0.3f);
     }
   }
@@ -200,7 +213,7 @@ public final class OriginalGlyphs {
         level.addFreshEntity(bolt);
         bolts++;
       }
-      fx(level, com.arcane.network.packet.S2CShapeFxPacket.FX_ECLIPSE, c, Vec3.ZERO, r, 240);
+      fx(ctx, call, com.arcane.network.packet.S2CShapeFxPacket.FX_ECLIPSE, c, Vec3.ZERO, r, 240);
       level.playSound(null, c.x, c.y, c.z, SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 2f, 1.4f);
     }
   }
@@ -227,7 +240,7 @@ public final class OriginalGlyphs {
       grow.put("radius", Math.min(16.0, r * 0.5));
       grow.put("strength", 4.0);
       new GrowEffectHandler().apply(ctx, new EffectCall(call.glyphId(), call.handler(), grow, List.of()), TargetList.ofPoint(c));
-      fx(level, com.arcane.network.packet.S2CShapeFxPacket.FX_GENESIS, c, Vec3.ZERO, r, 70);
+      fx(ctx, call, com.arcane.network.packet.S2CShapeFxPacket.FX_GENESIS, c, Vec3.ZERO, r, 70);
       level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, c.x, c.y + 1, c.z, 60, r * 0.3, 1.5, r * 0.3, 0.3);
       level.playSound(null, c.x, c.y, c.z, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.5f, 1.2f);
     }
@@ -247,7 +260,7 @@ public final class OriginalGlyphs {
         e.hurtMarked = true;
       }
       for (var proj : level.getEntitiesOfClass(Projectile.class, new AABB(c, c).inflate(r))) proj.setDeltaMovement(proj.getDeltaMovement().multiply(1, -1, 1).add(0, 0.5, 0));
-      fx(level, com.arcane.network.packet.S2CShapeFxPacket.FX_GRAVITY, c, Vec3.ZERO, r, Math.min(200, ticks));
+      fx(ctx, call, com.arcane.network.packet.S2CShapeFxPacket.FX_GRAVITY, c, Vec3.ZERO, r, Math.min(200, ticks));
       level.playSound(null, c.x, c.y, c.z, SoundEvents.SHULKER_SHOOT, SoundSource.PLAYERS, 3f, 0.4f);
     }
   }

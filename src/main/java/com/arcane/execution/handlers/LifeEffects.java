@@ -326,23 +326,42 @@ public final class LifeEffects {
       }, null);
     }
   }
-  /** Eco: um pulso mostra so para quem conjurou o contorno das cavernas em volta (pontos de luz nas paredes). */
+  /** Pontos revelados por Eco e tentativas de sorteio (a mecanica de sempre; o limite de pontos e o do pacote). */
+  public static final int ECHO_MAX_POINTS = com.arcane.network.packet.S2CEdgePulsePacket.MAX_POINTS;
+  static final int ECHO_TRIES = 6000;
+
+  /**
+   * Eco: um pulso mostra so para quem conjurou o contorno das cavernas em volta. O servidor sorteia os pontos revelados
+   * (celulas de ar fora do ceu aberto que tocam parede, ate {@link #ECHO_MAX_POINTS}) e manda UM pacote so ao conjurador
+   * ({@link com.arcane.network.packet.S2CEdgePulsePacket}); o anel e as arestas sao desenhados no cliente. Nenhuma particula.
+   */
   public static class Echo implements EffectHandler {
     @Override public void apply(ExecutionContext c, EffectCall call, TargetList t) {
       if (!(c.caster() instanceof ServerPlayer player)) return;
       int r = (int) Math.max(4, Math.min(32, p(c, call, "radius", 20.0)));
       BlockPos o = player.blockPosition();
       var rnd = c.level().random;
+      byte[] points = new byte[ECHO_MAX_POINTS * com.arcane.network.packet.S2CEdgePulsePacket.BYTES_PER_POINT];
       int shown = 0;
-      for (int i = 0; i < 6000 && shown < 700; i++) {
+      for (int i = 0; i < ECHO_TRIES && shown < ECHO_MAX_POINTS; i++) {
         BlockPos q = o.offset(rnd.nextInt(2 * r + 1) - r, rnd.nextInt(2 * r + 1) - r, rnd.nextInt(2 * r + 1) - r);
         if (!c.level().getBlockState(q).isAir() || c.level().canSeeSky(q)) continue;
-        boolean wall = false;
-        for (var d : net.minecraft.core.Direction.values()) if (c.level().getBlockState(q.relative(d)).isSolidRender(c.level(), q.relative(d))) { wall = true; break; }
-        if (!wall) continue;
-        c.level().sendParticles(player, ParticleTypes.GLOW, true, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, 1, 0, 0, 0, 0);
+        int faces = 0;
+        for (var d : net.minecraft.core.Direction.values()) {
+          if (c.level().getBlockState(q.relative(d)).isSolidRender(c.level(), q.relative(d))) faces |= 1 << d.get3DDataValue();
+        }
+        if (faces == 0) continue;
+        int at = shown * com.arcane.network.packet.S2CEdgePulsePacket.BYTES_PER_POINT;
+        points[at] = (byte) (q.getX() - o.getX());
+        points[at + 1] = (byte) (q.getY() - o.getY());
+        points[at + 2] = (byte) (q.getZ() - o.getZ());
+        points[at + 3] = (byte) faces;
         shown++;
       }
+      var element = com.arcane.execution.SpellElement.of(c.plan());
+      com.arcane.network.ModNetwork.sendEdgePulse(player, new com.arcane.network.packet.S2CEdgePulsePacket(
+          player.position().add(0, player.getBbHeight() * 0.5, 0), r, element.color(),
+          com.arcane.execution.SpellElement.secondaryColor(c.plan()), o, shown, points));
       c.level().playSound(null, o, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.5f);
     }
   }

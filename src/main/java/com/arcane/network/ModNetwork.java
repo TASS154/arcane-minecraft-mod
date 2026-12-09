@@ -130,6 +130,30 @@ public final class ModNetwork {
     CHANNEL.messageBuilder(com.arcane.network.packet.S2CRainCloudPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
         .encoder(com.arcane.network.packet.S2CRainCloudPacket::encode).decoder(com.arcane.network.packet.S2CRainCloudPacket::decode)
         .consumerMainThread(com.arcane.network.packet.S2CRainCloudPacket::handle).add();
+    CHANNEL.messageBuilder(com.arcane.network.packet.S2CEdgePulsePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(com.arcane.network.packet.S2CEdgePulsePacket::encode).decoder(com.arcane.network.packet.S2CEdgePulsePacket::decode)
+        .consumerMainThread(com.arcane.network.packet.S2CEdgePulsePacket::handle).add();
+  }
+
+  private static final java.util.concurrent.atomic.AtomicInteger EDGE_PULSE_SENDS = new java.util.concurrent.atomic.AtomicInteger();
+  private static volatile java.util.UUID lastEdgePulseTarget;
+  private static volatile com.arcane.network.packet.S2CEdgePulsePacket lastEdgePulse;
+
+  /** Quantos pulsos de bordas (Eco) o servidor ja mandou (so para testes). */
+  public static int edgePulseSends() { return EDGE_PULSE_SENDS.get(); }
+
+  /** Para quem foi o ultimo pulso de bordas (so para testes). */
+  public static java.util.UUID lastEdgePulseTarget() { return lastEdgePulseTarget; }
+
+  /** O ultimo pulso de bordas mandado (so para testes). */
+  public static com.arcane.network.packet.S2CEdgePulsePacket lastEdgePulse() { return lastEdgePulse; }
+
+  /** Pulso de bordas do Eco: so o conjurador recebe (nenhum outro jogador ve o contorno). */
+  public static void sendEdgePulse(ServerPlayer player, com.arcane.network.packet.S2CEdgePulsePacket packet) {
+    EDGE_PULSE_SENDS.incrementAndGet();
+    lastEdgePulseTarget = player.getUUID();
+    lastEdgePulse = packet;
+    CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
   }
 
   private static final java.util.concurrent.atomic.AtomicInteger RAIN_CLOUD_STARTS = new java.util.concurrent.atomic.AtomicInteger();

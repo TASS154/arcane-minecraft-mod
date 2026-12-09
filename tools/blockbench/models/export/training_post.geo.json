@@ -1,0 +1,270 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.training_post",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [
+					0,
+					1.25,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "base",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								0,
+								-5
+							],
+							"size": [
+								10,
+								2,
+								10
+							],
+							"uv": [
+								0,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "post",
+					"pivot": [
+						0,
+						2,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-2,
+								2,
+								-2
+							],
+							"size": [
+								4,
+								20,
+								4
+							],
+							"uv": [
+								40,
+								0
+							]
+						}
+					]
+				},
+				{
+					"name": "crossbar",
+					"pivot": [
+						0,
+						18.5,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-8,
+								17,
+								-1.5
+							],
+							"size": [
+								16,
+								3,
+								3
+							],
+							"uv": [
+								0,
+								12
+							]
+						}
+					]
+				},
+				{
+					"name": "head",
+					"pivot": [
+						0,
+						22,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-4,
+								22,
+								-4
+							],
+							"size": [
+								8,
+								7,
+								8
+							],
+							"uv": [
+								0,
+								18
+							]
+						},
+						{
+							"origin": [
+								-3,
+								29,
+								-3
+							],
+							"size": [
+								6,
+								1,
+								6
+							],
+							"uv": [
+								32,
+								24
+							]
+						},
+						{
+							"origin": [
+								-5,
+								23,
+								-3
+							],
+							"size": [
+								10,
+								5,
+								6
+							],
+							"uv": [
+								0,
+								33
+							]
+						},
+						{
+							"origin": [
+								-3,
+								23.5,
+								-5
+							],
+							"size": [
+								6,
+								4,
+								10
+							],
+							"uv": [
+								0,
+								44
+							]
+						}
+					]
+				},
+				{
+					"name": "plate_chest",
+					"pivot": [
+						0,
+						13,
+						-2
+					],
+					"cubes": [
+						{
+							"origin": [
+								-3,
+								10,
+								-3
+							],
+							"size": [
+								6,
+								6,
+								1
+							],
+							"uv": [
+								32,
+								33
+							]
+						}
+					]
+				},
+				{
+					"name": "plate_shoulders",
+					"pivot": [
+						0,
+						18.5,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								4,
+								16,
+								-2.5
+							],
+							"size": [
+								4,
+								5,
+								5
+							],
+							"inflate": 0.2,
+							"uv": [
+								46,
+								33
+							]
+						},
+						{
+							"origin": [
+								-8,
+								16,
+								-2.5
+							],
+							"size": [
+								4,
+								5,
+								5
+							],
+							"inflate": 0.2,
+							"uv": [
+								46,
+								43
+							]
+						}
+					]
+				},
+				{
+					"name": "plate_helm",
+					"pivot": [
+						0,
+						26,
+						-5
+					],
+					"cubes": [
+						{
+							"origin": [
+								-4,
+								25,
+								-6
+							],
+							"size": [
+								8,
+								2,
+								1
+							],
+							"inflate": 0.1,
+							"uv": [
+								32,
+								59
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

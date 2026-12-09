@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "blockbench-headless": {
+      "command": "node",
+      "args": [
+        "C:/Users/Thiago/Downloads/arcane-minecraft-mod/tools/blockbench/mcp-src/bin/blockbench-mcp-headless.mjs",
+        "--root",
+        "C:/Users/Thiago/Downloads/arcane-minecraft-mod/tools/blockbench/models"
+      ]
+    }
+  }
+}

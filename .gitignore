@@ -31,3 +31,7 @@ logs/
 run/
 tools/blockbench/bridge/result.json
 tools/blockbench/bridge/command.json
+
+# blockbench MCP (terceiros, GPL-3.0; clonado, nao versionado)
+tools/blockbench/mcp-src/
+tools/blockbench/models/tmp/

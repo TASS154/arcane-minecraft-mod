@@ -906,3 +906,25 @@ Acabamento:
 - **F6 (Pulso de bordas, contorno por post), feita:** `ArcanePost` + `ArcanePostChain` (subclasse de `PostChain` que guarda os `PostPass`: o 1.20.1 não tem `setUniform`), `shaders/post/edge_pulse.json` e `shaders/program/edge_pulse.{json,vsh,fsh}` (Sobel na profundidade linear vezes faixa gaussiana e rastro), `PulseMath.ringMask`, `EdgePulseRenderer.latestView`. Testes: `ArcanePostAssetsTest`, `ArcanePostTest`. GLSL só conferido por leitura; NÃO visto em jogo.
 
 - **F7 (cutscene dos 7 glifos originais), feita:** `Cutscenes` manda `S2CCutscenePacket` só ao conjurador (jogador conectado, não espectador), só para a família `original` lida do registro, com a regra `cutscenes` ligada. Cliente: `CutsceneDirector` (faixas, FOV, mão e HUD escondidas; cancela por tecla de movimento, dano, tela ou opção) e `CutsceneTrack` (puro). Sem movimento de câmera (access transformer pendente). Testes: `CutsceneSendGameTests` (7), `CutsceneTrackTest` (10). Suíte: 396 GameTests obrigatórios verdes. NÃO visto em jogo.
+
+## Rodada 9 dez: Hidra (mira, alvo, pescoços, variação) e Guardião de Ruína
+
+- **Origem da cabeça:** `HydraNeck` (novo) guarda a geometria dos pescoços (ponto de nascimento no ombro, gomos) e a conta
+  modelo -> mundo que o renderer de vanilla faz (escala, espelho -1,-1,1 e giro 180 - yaw). O servidor (`headOrigin`,
+  `headPos`) e o renderer usam a mesma conta; antes a magia saía de um ponto sobre o corpo (3,6 escalas acima, 2,5 à frente)
+  e a mira visual partia do centro do corpo.
+- **Casamento por lado:** `redistributeHeads` mantém quantas cabeças cada alvo recebe, mas a cabeça mais à esquerda pega o
+  alvo mais à esquerda (`HydraNeck.matchBySide`).
+- **Escolha de alvo e mordida:** distância de hitbox da Hidra até a hitbox do alvo (`HydraNeck.boxGap`), não de centro a
+  centro (percepção `foesWithinGap`, `thinkAboutTarget`, mordida e magia de cabeça). O alcance numérico (`neckReach`) não mudou.
+- **Cabeça:** só a ociosa balança; a travada para; mordida, trava, sopro e alongamento são interpolados. Fora do alcance
+  de mordida a cabeça encara de cima (pitch nunca abaixo do ombro) e o pescoço alonga (`zScale` até 1,1); só desce ao
+  morder. A magia de cabeça não faz mais o gesto de mordida.
+- **Pescoços:** cada gomo tem um bud (centro); `clearNecks` confere a proximidade com os gomos dos outros pescoços e desvia
+  localmente (yaw/pitch da junta, passo pequeno persistente). Os 2 primeiros gomos ficam de fora.
+- **Variação:** `HydraLooks` escolhe paleta (6) e modelo (1 por enquanto) pela semente (UUID) e pelo glifo; ponto de extensão
+  para os exports `hydra_*` do Blockbench.
+- **Guardião:** `tools/gen_geo_model.py` converte o export `ruin_guardian.geo.json` em `RuinGuardianGeo` (Java, gerado);
+  `RuinGuardianRenderer` usa o modelo próprio (escala 0,75), com a casca nas bones `shell_*`. Textura copiada do Blockbench.
+  As animações do `.animation.json` ainda não tocam (andar, golpe e respirar são procedurais).
+- **Testes:** `HydraAimGameTests` (3 guinadas e a escolha por hitbox), `HydraNeckTest` (JUnit). NÃO visto em jogo.

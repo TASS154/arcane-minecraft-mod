@@ -44,6 +44,7 @@ Estes pontos foram vistos só pelo roteiro automático ou por nenhum teste visua
 mas ainda não confirmou cada item.
 
 - Interface: roda R com teclado real, grimório enxuto, GUI do altar, tela de regras e perfis, tooltip da prévia, Bolso.
+- Hidra: (9 dez) mira por lado, alvo por hitbox, pescoços que se desviam e alongam, paleta por semente/glifo; Guardião com modelo próprio do Blockbench (só a lógica tem teste);
 - Hidra: modelo novo (patas digitigradas, pescoço e cauda longos) andando no terreno; luta real nos estágios altos;
   decapitação; mortes por glifo; covil e masmorra em jogo normal.
 - Efeitos: onda, pilar, impacto, flash de conjuração, holograma do Projetor, coluna roxa da gravidade, Petrificar,

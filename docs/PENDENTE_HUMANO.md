@@ -18,6 +18,17 @@ Cada item diz como ver. Marque `[x]` quando conferir e escreva o que achou ao la
   modificadores passam do teto da bancada; Enfraquecer encarece em vez de baratear.
 - [ ] **Proposta de tags de estado** (`docs/PROPOSTA_TAGS_DE_ESTADO.md`): implementar? Com ou sem reações novas?
 
+## P1a: Hidra e Guardião (9 dez), NÃO vistos em jogo
+
+Correção de mira, pescoços e modelo, feita sem teste visual. Só a lógica do servidor tem teste (`HydraAimGameTests`, `HydraNeckTest`).
+
+- [ ] **Mira**: com 2 alvos, um de cada lado, a cabeça da esquerda olha o alvo da esquerda (a origem agora é o nascimento do pescoço, não o centro do corpo).
+- [ ] **Cabeça ociosa x travada**: só a ociosa sobe e desce; travada no alvo fica parada; ao soltar o alvo, a cabeça volta suave (sem teleporte).
+- [ ] **De cima**: fora do alcance de mordida a cabeça encara o alvo no alto e o pescoço alonga um pouco; só desce ao morder. Magia sai de cabeça erguida.
+- [ ] **Pescoços sem atravessar** (estágio 14, 9 cabeças): conferir se os desvios (`clearNecks`) parecem naturais e não tremem; os dois primeiros gomos não são checados (nascem juntos).
+- [ ] **Variação**: paleta por semente e glifo (6 paletas); só 1 modelo por enquanto (`HydraLooks.MODEL_COUNT`).
+- [ ] **Guardião** com o modelo novo (`RuinGuardianGeo`, gerado do export): escala 0,75, casca de gelo nos ombros/peito/coroa, andar e golpe; a hitbox continua 0,7 x 2,1 (decisão: aumentar?). Conferir orientação esquerda/direita e a textura.
+
 ## P1b: adendo de 25 nov (Fases H a N), NÃO visto nem ouvido em jogo
 
 **Resumo do adendo (H a N, entregue em 26 nov).** Tudo passou nos testes automáticos; nada foi visto nem ouvido em jogo.

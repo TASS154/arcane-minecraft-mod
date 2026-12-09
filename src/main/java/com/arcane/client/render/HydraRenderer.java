@@ -1,6 +1,8 @@
 package com.arcane.client.render;
 
 import com.arcane.entity.HydraEntity;
+import com.arcane.entity.HydraLooks;
+import com.arcane.entity.HydraNeck;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HierarchicalModel;
@@ -32,8 +34,15 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
   private static final ResourceLocation TEXTURE = new ResourceLocation("arcane", "textures/entity/hydra/hydra.png");
   private static final ResourceLocation EYES = new ResourceLocation("arcane", "textures/entity/hydra/hydra_eyes.png");
 
+  /** Camadas de modelo, uma por indice de {@link HydraLooks#modelIndex}; novos exports entram aqui (ver HydraLooks). */
+  public static final ModelLayerLocation[] LAYERS = {LAYER};
+  private final HydraModel[] models;
+
   public HydraRenderer(EntityRendererProvider.Context context) {
     super(context, new HydraModel(context.bakeLayer(LAYER)), 1.2f);
+    models = new HydraModel[Math.min(LAYERS.length, HydraLooks.MODEL_COUNT)];
+    models[0] = this.model;
+    for (int i = 1; i < models.length; i++) models[i] = new HydraModel(context.bakeLayer(LAYERS[i]));
     addLayer(new Veins(this));
   }
 
@@ -57,6 +66,7 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
     sy[1] = now;
     if (Math.abs(ey - sy[0]) > 12) sy[0] = ey; // teleporte: nao suaviza
     sy[0] += (ey - sy[0]) * (1 - Math.exp(-dt / 0.35));
+    this.model = models[Math.min(models.length - 1, HydraLooks.modelIndex(HydraLooks.seedOf(e.getUUID()), e.variant()))];
     pose.pushPose();
     pose.translate(0, sy[0] - ey, 0);
     super.render(e, yaw, partial, pose, buffers, light);
@@ -329,9 +339,10 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
       int v = e.variant();
       float gr = 1, gg = 1, gb = 1;
       if (v >= 0 && v < GLYPH_COLORS.length) { gr = ((GLYPH_COLORS[v] >> 16) & 255) / 255f; gg = ((GLYPH_COLORS[v] >> 8) & 255) / 255f; gb = (GLYPH_COLORS[v] & 255) / 255f; }
-      r = Mth.lerp(0.25f, 1f, c[0]) * Mth.lerp(0.3f, 1f, gr);
-      g = Mth.lerp(0.25f, 1f, c[1]) * Mth.lerp(0.3f, 1f, gg);
-      b = Mth.lerp(0.25f, 1f, c[2]) * Mth.lerp(0.3f, 1f, gb);
+      float[] pal = HydraLooks.palette(HydraLooks.seedOf(e.getUUID()), v); // paleta pela semente da Hidra e pelo glifo
+      r = Mth.lerp(0.25f, 1f, c[0]) * Mth.lerp(0.3f, 1f, gr) * pal[0];
+      g = Mth.lerp(0.25f, 1f, c[1]) * Mth.lerp(0.3f, 1f, gg) * pal[1];
+      b = Mth.lerp(0.25f, 1f, c[2]) * Mth.lerp(0.3f, 1f, gb) * pal[2];
       // o dorso muda com o glifo: espinhos (padrao), barbatanas (tempo, retroceder, gravidade) ou cristais (espaco, eclipse)
       int dorsal = v < 0 ? 0 : (v == 0 || v == 1 || v == 6) ? 1 : (v == 2 || v == 4) ? 2 : 0;
       spikes.visible = dorsal == 0;
@@ -373,7 +384,8 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
           || power == HydraEntity.DEVOURED_SPELL || power == HydraEntity.HEAL || power == HydraEntity.ORIGINAL;
       boolean awakening = e.flag(HydraEntity.F_AWAKEN);
       float sinceAwake = age - e.animStart();
-      float[][] aim = AIM.computeIfAbsent(e.getId(), id -> new float[NECKS][2]);
+      // estado suavizado de cada cabeca: 0 yaw, 1 pitch, 2 travada no alvo (0..1), 3 mordida, 4 alongamento, 5 sopro
+      float[][] aim = AIM.computeIfAbsent(e.getId(), id -> new float[NECKS][6]);
       if (AIM.size() > 32) AIM.keySet().removeIf(id -> e.level().getEntity(id) == null);
       var level = e.level();
       // quantas cabecas mordem o mesmo alvo e a posicao de cada uma no leque em volta dele
@@ -396,11 +408,12 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
         blind[i].visible = kind == 3;
         bigHorns[i].visible = kind == 1;
         crest[i].visible = kind == 2;
-        float spread = n == 1 ? 0f : (i / (float) (n - 1)) * 2f - 1f;
-        float row = n > 4 ? (i % 2) : 0;
-        neck[i][0].x = spread * (n > 4 ? 11.5f : 9f);
-        neck[i][0].y = -16f - row * 3f;
-        neck[i][0].z = -28f + row * 3f;
+        float spread = HydraNeck.spread(i, n);
+        // o ponto de nascimento vem da mesma geometria que o servidor usa para a origem das magias
+        neck[i][0].x = HydraNeck.rootX(i, n);
+        neck[i][0].y = HydraNeck.rootY(i, n);
+        neck[i][0].z = HydraNeck.rootZ(i, n);
+        float row = HydraNeck.row(i, n);
         float baseYaw = spread * (n > 3 ? 0.95f : 0.55f);
         float basePitch = -1.05f - row * 0.3f - (1f - Math.abs(spread)) * 0.15f;
         for (int k = 1; k < SEG; k++) neck[i][k].visible = true;
@@ -421,18 +434,25 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
           jaw[i].xRot = strain ? pull * 0.5f : 0f;
           continue;
         }
-        // mira desta cabeca: o alvo vindo do servidor, deslocado para o lado conforme a posicao no leque
+        // mira desta cabeca: a direcao sai do PONTO DE NASCIMENTO do pescoco (nao do centro do corpo); sem alvo,
+        // a cabeca fica ociosa (balanca de leve e sobe e desce); com alvo, trava e para de balancar
         float wantYaw = baseYaw + Mth.sin(age * 0.013f + i * 2.3f) * 0.15f;
         float wantPitch = 0f;
+        float locked = 0f, stretchWant = 0f;
         var target = level.getEntity(e.headTarget(i));
         if (target != null) {
+          locked = 1f;
+          net.minecraft.world.phys.Vec3 origin = e.position().add(HydraNeck.rootOffset(i, n, e.yBodyRot, scale));
           int k = shareCount.getOrDefault(target.getId(), 1);
-          double dx = target.getX() - e.getX(), dz = target.getZ() - e.getZ();
+          double dx = target.getX() - origin.x, dz = target.getZ() - origin.z;
           double dist = Math.max(1, Math.sqrt(dx * dx + dz * dz));
           double off = (rank[i] - (k - 1) / 2.0) * Math.max(1.2, scale * 0.7); // em arco em volta da presa
           double px = target.getX() + (-dz / dist) * off, pz = target.getZ() + (dx / dist) * off;
-          double ddx = px - e.getX(), ddz = pz - e.getZ();
-          double dy = target.getEyeY() - (e.getY() + e.getBbHeight() * 0.8);
+          double ddx = px - origin.x, ddz = pz - origin.z;
+          // ao alcance de mordida (hitbox contra hitbox, como no servidor) a cabeca desce; fora dele, encara de cima
+          boolean inReach = HydraNeck.boxGap(e.getBoundingBox(), target.getBoundingBox()) <= e.neckReach();
+          double dy = target.getEyeY() - origin.y;
+          if (!inReach) { dy = Math.max(dy, 0); stretchWant = 0.1f; }
           float worldYaw = (float) (Mth.atan2(ddz, ddx) * Mth.RAD_TO_DEG) - 90f;
           float rel = Mth.wrapDegrees(worldYaw - e.yBodyRot) * Mth.DEG_TO_RAD;
           float sector = n == 1 ? 1.4f : Math.max(0.3f, 1.1f / (n - 1) * 1.5f);
@@ -440,36 +460,137 @@ public class HydraRenderer extends MobRenderer<HydraEntity, HydraRenderer.HydraM
           wantPitch = (float) -Mth.atan2(dy, Math.sqrt(ddx * ddx + ddz * ddz));
         }
         boolean sky = (whole && i % 2 == 0) || roar;
-        if (sky) { wantPitch = -0.9f; wantYaw = baseYaw * 0.6f; }
+        if (sky) { wantPitch = -0.9f; wantYaw = baseYaw * 0.6f; locked = 0f; }
         if (berserk) { wantYaw += Mth.sin(age * 1.9f + i * 3) * 0.25f; wantPitch += Mth.sin(age * 2.3f + i) * 0.15f; }
+        float biteNow = e.headBiting(i) ? 1f : 0f;
+        if (biteNow > 0) stretchWant = 0.16f; // o bote estica o pescoco
+        float breathNow = breath && !sky ? 1f : 0f;
         aim[i][0] = approach(aim[i][0], wantYaw, berserk ? 0.18f : 0.08f);
         aim[i][1] += (wantPitch - aim[i][1]) * 0.08f;
+        aim[i][2] += (Math.max(locked, biteNow) - aim[i][2]) * 0.1f;   // trava (e some o balanco ocioso) sem salto
+        aim[i][3] += (biteNow - aim[i][3]) * 0.35f;                    // o bote sobe e desce interpolado
+        aim[i][4] += (stretchWant - aim[i][4]) * 0.12f;                // alonga ao alcançar, encolhe depois
+        aim[i][5] += (breathNow - aim[i][5]) * 0.15f;
+        float idle = 1f - aim[i][2];                                   // 1 = ociosa (so ela sobe e desce)
+        float bite = aim[i][3], breathAmt = aim[i][5], stretch = aim[i][4];
         // despertar: cada cabeca se ergue na sua vez e ruge para o alvo
         float rise = awakening ? smooth((sinceAwake - i * 8f) / 14f) : 1f;
         float wave = age * 0.09f + i * 1.3f;
-        float bite = e.headBiting(i) ? 1f : 0f;
         neck[i][0].yRot = Mth.lerp(rise, baseYaw * 0.8f, aim[i][0] * 0.45f);
         neck[i][0].zRot = -spread * 0.3f;
-        neck[i][0].xRot = Mth.lerp(rise, 0.5f, basePitch + aim[i][1] * 0.3f + Mth.sin(wave) * 0.08f + bite * 0.5f);
+        neck[i][0].xRot = Mth.lerp(rise, 0.5f, basePitch + aim[i][1] * 0.3f + Mth.sin(wave) * 0.08f * idle + bite * 0.5f);
         for (int k = 1; k < SEG; k++) {
-          float lag = Mth.sin(wave - k * 0.6f * NK);
+          float lag = Mth.sin(wave - k * 0.6f * NK) * idle;
           boolean low = k < SEG * 2 / 5; // base do pescoco sobe reta, a parte de cima curva para a frente
           neck[i][k].yRot = Mth.lerp(rise, 0f, (aim[i][0] * 0.11f + lag * 0.05f) * NK);
-          neck[i][k].xRot = Mth.lerp(rise, 0.08f * NK, ((low ? 0.05f : 0.25f) + aim[i][1] * 0.09f + lag * 0.045f - bite * (low ? 0.05f : -0.12f)) * NK);
-          if (breath && !sky) neck[i][k].xRot = 0.2f * NK;
+          float xr = ((low ? 0.05f : 0.25f) + aim[i][1] * 0.09f + lag * 0.045f - bite * (low ? 0.05f : -0.12f)) * NK;
+          xr = Mth.lerp(breathAmt, xr, 0.2f * NK);
+          neck[i][k].xRot = Mth.lerp(rise, 0.08f * NK, xr);
+          neck[i][k].zScale = 1f + stretch; // alonga: os gomos de cima vao junto
         }
         float twitch = Mth.sin(age * 0.7f + i * 5f) > 0.97f ? 0.12f : 0f;
-        head[i].xRot = 0.15f + aim[i][1] * 0.25f + twitch;
+        head[i].xRot = Mth.lerp(breathAmt, 0.15f + aim[i][1] * 0.25f + twitch * idle, 0.05f + Mth.sin(age * 1.5f + i) * 0.04f);
         head[i].zRot = Mth.sin(age * 0.05f + i) * 0.08f;
         float jawOpen = Math.max(0f, Mth.sin(age * 0.05f + i * 3f)) * 0.1f;
         if (awakening && rise > 0.2f) jawOpen = 0.9f * (1f - Math.max(0f, (sinceAwake - i * 8f - 30f) / 20f));
         if (roar) { jawOpen = 0.95f; head[i].yRot = Mth.sin(age * 2.2f + i) * 0.12f; }
-        else if (breath && !sky) { jawOpen = 0.75f; head[i].xRot = 0.05f + Mth.sin(age * 1.5f + i) * 0.04f; }
+        else if (breath && !sky) jawOpen = 0.75f;
         else if (sky) jawOpen = 0.6f + Mth.sin(age * 0.8f + i) * 0.1f;
-        if (bite > 0) jawOpen = 0.9f;
+        if (e.headBiting(i)) jawOpen = 0.9f;
         jaw[i].xRot = Math.max(0f, jawOpen);
       }
+      if (!asleep) clearNecks(e, n);
       idleGesture(e, age, n);
+    }
+
+    // ------------------------------------------------------------------ pescocos que se desviam
+    /** Ajuste local (yaw e pitch) de cada gomo, por Hidra: persiste entre quadros, entao o desvio e suave (nao treme). */
+    private static final java.util.Map<Integer, float[][][]> NADJ = new java.util.HashMap<>();
+    /** Passo do desvio por quadro (rad) e o maximo acumulado por gomo. */
+    private static final float NUDGE = 0.045f, NUDGE_MAX = 0.7f;
+    private final org.joml.Matrix4f mat = new org.joml.Matrix4f();
+    private final org.joml.Vector3f vec = new org.joml.Vector3f();
+    /** "Bud" de cada gomo: o ponto de referencia (centro do gomo) no espaco do modelo, em px. */
+    private final float[][][] bud = new float[NECKS][SEG][3];
+
+    /** Recalcula os buds do pescoco i com as rotacoes e escalas atuais (a mesma conta do ModelPart: T, Rz, Ry, Rx, S). */
+    private void budsOf(int i) {
+      mat.identity();
+      for (int k = 0; k < SEG; k++) {
+        ModelPart p = neck[i][k];
+        mat.translate(p.x, p.y, p.z).rotateZ(p.zRot).rotateY(p.yRot).rotateX(p.xRot).scale(p.xScale, p.yScale, p.zScale);
+        mat.transformPosition(0f, 0f, -HydraNeck.segLen(k) * 0.5f, vec);
+        bud[i][k][0] = vec.x;
+        bud[i][k][1] = vec.y;
+        bud[i][k][2] = vec.z;
+      }
+    }
+
+    /** Quanto o gomo k do pescoco i entra nos gomos dos outros pescocos (px; 0 = livre). So conta do 3o gomo em diante. */
+    private float penetration(int i, int k, int n, boolean[] live, float tol) {
+      float pen = 0f;
+      float[] a = bud[i][k];
+      for (int j = 0; j < n; j++) {
+        if (j == i || !live[j]) continue;
+        for (int m = 2; m < SEG; m++) {
+          float[] b = bud[j][m];
+          float dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
+          float r = (HydraNeck.segWidth(k) + HydraNeck.segWidth(m)) * 0.5f * tol;
+          float d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 < r * r) pen += r - (float) Math.sqrt(d2);
+        }
+      }
+      return pen;
+    }
+
+    /**
+     * Cada gomo tem um bud e confere a proximidade com os gomos dos outros pescocos. Se houver interseccao, procura uma
+     * rota local: testa um desvio pequeno de yaw e de pitch naquela junta para cada lado e fica com o que mais afasta
+     * (o gomo contorna o vizinho em vez de atravessa-lo). O desvio persiste e volta a zero quando deixa de ser preciso.
+     * Os dois primeiros gomos ficam de fora: la os pescocos nascem juntos, no mesmo ombro.
+     */
+    private void clearNecks(HydraEntity e, int n) {
+      if (n < 2) return;
+      float[][][] adj = NADJ.computeIfAbsent(e.getId(), id -> new float[NECKS][SEG][2]);
+      if (NADJ.size() > 32) NADJ.keySet().removeIf(id -> e.level().getEntity(id) == null);
+      boolean[] live = new boolean[NECKS];
+      for (int i = 0; i < n; i++) live[i] = e.headAlive(i);
+      for (int i = 0; i < n; i++) {
+        if (!live[i]) continue;
+        for (int k = 2; k < SEG; k++) { neck[i][k].yRot += adj[i][k][0]; neck[i][k].xRot += adj[i][k][1]; }
+        budsOf(i);
+      }
+      float[][] cand = {{NUDGE, 0f}, {-NUDGE, 0f}, {0f, NUDGE}, {0f, -NUDGE}};
+      for (int i = 0; i < n; i++) {
+        if (!live[i]) continue;
+        for (int k = 2; k < SEG; k++) {
+          float[] ad = adj[i][k];
+          float pen = penetration(i, k, n, live, 0.9f);
+          if (pen <= 0f) {
+            if (ad[0] == 0f && ad[1] == 0f) continue;
+            // livre: o desvio vai voltando a zero, se isso nao recriar o encontro
+            float dy = -ad[0] * 0.04f, dx = -ad[1] * 0.04f;
+            neck[i][k].yRot += dy; neck[i][k].xRot += dx;
+            budsOf(i);
+            if (penetration(i, k, n, live, 1.15f) <= 0f) { ad[0] += dy; ad[1] += dx; }
+            else { neck[i][k].yRot -= dy; neck[i][k].xRot -= dx; budsOf(i); }
+            continue;
+          }
+          int best = -1;
+          float bestPen = pen;
+          for (int c = 0; c < cand.length; c++) {
+            float cy = cand[c][0], cx = cand[c][1];
+            if (Math.abs(ad[0] + cy) > NUDGE_MAX || Math.abs(ad[1] + cx) > NUDGE_MAX) continue;
+            neck[i][k].yRot += cy; neck[i][k].xRot += cx;
+            budsOf(i);
+            float p2 = penetration(i, k, n, live, 0.9f);
+            neck[i][k].yRot -= cy; neck[i][k].xRot -= cx;
+            if (p2 < bestPen) { bestPen = p2; best = c; }
+          }
+          if (best >= 0) { ad[0] += cand[best][0]; ad[1] += cand[best][1]; neck[i][k].yRot += cand[best][0]; neck[i][k].xRot += cand[best][1]; }
+          budsOf(i);
+        }
+      }
     }
 
     /** Pes no chao: cada pata procura o chao embaixo dela; o corpo inclina e as patas esticam ou dobram. */

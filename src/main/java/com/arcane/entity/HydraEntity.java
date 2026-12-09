@@ -397,7 +397,7 @@ public class HydraEntity extends Monster {
     LivingEntity best = getTarget();
     double bestScore = best == null ? Double.MAX_VALUE : score(best);
     for (ServerPlayer p : sl.players()) {
-      if (p.isSpectator() || p.isCreative() || !p.isAlive() || p.distanceToSqr(this) > 48 * 48) continue;
+      if (p.isSpectator() || p.isCreative() || !p.isAlive() || HydraNeck.boxGap(getBoundingBox(), p.getBoundingBox()) > 48) continue;
       double sc = score(p);
       if (sc < bestScore - 0.1) { best = p; bestScore = sc; }
     }
@@ -491,13 +491,35 @@ public class HydraEntity extends Monster {
    */
   private void tickHeads() {
     if (!(level() instanceof ServerLevel sl)) return;
+    // foco por ameaca: cada alvo ganha cabecas em proporcao a sua mana maxima (criaturas contam 20)
+    if (tickCount % 20 == 3) redistributeHeads(sl);
+    tickBites(sl);
+  }
+
+  /** Alvos dentro do alcance de percepcao, medido da hitbox da Hidra ate a hitbox do alvo (nao de centro a centro). */
+  public java.util.List<LivingEntity> foesWithinGap(double range) {
+    AABB mine = getBoundingBox();
+    return level().getEntitiesOfClass(LivingEntity.class, mine.inflate(range),
+        e -> e != this && e.isAlive() && !(e instanceof HydraEntity) && !(e instanceof Player p && (p.isCreative() || p.isSpectator()))
+            && HydraNeck.boxGap(mine, e.getBoundingBox()) <= range);
+  }
+
+  /**
+   * Distribui os alvos por perto entre as cabecas vivas (ver {@link #tickHeads}); cada cabeca fica com o alvo do seu
+   * lado (a esquerda pega o alvo da esquerda). Publico para os testes.
+   */
+  public void redistributeHeads(ServerLevel sl) {
+    assignHeads(sl, foesWithinGap(28 + scaleFor(stage()) * 3));
+  }
+
+  /** Distribui estes alvos (ja escolhidos) entre as cabecas vivas, pelo lado. Publico para os testes. */
+  public void assignHeads(ServerLevel sl, java.util.List<LivingEntity> foes) {
     int n = heads();
     boolean berserk = flag(F_BERSERK);
-    if (tickCount % 20 == 3) {
-      // foco por ameaca: cada alvo ganha cabecas em proporcao a sua mana maxima (criaturas contam 20)
-      java.util.List<LivingEntity> foes = new java.util.ArrayList<>(HydraPowers.enemiesWithin(this, 28 + scaleFor(stage()) * 3));
-      foes.removeIf(e -> e instanceof Player p && (p.isCreative() || p.isSpectator()));
-      foes.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(this)));
+    foes = new java.util.ArrayList<>(foes);
+    {
+      AABB mine = getBoundingBox();
+      foes.sort(java.util.Comparator.comparingDouble(e -> HydraNeck.boxGap(mine, e.getBoundingBox())));
       if (getTarget() != null && getTarget().isAlive()) { foes.remove(getTarget()); foes.add(0, getTarget()); }
       java.util.List<Integer> alive = new java.util.ArrayList<>();
       for (int i = 0; i < n; i++) if (headAlive(i)) alive.add(i);
@@ -517,12 +539,28 @@ public class HydraEntity extends Monster {
         }
       }
       for (int i = 0; i < 9; i++) entityData.set(HEAD_TARGET[i], -1);
-      for (int k = 0; k < alive.size() && k < plan.size(); k++) {
-        int id = plan.get(k);
+      // casa pelo lado: a cabeca que nasce a esquerda pega o alvo da esquerda (sem cruzar os pescocos)
+      int m = Math.min(alive.size(), plan.size());
+      double[] headSide = new double[m], planSide = new double[m];
+      for (int k = 0; k < m; k++) {
+        headSide[k] = HydraNeck.sideOf(HydraNeck.rootOffset(alive.get(k), n, yBodyRot, 1.0), yBodyRot);
+        var foe = sl.getEntity(plan.get(k));
+        planSide[k] = foe == null ? 0 : HydraNeck.sideOf(foe.position().subtract(position()), yBodyRot);
+      }
+      int[] match = HydraNeck.matchBySide(headSide, planSide);
+      for (int k = 0; k < m; k++) {
+        if (match[k] < 0) continue;
+        int id = plan.get(match[k]);
         if (berserk && !foes.isEmpty() && random.nextInt(3) == 0) id = foes.get(random.nextInt(foes.size())).getId(); // furia: mira sem criterio
         entityData.set(HEAD_TARGET[alive.get(k)], id);
       }
     }
+  }
+
+  /** Mordidas e magias de cada cabeca: a distancia e a da hitbox da Hidra ate a hitbox do alvo. */
+  private void tickBites(ServerLevel sl) {
+    int n = heads();
+    boolean berserk = flag(F_BERSERK);
     int biting = 0;
     double reach = neckReach();
     boolean weak = flag(F_WEAK) || flag(F_AWAKEN);
@@ -536,8 +574,8 @@ public class HydraEntity extends Monster {
       if (weak) continue;
       var e = sl.getEntity(entityData.get(HEAD_TARGET[i]));
       if (!(e instanceof LivingEntity t) || !t.isAlive()) continue;
-      double d = t.distanceTo(this);
-      if (d <= reach + t.getBbWidth()) {
+      double d = HydraNeck.boxGap(getBoundingBox(), t.getBoundingBox());
+      if (d <= reach) {
         if (headCooldown[i] > 0) continue;
         headCooldown[i] = 30 + random.nextInt(30);
         biteTicks[i] = 8;
@@ -557,14 +595,15 @@ public class HydraEntity extends Monster {
     return 20.0;
   }
 
-  /** Onde fica (mais ou menos) a boca da cabeca i, para as magias sairem dela. */
+  /** Ponto de nascimento do pescoco da cabeca i (mundo): onde ele sai do ombro, o mesmo que o renderer usa. */
+  public Vec3 headOrigin(int i) {
+    return position().add(HydraNeck.rootOffset(i, heads(), yBodyRot, scaleFor(stage())));
+  }
+
+  /** Onde fica (mais ou menos) a boca da cabeca i, para as magias sairem dela: parte do nascimento do pescoco. */
   public Vec3 headPos(int i, Vec3 toward) {
-    int n = heads();
-    float spread = n == 1 ? 0f : (i / (float) (n - 1)) * 2f - 1f;
+    Vec3 base = headOrigin(i);
     double sc = scaleFor(stage());
-    double yaw = Math.toRadians(yBodyRot);
-    Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), side = new Vec3(Math.cos(yaw), 0, Math.sin(yaw));
-    Vec3 base = position().add(0, sc * 3.6, 0).add(fwd.scale(sc * 2.5)).add(side.scale(spread * sc * 0.9));
     Vec3 dir = toward.subtract(base);
     double len = Math.min(dir.length(), sc * 1.2);
     return dir.lengthSqr() < 1e-4 ? base : base.add(dir.normalize().scale(len));
@@ -592,8 +631,7 @@ public class HydraEntity extends Monster {
     Vec3 mouth = headPos(i, aim);
     Vec3 look = aim.subtract(mouth).normalize();
     com.arcane.execution.CastingService.castFrom(this, new com.arcane.inscription.Inscription(glyphs), sl, mouth, look);
-    spellCooldown[i] = (berserk ? 50 : 80) + random.nextInt(60);
-    biteTicks[i] = 6;
+    spellCooldown[i] = (berserk ? 50 : 80) + random.nextInt(60); // a magia sai de cabeca erguida: so a mordida desce
   }
 
 
